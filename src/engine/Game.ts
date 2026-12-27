@@ -9,7 +9,7 @@ import { RenderLoop } from "./core/RenderLoop";
 import { SimulationLoop } from "./core/SimulationLoop";
 import { PerfMonitor } from "./debug/PerfMonitor";
 import { InputManager } from "./input/InputManager";
-import { getMap } from "./maps/MapRegistry";
+import { chooseSpawn, loadMap, type LoadedMap } from "./maps/MapLoader";
 import { RangeMode } from "./modes/RangeMode";
 import { NetworkRuntime } from "./net/NetworkRuntime";
 import { PhysicsWorld } from "./physics/PhysicsWorld";
@@ -19,7 +19,6 @@ import { createRenderer, resizeRenderer, type RendererHandle } from "./render/cr
 import { detectGraphicsCapabilities, type GraphicsCapabilities } from "./render/GraphicsCapabilities";
 import { SceneManager } from "./scene/SceneManager";
 import { WeaponSystem } from "./weapons/WeaponSystem";
-import { buildMap, disposeMap, type BuiltMap } from "./world/MapBuilder";
 
 export interface GameCallbacks {
   onHud: (state: HudState) => void;
@@ -37,7 +36,7 @@ export class Game {
   private rendererHandle: RendererHandle | null = null;
   private physics: PhysicsWorld | null = null;
   private player: PlayerController | null = null;
-  private builtMap: BuiltMap | null = null;
+  private builtMap: LoadedMap | null = null;
   private scenes: SceneManager | null = null;
   private fpCamera: FirstPersonCamera | null = null;
   private readonly input = new InputManager();
@@ -141,9 +140,7 @@ export class Game {
     this.input.detach();
     this.unsubscribeFootsteps?.();
     this.player?.dispose();
-    if (this.builtMap) {
-      disposeMap(this.builtMap);
-    }
+    this.builtMap?.dispose();
     this.physics?.dispose();
     this.scenes?.dispose();
     this.rendererHandle?.renderer.dispose();
@@ -167,12 +164,22 @@ export class Game {
     const physics = await PhysicsWorld.create();
     this.physics = physics;
 
-    this.scenes = new SceneManager(this.settings.quality);
-    const map = getMap(this.mode.mapId);
-    this.builtMap = buildMap(map, physics);
+    this.builtMap = await loadMap(this.mode.mapId, physics, this.assets);
+    const lighting = this.builtMap.document
+      ? {
+          ...this.builtMap.document.lighting,
+          shadowExtent: Math.max(
+            Math.abs(this.builtMap.document.bounds.min[0]),
+            Math.abs(this.builtMap.document.bounds.max[0]),
+            Math.abs(this.builtMap.document.bounds.min[2]),
+            Math.abs(this.builtMap.document.bounds.max[2]),
+          ),
+        }
+      : undefined;
+    this.scenes = new SceneManager(this.settings.quality, lighting);
     this.scenes.add(this.builtMap.group);
 
-    const spawn = map.spawns.find((entry) => entry.team === "range") ?? map.spawns[0];
+    const spawn = chooseSpawn(this.builtMap.spawns);
     this.player = new PlayerController(physics, {
       x: spawn.position[0],
       y: spawn.position[1],
@@ -253,18 +260,18 @@ export class Game {
       this.paused ? 1 : this.simulation.alpha(),
     );
     this.fpCamera.sync(snapshot.position, snapshot.eyeHeight, snapshot.bobX, snapshot.bobY);
+    this.builtMap?.culling?.update(this.fpCamera.camera, snapshot.position);
     void this.rendererHandle.renderer.render(this.scenes.scene, this.fpCamera.camera);
 
     this.hudAccum += dt;
     if (this.hudAccum >= 1 / ENGINE_CONFIG.hudHz) {
       this.hudAccum = 0;
-      const map = getMap(this.mode.mapId);
       this.callbacks.onHud({
         fps: this.perf.fps,
         frameMs: this.perf.frameMs,
         backend: this.backend,
         snapshot,
-        mapName: map.name,
+        mapName: this.builtMap?.name ?? this.mode.mapId,
         tick: this.simulation.tick,
         webgpu: this.capabilities?.webgpu ?? false,
         webgl2: this.capabilities?.webgl2 ?? false,

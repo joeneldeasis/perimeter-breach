@@ -22,7 +22,7 @@ src/
     audio/                 AudioContext unlock and master gain
     net/                   Offline session boundary
     ai/                    Empty AI runtime
-    maps/                  Map registry and test yard
+    maps/                  Map registry, document maps, GLB loading, navmesh
     modes/                 Local range mode
     world/                 Brush data and map builder
     assets/                glTF, texture, and JSON loading
@@ -49,12 +49,17 @@ Simulation is intentionally separate from rendering so the same movement code ca
 - If WebGPU initialization fails, the renderer retries with the WebGL 2 backend.
 - Quality presets change antialiasing, shadows, and shadow map size for integrated GPUs.
 - Pixel ratio is capped at 1.5.
-- Map geometry is original box brushes with `MeshStandardMaterial`. No copyrighted textures or models.
+- Legacy ranges still use original box brushes.
+- Sirocco and Dev Yard are authored as map documents, compiled to GLB, and loaded at runtime.
+- Materials are physically based: albedo, normal maps, metalness, and roughness. Textures are original procedural maps under `public/textures`.
+- Each frame, sector portals hide occluded rooms and Three.js frustum culling drops meshes outside the camera frustum.
+- Map lighting sets sky, fog, sun direction, and a shadow camera fitted to the map bounds.
 
 ## Physics
 
 - Rapier compatibility build (`@dimforge/rapier3d-compat`) for Vite/WASM reliability.
-- Static cuboid colliders are generated from the same brush list as the render meshes.
+- Static cuboid colliders are generated from brush lists or from compiled map collision boxes.
+- A navigation mesh is generated from those colliders: walkable cells, floor height, headroom, and step links.
 - The player is a kinematic capsule. Crouch resizes the capsule and refuses to stand under ceilings.
 
 ## Movement

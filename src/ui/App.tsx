@@ -94,6 +94,12 @@ export function App() {
 
       {screen === "menu" ? (
         <MainMenu
+          onPlaySirocco={() => {
+            void startGame("sirocco");
+          }}
+          onPlayDevYard={() => {
+            void startGame("dev-yard");
+          }}
           onPlayRange={() => {
             void startGame("movement-range");
           }}

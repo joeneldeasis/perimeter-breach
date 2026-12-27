@@ -1,15 +1,15 @@
 import type { QualityLevel } from "../../shared/types";
-import { applyAtmosphere, createLighting } from "../render/Lighting";
+import { applyMapAtmosphere, createLighting, type MapLightingConfig } from "../render/Lighting";
 import * as THREE from "three/webgpu";
 
 export class SceneManager {
   readonly scene: THREE.Scene;
   private readonly lighting: THREE.Group;
 
-  constructor(quality: QualityLevel) {
+  constructor(quality: QualityLevel, lighting?: MapLightingConfig) {
     this.scene = new THREE.Scene();
-    applyAtmosphere(this.scene);
-    this.lighting = createLighting(quality);
+    applyMapAtmosphere(this.scene, lighting);
+    this.lighting = createLighting(quality, lighting);
     this.scene.add(this.lighting);
   }
 

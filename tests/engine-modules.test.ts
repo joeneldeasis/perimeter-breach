@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { toErrorMessage, EngineError } from "../src/engine/core/EngineError";
-import { getMap, listMaps } from "../src/engine/maps/MapRegistry";
+import { getMap, isDocumentMap, listMaps } from "../src/engine/maps/MapRegistry";
 import { TEST_ENVIRONMENT } from "../src/engine/maps/TestEnvironment";
 import { WeaponSystem } from "../src/engine/weapons/WeaponSystem";
 import { NetworkRuntime } from "../src/engine/net/NetworkRuntime";
@@ -20,7 +20,15 @@ describe("map registry", () => {
     expect(getMap("relay").name).toBe("Relay");
     expect(getMap(TEST_ENVIRONMENT.id).brushes.length).toBeGreaterThan(0);
     expect(getMap("movement-range").name).toBe("Movement Range");
-    expect(listMaps().map((map) => map.id).sort()).toEqual(["movement-range", "relay", "test-yard"]);
+    expect(listMaps().map((map) => map.id).sort()).toEqual([
+      "dev-yard",
+      "movement-range",
+      "relay",
+      "sirocco",
+      "test-yard",
+    ]);
+    expect(isDocumentMap("sirocco")).toBe(true);
+    expect(isDocumentMap("relay")).toBe(false);
   });
 });
 
@@ -35,6 +43,6 @@ describe("reserved runtimes", () => {
     expect(network.mode).toBe("offline");
     expect(network.connected).toBe(false);
     expect(ai.agentCount).toBe(0);
-    expect(mode.mapId).toBe("relay");
+    expect(mode.mapId).toBe("sirocco");
   });
 });

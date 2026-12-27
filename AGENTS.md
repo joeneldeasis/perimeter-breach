@@ -13,7 +13,7 @@ Breachline is an original browser tactical FPS inspired by classic Counter-Strik
 - Preserve working features from earlier phases.
 - Do not rewrite working modules without a clear reason.
 
-Current completed phase: **Phase 2 — Tactical FPS Player Controller**. See `DEVELOPMENT.md`.
+Current completed phase: **Phase 3 — Tactical FPS Map System**. See `DEVELOPMENT.md`.
 
 ## Architecture rules
 
@@ -28,7 +28,8 @@ Current completed phase: **Phase 2 — Tactical FPS Player Controller**. See `DE
 - TypeScript, Vite, React, Tailwind CSS
 - Three.js `WebGPURenderer` with WebGL 2 fallback
 - Rapier.js physics
-- Colyseus, Howler.js, and Recast Navigation are reserved for later phases
+- Colyseus and Howler.js are reserved for later phases
+- Phase 3 generates a grid navigation mesh from map collision. Recast remains reserved for later bot work
 
 ## Quality bar
 

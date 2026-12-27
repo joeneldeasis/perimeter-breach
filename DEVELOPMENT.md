@@ -2,9 +2,9 @@
 
 ## Current phase
 
-**Phase 2 — Tactical FPS Player Controller** is the latest completed phase. Later phases must not start until they are explicitly requested.
+**Phase 3 — Tactical FPS Map System** is the latest completed phase. Later phases must not start until they are explicitly requested.
 
-Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-person movement and adds a dedicated Movement Range.
+Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-person movement and adds a dedicated Movement Range. Phase 3 adds the data-driven map pipeline and the Sirocco desert compound.
 
 ## Completed in Phase 1
 
@@ -35,11 +35,25 @@ Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-p
 - Movement Range with stairs, walkable and steep ramps, walls, a narrow corridor, a crouch tunnel, and obstacles
 - Relay remains playable from the menu
 
+## Completed in Phase 3
+
+- Data-driven map documents with spawns, sites, bounds, sectors, and portals
+- GLB compilation and runtime loading for Sirocco and Dev Yard
+- Static Rapier colliders generated from compiled map solids
+- Navigation mesh generation and reachability checks
+- Original PBR textures and material assignments
+- Desert environment lighting and fitted shadow cameras
+- Sector occlusion plus frustum culling
+- Sirocco layout: attack and defend spawns, mid, long corridor, west halls, elevated A site, B site, stairs, arches, doors, crates, and concrete cover
+- Dev Yard as the lightweight development map
+
 Weapons, multiplayer, bots, and sound playback are still inactive.
 
 ## Known issues
 
 - Relay and the Movement Range are readable blockouts, not finished art.
+- Sirocco is a playable architectural blockout with original PBR materials, not a final art pass.
+- Bombsites are marked in map data. Round rules and planting are not in this phase.
 - There is no viewmodel, weapon, or sound playback yet.
 - Quality and renderer backend changes apply on the next session start.
 - Pointer lock requires a click; some browsers exit lock on Escape before the pause menu appears.
@@ -52,12 +66,12 @@ Weapons, multiplayer, bots, and sound playback are still inactive.
 
 These are planned, not started:
 
-1. **Phase 3 — Weapons and combat:** original hitscan weapons, recoil, reload, damage, death, and range targets.
-2. **Phase 4 — Round game:** buy/loadout, original objective rules, round timer, win conditions.
-3. **Phase 5 — Authoritative multiplayer:** Colyseus rooms, client prediction, interpolation, lag compensation.
-4. **Phase 6 — Bots:** Recast navigation meshes, tactical bot movement and combat.
-5. **Phase 7 — Audio and presentation:** Howler mix, footsteps audio, original weapon sounds, improved lighting and glTF art.
-6. **Phase 8 — Content and performance:** additional original maps, settings polish, GPU budget on AMD/Intel iGPUs.
+1. **Phase 4 — Weapons and combat:** original hitscan weapons, recoil, reload, damage, death, and range targets.
+2. **Phase 5 — Round game:** buy/loadout, original objective rules, round timer, win conditions.
+3. **Phase 6 — Authoritative multiplayer:** Colyseus rooms, client prediction, interpolation, lag compensation.
+4. **Phase 7 — Bots:** tactical bot movement and combat using the map navigation mesh.
+5. **Phase 8 — Audio and presentation:** Howler mix, footsteps audio, original weapon sounds, improved lighting and glTF art.
+6. **Phase 9 — Content and performance:** additional original maps, settings polish, GPU budget on AMD/Intel iGPUs.
 
 ## Verification
 
@@ -69,4 +83,4 @@ npm test
 npm run build
 ```
 
-Then play the Movement Range: walk, run, jump, crouch, climb stairs, take the walkable ramp, fail the steep ramp, pass the corridor, crouch through the tunnel, and confirm footsteps increment.
+Then play Sirocco and Dev Yard: leave spawn, pass doors and arches, climb stairs, visit both sites, and confirm the Movement Range still plays. Rebuild map assets with `npm run maps` after changing a map document.

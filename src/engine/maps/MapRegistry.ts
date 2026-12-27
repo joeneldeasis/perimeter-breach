@@ -9,6 +9,8 @@ const MAPS: Record<string, MapDefinition> = {
   [MOVEMENT_RANGE.id]: MOVEMENT_RANGE,
 };
 
+const DOCUMENT_MAPS = new Set(["sirocco", "dev-yard"]);
+
 export function getMap(id: string): MapDefinition {
   const map = MAPS[id];
   if (!map) {
@@ -17,8 +19,16 @@ export function getMap(id: string): MapDefinition {
   return map;
 }
 
-export function listMaps(): MapDefinition[] {
-  return Object.values(MAPS);
+export function isDocumentMap(id: string): boolean {
+  return DOCUMENT_MAPS.has(id);
 }
 
-export const DEFAULT_MAP_ID = RELAY_MAP.id;
+export function listMaps(): Array<{ id: string; name: string }> {
+  return [
+    { id: "sirocco", name: "Sirocco" },
+    { id: "dev-yard", name: "Dev Yard" },
+    ...Object.values(MAPS).map((map) => ({ id: map.id, name: map.name })),
+  ];
+}
+
+export const DEFAULT_MAP_ID = "sirocco";
