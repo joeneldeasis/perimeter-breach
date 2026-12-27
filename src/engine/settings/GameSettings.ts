@@ -14,6 +14,8 @@ export function sanitizeSettings(input: Partial<GameSettings> | null | undefined
     forceWebGL: Boolean(merged.forceWebGL),
     showPerf: merged.showPerf !== false,
     headBob: merged.headBob !== false,
+    friendlyFire: Boolean(merged.friendlyFire),
+    developmentMode: Boolean(merged.developmentMode),
   };
 }
 

@@ -12,6 +12,8 @@ export interface GameSettings {
   forceWebGL: boolean;
   showPerf: boolean;
   headBob: boolean;
+  friendlyFire: boolean;
+  developmentMode: boolean;
 }
 
 export interface MoveIntent {
@@ -44,6 +46,24 @@ export interface WeaponHudState {
   reloading: boolean;
 }
 
+export interface KillFeedEntry {
+  attackerName: string;
+  victimName: string;
+  weaponId: string;
+  headshot: boolean;
+}
+
+export interface CombatHudState {
+  health: number;
+  armor: number;
+  alive: boolean;
+  spawnProtected: boolean;
+  hitConfirm: boolean;
+  headshot: boolean;
+  killed: boolean;
+  killFeed: KillFeedEntry[];
+}
+
 export interface HudState {
   fps: number;
   frameMs: number;
@@ -54,6 +74,7 @@ export interface HudState {
   webgpu: boolean;
   webgl2: boolean;
   weapon: WeaponHudState | null;
+  combat: CombatHudState | null;
 }
 
 export const DEFAULT_SETTINGS: GameSettings = {
@@ -64,6 +85,8 @@ export const DEFAULT_SETTINGS: GameSettings = {
   forceWebGL: false,
   showPerf: true,
   headBob: true,
+  friendlyFire: false,
+  developmentMode: false,
 };
 
 export interface FootstepEvent {

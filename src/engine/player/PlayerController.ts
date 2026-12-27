@@ -108,6 +108,33 @@ export class PlayerController {
     this.eyeHeight = expSmooth(this.eyeHeight, targetEye, MOVE.eyeTransitionRate, TICK_DT);
   }
 
+  respawn(feet: Vec3): void {
+    this.spawn.x = feet.x;
+    this.spawn.y = feet.y;
+    this.spawn.z = feet.z;
+    this.moveState.velocity = { x: 0, y: 0, z: 0 };
+    this.moveState.grounded = false;
+    this.moveState.stance = "stand";
+    this.collider.setHalfHeight(PLAYER.standHalfHeight);
+    this.crouchHeld = false;
+    this.jumpLocked = false;
+    const center = {
+      x: feet.x,
+      y: feet.y + this.capsuleCenterY("stand"),
+      z: feet.z,
+    };
+    this.body.setTranslation(center, true);
+    this.body.setNextKinematicTranslation(center);
+    this.previousPosition.x = feet.x;
+    this.previousPosition.y = feet.y;
+    this.previousPosition.z = feet.z;
+    this.currentPosition.x = feet.x;
+    this.currentPosition.y = feet.y;
+    this.currentPosition.z = feet.z;
+    this.eyeHeight = PLAYER.standEye;
+    this.previousEyeHeight = PLAYER.standEye;
+  }
+
   snapshot(yaw: number, pitch: number, alpha: number): PlayerSnapshot {
     const position = lerpVec3(this.previousPosition, this.currentPosition, alpha);
     return {

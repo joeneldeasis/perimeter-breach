@@ -31,6 +31,26 @@ export class AudioEngine {
     return this.context?.state === "running";
   }
 
+  playCombat(kind: "hit" | "headshot" | "kill" | "hurt"): void {
+    if (!this.context || !this.master || this.context.state !== "running") {
+      return;
+    }
+    if (kind === "hit") {
+      this.tone(880, 0.04, 0.08);
+      return;
+    }
+    if (kind === "headshot") {
+      this.tone(1240, 0.05, 0.1);
+      return;
+    }
+    if (kind === "kill") {
+      this.tone(520, 0.08, 0.12);
+      window.setTimeout(() => this.tone(780, 0.08, 0.1), 70);
+      return;
+    }
+    this.tone(160, 0.08, 0.14);
+  }
+
   playWeapon(kind: "fire" | "reload" | "dry" | "switch"): void {
     if (!this.context || !this.master || this.context.state !== "running") {
       return;

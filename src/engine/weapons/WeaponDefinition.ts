@@ -1,3 +1,5 @@
+import { parseDamageProfile, type WeaponDamageProfile } from "../../shared/combat/damage";
+
 export type WeaponKind = "pistol" | "rifle" | "smg" | "shotgun" | "sniper" | "melee";
 export type FireMode = "semi" | "auto" | "burst" | "melee";
 
@@ -28,6 +30,7 @@ export interface WeaponDefinition {
   equipSeconds: number;
   range: number;
   damage: number;
+  combat: WeaponDamageProfile;
   spread: WeaponSpread;
   recoil: WeaponRecoil;
   sway: { amount: number; recovery: number };
@@ -41,7 +44,7 @@ export function parseWeaponDefinition(input: unknown): WeaponDefinition {
   if (!input || typeof input !== "object") {
     throw new Error("Weapon definition must be an object.");
   }
-  const value = input as Partial<WeaponDefinition>;
+  const value = input as Partial<WeaponDefinition> & { combat?: Partial<WeaponDamageProfile> };
   if (!value.id || !value.name || !value.spread || !value.recoil || !value.sway || !value.viewmodel) {
     throw new Error("Weapon definition is missing required fields.");
   }
@@ -66,6 +69,7 @@ export function parseWeaponDefinition(input: unknown): WeaponDefinition {
     equipSeconds: Math.max(0.05, Number(value.equipSeconds) || 0.4),
     range: Math.max(1, Number(value.range) || 50),
     damage: Math.max(0, Number(value.damage) || 0),
+    combat: parseDamageProfile(value.combat, Math.max(0, Number(value.damage) || 0)),
     spread: {
       base: Number(value.spread.base) || 0,
       crouch: Number(value.spread.crouch) || 0,

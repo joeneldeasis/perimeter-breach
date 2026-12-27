@@ -11,6 +11,14 @@
   "equipSeconds": 0.62,
   "range": 90,
   "damage": 52,
+  "combat": {
+    "base": 52,
+    "armorPenetration": 0.72,
+    "falloffStart": 18,
+    "falloffEnd": 55,
+    "minFalloff": 0.52,
+    "zones": { "head": 4, "torso": 1, "arm": 0.78, "leg": 0.7 }
+  },
   "spread": {
     "base": 0.0045,
     "crouch": 0.0024,

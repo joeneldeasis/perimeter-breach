@@ -91,13 +91,31 @@ export function SettingsPanel({ settings, onChange, onClose }: SettingsPanelProp
           Show performance overlay
         </label>
 
-        <label className="flex items-center gap-2 text-sm text-slate-300">
+        <label className="mb-4 flex items-center gap-2 text-sm text-slate-300">
           <input
             type="checkbox"
             checked={settings.headBob}
             onChange={(event) => onChange({ ...settings, headBob: event.target.checked })}
           />
           Head bobbing
+        </label>
+
+        <label className="mb-4 flex items-center gap-2 text-sm text-slate-300">
+          <input
+            type="checkbox"
+            checked={settings.friendlyFire}
+            onChange={(event) => onChange({ ...settings, friendlyFire: event.target.checked })}
+          />
+          Friendly fire
+        </label>
+
+        <label className="flex items-center gap-2 text-sm text-slate-300">
+          <input
+            type="checkbox"
+            checked={settings.developmentMode}
+            onChange={(event) => onChange({ ...settings, developmentMode: event.target.checked })}
+          />
+          Development mode (debug hitboxes)
         </label>
 
         <p className="mt-5 text-xs leading-5 text-slate-500">

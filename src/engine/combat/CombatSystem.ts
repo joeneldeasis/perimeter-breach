@@ -1,0 +1,344 @@
+import {
+  applyDamage,
+  createCombatant,
+  DEFAULT_DAMAGE_PROFILE,
+  resolveCharacterHit,
+  type CombatantState,
+  type DamageEvent,
+  type KillEvent,
+  type WeaponDamageProfile,
+} from "../../shared/combat";
+import type { CombatHudState } from "../../shared/types";
+import type { Vec3 } from "../../shared/math";
+import type RAPIER from "@dimforge/rapier3d-compat";
+import type { PhysicsWorld } from "../physics/PhysicsWorld";
+import { castHitscan } from "../weapons/Hitscan";
+import type { ShotEvent } from "../weapons/WeaponSystem";
+import type { WeaponDefinition } from "../weapons/WeaponDefinition";
+import {
+  movingTargetPosition,
+  practiceTargetsForSpawn,
+  type PracticeTargetDef,
+} from "./PracticeTargets";
+
+const RESPAWN_SECONDS = 3;
+const TARGET_RESPAWN_SECONDS = 2.4;
+const SPAWN_PROTECTION_SECONDS = 2.5;
+const SENTRY_INTERVAL = 1.55;
+const HIT_CONFIRM_SECONDS = 0.18;
+
+export interface CombatShotResult {
+  damage: DamageEvent | null;
+  hitPoint: Vec3 | null;
+}
+
+export class CombatSystem {
+  friendlyFire = false;
+  private local: CombatantState;
+  private targets = new Map<string, CombatantState>();
+  private targetDefs = new Map<string, PracticeTargetDef>();
+  private weapons = new Map<string, WeaponDefinition>();
+  private killFeed: KillEvent[] = [];
+  private damageLog: DamageEvent[] = [];
+  private respawnTimer = 0;
+  private targetRespawn = new Map<string, number>();
+  private sentryCooldown = 0.8;
+  private elapsed = 0;
+  private hitConfirmTimer = 0;
+  private lastHitHeadshot = false;
+  private lastHitKill = false;
+  private deathPosition: Vec3 | null = null;
+  private pendingRespawn = false;
+  private spawn: { position: Vec3; yaw: number };
+  private onKill: ((event: KillEvent) => void) | null = null;
+  private onDamage: ((event: DamageEvent) => void) | null = null;
+
+  constructor(spawn: { position: Vec3; yaw: number }) {
+    this.spawn = spawn;
+    this.local = createCombatant({
+      id: "local",
+      name: "You",
+      team: "attack",
+      pose: { position: spawn.position, yaw: spawn.yaw, stance: "stand" },
+      spawnProtection: SPAWN_PROTECTION_SECONDS,
+    });
+    this.spawnTargets(spawn.position, spawn.yaw);
+  }
+
+  setFriendlyFire(enabled: boolean): void {
+    this.friendlyFire = enabled;
+  }
+
+  setWeapons(definitions: WeaponDefinition[]): void {
+    this.weapons = new Map(definitions.map((definition) => [definition.id, definition]));
+  }
+
+  onKillEvent(listener: (event: KillEvent) => void): void {
+    this.onKill = listener;
+  }
+
+  onDamageEvent(listener: (event: DamageEvent) => void): void {
+    this.onDamage = listener;
+  }
+
+  syncLocalPose(position: Vec3, yaw: number, stance: CombatantState["pose"]["stance"]): void {
+    this.local.pose = { position, yaw, stance };
+  }
+
+  localAlive(): boolean {
+    return this.local.alive;
+  }
+
+  deathView(): { position: Vec3; yaw: number } | null {
+    if (this.local.alive || !this.deathPosition) {
+      return null;
+    }
+    return { position: this.deathPosition, yaw: this.local.pose.yaw };
+  }
+
+  combatants(): CombatantState[] {
+    return [this.local, ...this.targets.values()];
+  }
+
+  hud(): CombatHudState {
+    return {
+      health: Math.ceil(this.local.health),
+      armor: Math.ceil(this.local.armor),
+      alive: this.local.alive,
+      spawnProtected: this.local.spawnProtection > 0,
+      hitConfirm: this.hitConfirmTimer > 0,
+      headshot: this.lastHitHeadshot,
+      killed: this.lastHitKill,
+      killFeed: this.killFeed.slice(-5).map((entry) => ({
+        attackerName: entry.attackerName,
+        victimName: entry.victimName,
+        weaponId: entry.weaponId,
+        headshot: entry.headshot,
+      })),
+    };
+  }
+
+  recentDamage(): DamageEvent[] {
+    return this.damageLog.slice();
+  }
+
+  resolvePlayerShot(shot: ShotEvent): CombatShotResult {
+    const definition = this.weapons.get(shot.weaponId);
+    const profile = definition?.combat ?? DEFAULT_DAMAGE_PROFILE;
+    return this.resolveShot({
+      attackerId: this.local.id,
+      weaponId: shot.weaponId,
+      profile,
+      origin: shot.origin,
+      direction: shot.direction,
+      range: definition?.range ?? 80,
+      worldDistance: shot.hit?.distance ?? null,
+    });
+  }
+
+  tick(dt: number, physics: PhysicsWorld, playerEye: Vec3, playerCollider?: RAPIER.Collider): void {
+    this.elapsed += dt;
+    this.hitConfirmTimer = Math.max(0, this.hitConfirmTimer - dt);
+    this.local.spawnProtection = Math.max(0, this.local.spawnProtection - dt);
+
+    for (const [id, timer] of this.targetRespawn) {
+      const next = timer - dt;
+      if (next <= 0) {
+        this.respawnTarget(id);
+        this.targetRespawn.delete(id);
+      } else {
+        this.targetRespawn.set(id, next);
+      }
+    }
+
+    for (const def of this.targetDefs.values()) {
+      const target = this.targets.get(def.id);
+      if (!target?.alive) {
+        continue;
+      }
+      target.pose.position = movingTargetPosition(def, this.elapsed);
+    }
+
+    if (!this.local.alive) {
+      this.respawnTimer -= dt;
+      if (this.respawnTimer <= 0) {
+        this.respawnLocal();
+      }
+      return;
+    }
+
+    this.sentryCooldown -= dt;
+    if (this.sentryCooldown <= 0) {
+      this.sentryCooldown = SENTRY_INTERVAL;
+      this.fireSentry(physics, playerEye, playerCollider);
+    }
+  }
+
+  consumeRespawn(): { position: Vec3; yaw: number } | null {
+    if (!this.pendingRespawn) {
+      return null;
+    }
+    this.pendingRespawn = false;
+    this.deathPosition = null;
+    return { position: this.spawn.position, yaw: this.spawn.yaw };
+  }
+
+  private resolveShot(options: {
+    attackerId: string;
+    weaponId: string;
+    profile: WeaponDamageProfile;
+    origin: Vec3;
+    direction: Vec3;
+    range: number;
+    worldDistance: number | null;
+  }): CombatShotResult {
+    const attacker = this.find(options.attackerId);
+    if (!attacker) {
+      return { damage: null, hitPoint: null };
+    }
+    const hit = resolveCharacterHit(
+      options.origin,
+      options.direction,
+      options.range,
+      options.worldDistance,
+      options.attackerId,
+      this.combatants(),
+    );
+    if (!hit) {
+      return { damage: null, hitPoint: null };
+    }
+    const victim = this.find(hit.combatantId);
+    if (!victim) {
+      return { damage: null, hitPoint: hit.point };
+    }
+    const result = applyDamage({
+      attacker,
+      victim,
+      weaponId: options.weaponId,
+      profile: options.profile,
+      zone: hit.zone,
+      distance: hit.distance,
+      friendlyFire: this.friendlyFire,
+    });
+    this.replace(result.victim);
+    this.damageLog.push(result.event);
+    this.onDamage?.(result.event);
+
+    if (attacker.id === this.local.id && result.event.healthDamage > 0) {
+      this.hitConfirmTimer = HIT_CONFIRM_SECONDS;
+      this.lastHitHeadshot = result.event.headshot;
+      this.lastHitKill = result.event.killed;
+    }
+
+    if (result.event.killed) {
+      const kill: KillEvent = {
+        attackerId: result.event.attackerId,
+        attackerName: result.event.attackerName,
+        victimId: result.event.victimId,
+        victimName: result.event.victimName,
+        weaponId: result.event.weaponId,
+        headshot: result.event.headshot,
+        time: this.elapsed,
+      };
+      this.killFeed.push(kill);
+      this.onKill?.(kill);
+      if (result.victim.id === this.local.id) {
+        this.deathPosition = { ...result.victim.pose.position };
+        this.respawnTimer = RESPAWN_SECONDS;
+      } else {
+        this.targetRespawn.set(result.victim.id, TARGET_RESPAWN_SECONDS);
+      }
+    }
+
+    return { damage: result.event, hitPoint: hit.point };
+  }
+
+  private fireSentry(physics: PhysicsWorld, playerEye: Vec3, playerCollider?: RAPIER.Collider): void {
+    const sentry = this.targets.get("dummy-sentry");
+    if (!sentry?.alive || !this.local.alive) {
+      return;
+    }
+    const origin = {
+      x: sentry.pose.position.x,
+      y: sentry.pose.position.y + 1.55,
+      z: sentry.pose.position.z,
+    };
+    const dx = playerEye.x - origin.x;
+    const dy = playerEye.y - origin.y;
+    const dz = playerEye.z - origin.z;
+    const length = Math.hypot(dx, dy, dz) || 1;
+    const direction = { x: dx / length, y: dy / length, z: dz / length };
+    const world = castHitscan(physics, origin, direction, 40, playerCollider);
+    this.resolveShot({
+      attackerId: sentry.id,
+      weaponId: "needle",
+      profile: this.weapons.get("needle")?.combat ?? DEFAULT_DAMAGE_PROFILE,
+      origin,
+      direction,
+      range: 40,
+      worldDistance: world?.distance ?? null,
+    });
+  }
+
+  private spawnTargets(spawn: Vec3, yaw: number): void {
+    for (const def of practiceTargetsForSpawn(spawn, yaw)) {
+      this.targetDefs.set(def.id, def);
+      this.targets.set(
+        def.id,
+        createCombatant({
+          id: def.id,
+          name: def.name,
+          team: def.team,
+          pose: { position: def.origin, yaw: def.yaw, stance: "stand" },
+        }),
+      );
+    }
+  }
+
+  private respawnTarget(id: string): void {
+    const def = this.targetDefs.get(id);
+    const current = this.targets.get(id);
+    if (!def || !current) {
+      return;
+    }
+    this.targets.set(
+      id,
+      createCombatant({
+        id: def.id,
+        name: def.name,
+        team: def.team,
+        pose: { position: movingTargetPosition(def, this.elapsed), yaw: def.yaw, stance: "stand" },
+      }),
+    );
+  }
+
+  private respawnLocal(): void {
+    this.local = createCombatant({
+      id: "local",
+      name: "You",
+      team: "attack",
+      pose: { position: this.spawn.position, yaw: this.spawn.yaw, stance: "stand" },
+      spawnProtection: SPAWN_PROTECTION_SECONDS,
+    });
+    this.pendingRespawn = true;
+  }
+
+  private find(id: string): CombatantState | null {
+    if (this.local.id === id) {
+      return this.local;
+    }
+    return this.targets.get(id) ?? null;
+  }
+
+  private replace(combatant: CombatantState): void {
+    if (combatant.id === this.local.id) {
+      this.local = combatant;
+      return;
+    }
+    this.targets.set(combatant.id, combatant);
+  }
+}
+
+export function eyeFromPose(position: Vec3, eyeHeight: number): Vec3 {
+  return { x: position.x, y: position.y + eyeHeight, z: position.z };
+}

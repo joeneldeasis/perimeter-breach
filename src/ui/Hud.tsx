@@ -21,6 +21,44 @@ export function Hud({ hud, settings, locked, paused }: HudProps) {
         </div>
       ) : null}
 
+      {hud?.combat?.hitConfirm ? (
+        <div className="absolute left-1/2 top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2">
+          <span
+            className={`absolute left-1/2 top-0 h-6 w-0.5 -translate-x-1/2 ${
+              hud.combat.killed ? "bg-red-400" : hud.combat.headshot ? "bg-amber-300" : "bg-white"
+            }`}
+          />
+          <span
+            className={`absolute left-0 top-1/2 h-0.5 w-6 -translate-y-1/2 ${
+              hud.combat.killed ? "bg-red-400" : hud.combat.headshot ? "bg-amber-300" : "bg-white"
+            }`}
+          />
+        </div>
+      ) : null}
+
+      {hud?.combat ? (
+        <div className="absolute bottom-6 left-6 rounded bg-black/50 px-4 py-2 font-mono text-slate-100">
+          <div className="text-xs uppercase tracking-[0.2em] text-amber-200/80">Vitals</div>
+          <div className="text-2xl font-semibold">
+            {hud.combat.alive ? hud.combat.health : 0} HP
+            <span className="ml-3 text-base text-sky-200">AR {hud.combat.alive ? hud.combat.armor : 0}</span>
+          </div>
+          {hud.combat.spawnProtected ? <div className="text-xs text-sky-200">Spawn protection</div> : null}
+          {!hud.combat.alive ? <div className="text-xs text-red-300">Dead — respawning</div> : null}
+        </div>
+      ) : null}
+
+      {hud?.combat?.killFeed.length ? (
+        <div className="absolute right-6 top-6 space-y-1 text-right font-mono text-xs text-slate-100">
+          {hud.combat.killFeed.map((entry, index) => (
+            <div key={`${entry.attackerName}-${entry.victimName}-${index}`} className="rounded bg-black/50 px-2 py-1">
+              {entry.attackerName} [{entry.weaponId}
+              {entry.headshot ? " HS" : ""}] {entry.victimName}
+            </div>
+          ))}
+        </div>
+      ) : null}
+
       {hud?.weapon ? (
         <div className="absolute bottom-6 right-6 rounded bg-black/50 px-4 py-2 text-right font-mono text-slate-100">
           <div className="text-xs uppercase tracking-[0.2em] text-amber-200/80">{hud.weapon.name}</div>

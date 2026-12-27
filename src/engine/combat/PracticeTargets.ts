@@ -1,0 +1,83 @@
+import type { Vec3 } from "../../shared/math";
+
+export type TargetMotion = "stationary" | "moving" | "sentry";
+
+export interface PracticeTargetDef {
+  id: string;
+  name: string;
+  motion: TargetMotion;
+  team: "attack" | "defend";
+  origin: Vec3;
+  yaw: number;
+  amplitude: number;
+  speed: number;
+}
+
+export function practiceTargetsForSpawn(spawn: Vec3, yaw: number): PracticeTargetDef[] {
+  const forwardX = -Math.sin(yaw);
+  const forwardZ = -Math.cos(yaw);
+  const rightX = Math.cos(yaw);
+  const rightZ = -Math.sin(yaw);
+  const place = (forward: number, right: number): Vec3 => ({
+    x: spawn.x + forwardX * forward + rightX * right,
+    y: spawn.y,
+    z: spawn.z + forwardZ * forward + rightZ * right,
+  });
+
+  return [
+    {
+      id: "dummy-stationary",
+      name: "Yard Dummy",
+      motion: "stationary",
+      team: "defend",
+      origin: place(5.2, -2.0),
+      yaw: yaw + Math.PI,
+      amplitude: 0,
+      speed: 0,
+    },
+    {
+      id: "dummy-moving",
+      name: "Moving Dummy",
+      motion: "moving",
+      team: "defend",
+      origin: place(6.0, 2.2),
+      yaw: yaw + Math.PI,
+      amplitude: 1.8,
+      speed: 1.15,
+    },
+    {
+      id: "dummy-sentry",
+      name: "Sentry Dummy",
+      motion: "sentry",
+      team: "defend",
+      origin: place(6.8, 0.2),
+      yaw: yaw + Math.PI,
+      amplitude: 0,
+      speed: 0,
+    },
+    {
+      id: "dummy-friendly",
+      name: "Friendly Dummy",
+      motion: "stationary",
+      team: "attack",
+      origin: place(4.6, 3.4),
+      yaw: yaw + Math.PI,
+      amplitude: 0,
+      speed: 0,
+    },
+  ];
+}
+
+export function movingTargetPosition(def: PracticeTargetDef, time: number): Vec3 {
+  if (def.motion !== "moving") {
+    return { ...def.origin };
+  }
+  const rightX = Math.cos(def.yaw + Math.PI);
+  const rightZ = -Math.sin(def.yaw + Math.PI);
+  const offset = Math.sin(time * def.speed) * def.amplitude;
+  return {
+    x: def.origin.x + rightX * offset,
+    y: def.origin.y,
+    z: def.origin.z + rightZ * offset,
+  };
+}

@@ -8,5 +8,7 @@ describe("settings", () => {
     expect(settings.fov).toBe(70);
     expect(settings.quality).toBe("high");
     expect(settings.headBob).toBe(true);
+    expect(settings.friendlyFire).toBe(false);
+    expect(settings.developmentMode).toBe(false);
   });
 });

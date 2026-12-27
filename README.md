@@ -1,6 +1,6 @@
 # Breachline
 
-Breachline is an original browser-based tactical first-person shooter. The long-term target is Counter-Strike-like round play: precise movement, readable maps, authoritative multiplayer, and responsive gunplay. This repository currently contains **Phase 4: First-Person Weapon System**.
+Breachline is an original browser-based tactical first-person shooter. The long-term target is Counter-Strike-like round play: precise movement, readable maps, authoritative multiplayer, and responsive gunplay. This repository currently contains **Phase 5: Combat System**.
 
 No Counter-Strike or other commercial game assets are used. Maps, weapons, UI, and code in this repo are original.
 
@@ -18,11 +18,13 @@ No Counter-Strike or other commercial game assets are used. Maps, weapons, UI, a
 - PBR materials, desert lighting, shadows, and sector occlusion with frustum culling
 - First-person Kestrel heavy pistol and Needle sidearm, loaded from external weapon definitions
 - Hitscan shooting, recoil, spread, reload, weapon switching, muzzle flash, shell ejection, and impact marks
+- Health, armor, hitboxes, damage falloff, death, respawn, spawn protection, hit confirmation, and a kill feed
+- Stationary, moving, friendly, and sentry practice targets
 - Optional head bobbing and footstep event hooks
-- Modular engine systems for scene, input, physics, assets, audio, and configuration
+- Modular engine systems for scene, input, physics, assets, audio, combat, and configuration
 - Graphics capability detection and boot error handling
 
-Damage, death, rounds, Colyseus multiplayer, bots, and the Howler mix are **not** in this phase.
+Rounds, Colyseus multiplayer, bots, and the Howler mix are **not** in this phase.
 
 ## Requirements
 
@@ -60,6 +62,7 @@ Open `http://127.0.0.1:5173`.
 | Fire | Mouse 1 |
 | Reload | R |
 | Weapons | 1 and 2 |
+| Debug hitboxes | F3 or Settings → Development mode |
 | Pause | Esc |
 
 ## Documentation

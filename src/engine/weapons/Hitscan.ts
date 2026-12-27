@@ -5,7 +5,7 @@ export interface HitscanHit {
   point: { x: number; y: number; z: number };
   normal: { x: number; y: number; z: number };
   distance: number;
-  collider: RAPIER.Collider;
+  collider: RAPIER.Collider | null;
 }
 
 export function castHitscan(

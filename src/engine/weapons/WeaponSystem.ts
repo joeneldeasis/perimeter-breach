@@ -73,6 +73,21 @@ export class WeaponSystem {
     return this.active()?.definition.id ?? null;
   }
 
+  getActiveDefinition(): WeaponDefinition | null {
+    return this.active()?.definition ?? null;
+  }
+
+  refill(): void {
+    for (const weapon of this.weapons) {
+      weapon.magazine = weapon.definition.magazineSize;
+      weapon.reserve = weapon.definition.reserveAmmo;
+    }
+    this.reloadTimer = 0;
+    this.cooldown = 0;
+    this.burstLeft = 0;
+    this.equipTimer = this.active()?.definition.equipSeconds ?? 0;
+  }
+
   hud(): WeaponHud | null {
     const active = this.active();
     if (!active) {

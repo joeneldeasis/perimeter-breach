@@ -23,7 +23,7 @@ export function MainMenu({
         <p className="mb-2 text-xs uppercase tracking-[0.35em] text-amber-300/80">Original tactical FPS</p>
         <h1 className="text-6xl font-semibold tracking-tight text-white">Breachline</h1>
         <p className="mt-4 max-w-md text-sm leading-6 text-slate-300">
-          Phase 4 weapon system: the Kestrel heavy pistol and Needle sidearm on the existing maps.
+          Phase 5 combat system: health, armor, hitboxes, practice targets, death, and respawn.
           Rounds and multiplayer come later.
         </p>
 

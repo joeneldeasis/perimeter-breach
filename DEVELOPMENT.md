@@ -2,9 +2,9 @@
 
 ## Current phase
 
-**Phase 4 — First-Person Weapon System** is the latest completed phase. Later phases must not start until they are explicitly requested.
+**Phase 5 — Combat System** is the latest completed phase. Later phases must not start until they are explicitly requested.
 
-Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-person movement and adds a dedicated Movement Range. Phase 3 adds the data-driven map pipeline and the Sirocco desert compound. Phase 4 adds a modular hitscan weapon framework and two original pistols.
+Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-person movement and adds a dedicated Movement Range. Phase 3 adds the data-driven map pipeline and the Sirocco desert compound. Phase 4 adds a modular hitscan weapon framework and two original pistols. Phase 5 adds health, armor, hitboxes, death, and practice targets.
 
 ## Completed in Phase 1
 
@@ -60,19 +60,33 @@ Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-p
 - Synthesized shooting and reload sounds
 - Ammo HUD and fire/reload/slot controls
 
-Damage, death, range targets, rounds, multiplayer, bots, and the Howler mix are still inactive.
+## Completed in Phase 5
+
+- Player health and armor
+- Head, torso, arm, and leg hitboxes
+- Weapon-specific damage, armor penetration, zone multipliers, and distance falloff
+- Shared hit detection and damage events that do not depend on the renderer
+- Death state, kill attribution, and kill feed
+- Respawn and temporary spawn protection
+- Hit confirmation
+- Death camera
+- Configurable friendly fire
+- Stationary, moving, friendly, and sentry practice targets
+- Debug hitboxes in development mode
+
+Rounds, multiplayer, bots, and the Howler mix are still inactive.
 
 ## Known issues
 
 - Relay and the Movement Range are readable blockouts, not finished art.
 - Sirocco is a playable architectural blockout with original PBR materials, not a final art pass.
 - Bombsites are marked in map data. Round rules and planting are not in this phase.
-- Shots currently stop at world geometry. Player health, death, and target dummies are not in this phase.
-- Weapon audio is synthesized in the browser. The later audio phase will replace it with a Howler mix.
+- Practice targets are original training dummies, not finished character art.
+- Weapon and hit audio is synthesized in the browser. The later audio phase will replace it with a Howler mix.
 - Quality and renderer backend changes apply on the next session start.
 - Pointer lock requires a click; some browsers exit lock on Escape before the pause menu appears.
 - Integrated GPUs should use Low quality if shadows hitch.
-- Movement is locally simulated. There is no reconciliation because multiplayer is not in this phase.
+- Movement and combat are locally simulated. There is no reconciliation because multiplayer is not in this phase.
 - The first rendered frames can hitch while shaders compile.
 - Default headless Chrome can capture a blank WebGPU canvas even when the simulation is running.
 
@@ -80,13 +94,11 @@ Damage, death, range targets, rounds, multiplayer, bots, and the Howler mix are 
 
 These are planned, not started:
 
-1. **Phase 5 — Round game:** buy/loadout, original objective rules, round timer, win conditions.
-2. **Phase 6 — Authoritative multiplayer:** Colyseus rooms, client prediction, interpolation, lag compensation.
-3. **Phase 7 — Bots:** tactical bot movement and combat using the map navigation mesh.
-4. **Phase 8 — Audio and presentation:** Howler mix, footsteps audio, original weapon sounds, improved lighting and glTF art.
-5. **Phase 9 — Content and performance:** additional original maps, settings polish, GPU budget on AMD/Intel iGPUs.
-
-Combat outcomes such as damage and death can land with a later combat or round request. Phase 4 stores damage on each shot event so that work can reuse the same hitscan path.
+1. **Phase 6 — Round game:** buy/loadout, original objective rules, round timer, win conditions.
+2. **Phase 7 — Authoritative multiplayer:** Colyseus rooms, client prediction, interpolation, lag compensation.
+3. **Phase 8 — Bots:** tactical bot movement and combat using the map navigation mesh.
+4. **Phase 9 — Audio and presentation:** Howler mix, footsteps audio, original weapon sounds, improved lighting and glTF art.
+5. **Phase 10 — Content and performance:** additional original maps, settings polish, GPU budget on AMD/Intel iGPUs.
 
 ## Verification
 
@@ -98,4 +110,4 @@ npm test
 npm run build
 ```
 
-Then play Sirocco and Dev Yard: leave spawn, fire and reload the Kestrel, switch to the Needle, and confirm shots mark walls. Rebuild map assets with `npm run maps` after changing a map document.
+Then play Dev Yard: shoot the practice targets, confirm hit markers and the kill feed, enable development mode to see hitboxes, and let the sentry demonstrate death, the death camera, respawn, and spawn protection. Rebuild map assets with `npm run maps` after changing a map document.

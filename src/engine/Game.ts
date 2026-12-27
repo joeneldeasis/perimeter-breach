@@ -18,6 +18,9 @@ import { PlayerController } from "./player/PlayerController";
 import { createRenderer, resizeRenderer, type RendererHandle } from "./render/createRenderer";
 import { detectGraphicsCapabilities, type GraphicsCapabilities } from "./render/GraphicsCapabilities";
 import { SceneManager } from "./scene/SceneManager";
+import { CombatSystem, eyeFromPose } from "./combat/CombatSystem";
+import { HitboxDebug } from "./combat/HitboxDebug";
+import { TargetView } from "./combat/TargetView";
 import { lookDirection } from "./weapons/ballistics";
 import { Viewmodel } from "./weapons/Viewmodel";
 import { loadWeaponLoadout } from "./weapons/WeaponCatalog";
@@ -52,6 +55,10 @@ export class Game {
   private fpCamera: FirstPersonCamera | null = null;
   private viewmodel: Viewmodel | null = null;
   private effects: WeaponEffects | null = null;
+  private combat: CombatSystem | null = null;
+  private targets: TargetView | null = null;
+  private hitboxes: HitboxDebug | null = null;
+  private spawnPose: { position: { x: number; y: number; z: number }; yaw: number } | null = null;
   private readonly input = new InputManager();
   private readonly simulation = new SimulationLoop();
   private readonly renderLoop = new RenderLoop();
@@ -109,6 +116,7 @@ export class Game {
     this.settings = settings;
     this.fpCamera?.setFov(settings.fov);
     this.player?.setHeadBobEnabled(settings.headBob);
+    this.combat?.setFriendlyFire(settings.friendlyFire);
   }
 
   start(): void {
@@ -161,6 +169,8 @@ export class Game {
     this.physics?.dispose();
     this.viewmodel?.dispose();
     this.effects?.dispose();
+    this.targets?.dispose();
+    this.hitboxes?.dispose();
     this.scenes?.dispose();
     this.rendererHandle?.renderer.dispose();
     this.assets.clear();
@@ -198,8 +208,26 @@ export class Game {
     this.scenes = new SceneManager(this.settings.quality, lighting);
     this.scenes.add(this.builtMap.group);
     this.effects = new WeaponEffects(this.scenes.scene);
+    this.targets = new TargetView();
+    this.hitboxes = new HitboxDebug();
+    this.scenes.add(this.targets.group);
+    this.scenes.add(this.hitboxes.group);
 
     const spawn = chooseSpawn(this.builtMap.spawns);
+    this.spawnPose = {
+      position: { x: spawn.position[0], y: spawn.position[1], z: spawn.position[2] },
+      yaw: spawn.yaw,
+    };
+    this.combat = new CombatSystem(this.spawnPose);
+    this.combat.setFriendlyFire(this.settings.friendlyFire);
+    this.combat.onDamageEvent((event) => {
+      if (event.victimId === "local" && event.healthDamage > 0) {
+        this.audio.playCombat("hurt");
+      }
+      if (event.attackerId === "local" && event.healthDamage > 0) {
+        this.audio.playCombat(event.killed ? "kill" : event.headshot ? "headshot" : "hit");
+      }
+    });
     this.player = new PlayerController(physics, {
       x: spawn.position[0],
       y: spawn.position[1],
@@ -221,6 +249,7 @@ export class Game {
 
     const definitions = await loadWeaponLoadout(this.assets);
     this.weapons.load(definitions);
+    this.combat.setWeapons(definitions);
     this.weapons.onSound((kind) => {
       this.audio.playWeapon(kind);
     });
@@ -230,12 +259,30 @@ export class Game {
       if (!camera || !this.effects) {
         return;
       }
+      const combatHit = this.combat?.resolvePlayerShot(event);
       const direction = lookDirection(this.fpCamera?.yaw ?? 0, this.fpCamera?.pitch ?? 0);
-      this.effects.onShot(event, {
-        x: camera.position.x + direction.x * 0.42,
-        y: camera.position.y + direction.y * 0.42 - 0.08,
-        z: camera.position.z + direction.z * 0.42,
-      });
+      this.effects.onShot(
+        combatHit?.hitPoint
+          ? {
+              ...event,
+              hit: {
+                point: combatHit.hitPoint,
+                normal: { x: -event.direction.x, y: -event.direction.y, z: -event.direction.z },
+                distance: Math.hypot(
+                  combatHit.hitPoint.x - event.origin.x,
+                  combatHit.hitPoint.y - event.origin.y,
+                  combatHit.hitPoint.z - event.origin.z,
+                ),
+                collider: null,
+              },
+            }
+          : event,
+        {
+          x: camera.position.x + direction.x * 0.42,
+          y: camera.position.y + direction.y * 0.42 - 0.08,
+          z: camera.position.z + direction.z * 0.42,
+        },
+      );
     });
     this.syncViewmodelWeapon();
 
@@ -264,13 +311,28 @@ export class Game {
           walk: false,
         };
     this.walking = intent.walk;
-    this.player.tick(intent, this.fpCamera.yaw);
+    const alive = this.combat?.localAlive() ?? true;
+    this.player.tick(alive ? intent : { ...intent, forward: 0, strafe: 0, jump: false }, this.fpCamera.yaw);
     const tickDt = 1 / ENGINE_CONFIG.tickRate;
     const weaponIntent = this.input.consumeWeaponIntent();
     const snapshot = this.player.snapshot(this.fpCamera.yaw, this.fpCamera.pitch, 1);
+    this.combat?.syncLocalPose(snapshot.position, snapshot.yaw, snapshot.stance);
+    this.combat?.tick(
+      tickDt,
+      this.physics,
+      eyeFromPose(snapshot.position, snapshot.eyeHeight),
+      this.player.collider,
+    );
+    const respawn = this.combat?.consumeRespawn();
+    if (respawn) {
+      this.player.respawn(respawn.position);
+      this.weapons.refill();
+      this.fpCamera.yaw = respawn.yaw;
+      this.fpCamera.pitch = 0;
+    }
     this.weapons.tick(
       tickDt,
-      playing ? weaponIntent : EMPTY_WEAPON_INTENT,
+      playing && (this.combat?.localAlive() ?? true) ? weaponIntent : EMPTY_WEAPON_INTENT,
       snapshot,
       {
         x: snapshot.position.x,
@@ -307,7 +369,8 @@ export class Game {
       this.callbacks.onPointerLock(locked);
     }
 
-    if (!this.paused && locked) {
+    const alive = this.combat?.localAlive() ?? true;
+    if (!this.paused && locked && alive) {
       const look = this.input.consumeLook();
       this.lookDx = look.dx;
       this.lookDy = look.dy;
@@ -324,24 +387,33 @@ export class Game {
       this.paused ? 1 : this.simulation.alpha(),
     );
     const view = this.weapons.viewState();
-    this.fpCamera.sync(
-      snapshot.position,
-      snapshot.eyeHeight,
-      snapshot.bobX,
-      snapshot.bobY,
-      view.recoilPitch,
-      view.recoilYaw,
-    );
-    this.viewmodel.update(dt, this.lookDx, this.lookDy, view);
+    const death = this.combat?.deathView();
+    if (death) {
+      this.fpCamera.setDeathView(death.position, death.yaw);
+    } else {
+      this.fpCamera.sync(
+        snapshot.position,
+        snapshot.eyeHeight,
+        snapshot.bobX,
+        snapshot.bobY,
+        view.recoilPitch,
+        view.recoilYaw,
+      );
+      this.viewmodel.update(dt, this.lookDx, this.lookDy, view);
+    }
+    this.targets?.sync(this.combat?.combatants() ?? []);
+    this.hitboxes?.sync(this.combat?.combatants() ?? [], this.settings.developmentMode);
     this.effects?.update(dt);
     this.builtMap?.culling?.update(this.fpCamera.camera, snapshot.position);
 
     const renderer = this.rendererHandle.renderer;
     void renderer.render(this.scenes.scene, this.fpCamera.camera);
-    renderer.autoClear = false;
-    renderer.clearDepth();
-    void renderer.render(this.viewmodel.scene, this.viewmodel.camera);
-    renderer.autoClear = true;
+    if (!death) {
+      renderer.autoClear = false;
+      renderer.clearDepth();
+      void renderer.render(this.viewmodel.scene, this.viewmodel.camera);
+      renderer.autoClear = true;
+    }
 
     this.hudAccum += dt;
     if (this.hudAccum >= 1 / ENGINE_CONFIG.hudHz) {
@@ -356,6 +428,7 @@ export class Game {
         webgpu: this.capabilities?.webgpu ?? false,
         webgl2: this.capabilities?.webgl2 ?? false,
         weapon: this.weapons.hud(),
+        combat: this.combat?.hud() ?? null,
       });
     }
   };
@@ -376,6 +449,9 @@ export class Game {
   private readonly onGlobalKey = (event: KeyboardEvent): void => {
     if (event.code === "Escape") {
       this.callbacks.onPauseRequest();
+    }
+    if (event.code === "F3") {
+      this.settings = { ...this.settings, developmentMode: !this.settings.developmentMode };
     }
   };
 

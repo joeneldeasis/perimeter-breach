@@ -27,6 +27,13 @@ export class FirstPersonCamera {
     this.camera.updateProjectionMatrix();
   }
 
+  setDeathView(position: { x: number; y: number; z: number }, yaw: number): void {
+    const backX = Math.sin(yaw);
+    const backZ = Math.cos(yaw);
+    this.camera.position.set(position.x + backX * 3.2, position.y + 2.1, position.z + backZ * 3.2);
+    this.camera.lookAt(position.x, position.y + 1.1, position.z);
+  }
+
   sync(
     position: { x: number; y: number; z: number },
     eyeHeight: number,

@@ -1,6 +1,6 @@
 # Architecture
 
-Breachline is a client-first TypeScript game with a modular runtime. React owns menus and HUD. The engine owns simulation, physics, and rendering. Later phases will add an authoritative Colyseus server that reuses shared movement and map data.
+Breachline is a client-first TypeScript game with a modular runtime. React owns menus and HUD. The engine owns simulation, physics, and rendering. Later phases will add an authoritative Colyseus server that reuses shared movement, map, and combat data.
 
 ## Runtime split
 
@@ -19,7 +19,8 @@ src/
     physics/               Rapier world
     player/                Movement math, character controller, footsteps, head bob, FPS camera
     weapons/               Definitions, ammo, hitscan, viewmodel, effects
-    audio/                 AudioContext unlock, master gain, synthesized weapon cues
+    combat/                Combat runtime, practice targets, target view, debug hitboxes
+    audio/                 AudioContext unlock, master gain, synthesized weapon and hit cues
     net/                   Offline session boundary
     ai/                    Empty AI runtime
     maps/                  Map registry, document maps, GLB loading, navmesh
@@ -28,7 +29,8 @@ src/
     assets/                glTF, texture, and JSON loading
     settings/              Persistent client settings
     debug/                 Frame timing
-  shared/                  Constants, math, types used by client and future server
+  shared/                  Constants, math, types, and combat calculations
+  shared/combat/           Hitboxes, falloff, armor, damage events, kill attribution
 public/
   weapons/                 External weapon definitions and the default loadout
 ```
@@ -36,13 +38,13 @@ public/
 ## Frame flow
 
 1. `SimulationLoop` advances wall-clock time in `1/64` s ticks on its own timer.
-2. Each tick reads movement and weapon input, integrates Source-like velocity, fires or reloads, steps Rapier, and updates inactive later-phase runtimes.
+2. Each tick reads movement and weapon input, integrates Source-like velocity, fires or reloads, resolves combat, steps Rapier, and updates inactive later-phase runtimes.
 3. `RenderLoop` runs independently through the renderer animation loop.
-4. The world camera interpolates feet position and eye height, then applies optional head bob and recoil.
+4. The world camera interpolates feet position and eye height, then applies optional head bob and recoil. After death it switches to a short death camera.
 5. The viewmodel camera draws the equipped weapon on a second pass after the depth buffer is cleared.
-6. HUD state, including magazine and reserve ammo, is published to React at 10 Hz.
+6. HUD state, including ammo, health, armor, hit confirmation, and the kill feed, is published to React at 10 Hz.
 
-Simulation is intentionally separate from rendering so the same movement and hitscan code can later run on the server.
+Simulation is intentionally separate from rendering so the same movement, hitscan, and combat code can later run on the server.
 
 ## Rendering
 
@@ -58,6 +60,7 @@ Simulation is intentionally separate from rendering so the same movement and hit
 - Each frame, sector portals hide occluded rooms and Three.js frustum culling drops meshes outside the camera frustum.
 - Map lighting sets sky, fog, sun direction, and a shadow camera fitted to the map bounds.
 - The first-person weapon uses a separate scene and camera so world FOV and depth do not clip the gun.
+- Practice targets are original multi-part meshes. Debug hitbox wireframes appear only in development mode.
 
 ## Physics
 
@@ -66,6 +69,7 @@ Simulation is intentionally separate from rendering so the same movement and hit
 - A navigation mesh is generated from those colliders: walkable cells, floor height, headroom, and step links.
 - The player is a kinematic capsule. Crouch resizes the capsule and refuses to stand under ceilings.
 - Hitscan shots use Rapier raycasts against world colliders and ignore the local player capsule.
+- Character hits use shared ray-versus-hitbox tests. A nearer wall blocks the shot.
 
 ## Movement
 
@@ -80,9 +84,15 @@ Collision response stays in `PlayerController`.
 
 ## Weapons
 
-Weapon behavior is data-driven. `public/weapons/*.json` defines slot, kind, fire mode, magazine, reserve, fire rate, reload, range, damage, spread, recoil, sway, and viewmodel framing. The runtime currently ships two original pistols, Kestrel and Needle, and the same definition shape is ready for rifles, SMGs, shotguns, sniper rifles, and melee weapons.
+Weapon behavior is data-driven. `public/weapons/*.json` defines slot, kind, fire mode, magazine, reserve, fire rate, reload, range, damage, armor penetration, falloff, hit-zone multipliers, spread, recoil, sway, and viewmodel framing. The runtime currently ships two original pistols, Kestrel and Needle, and the same definition shape is ready for rifles, SMGs, shotguns, sniper rifles, and melee weapons.
 
 `WeaponSystem` owns ammo, fire-rate cooldowns, reload, slot switching, recoil recovery, and shot events. Spread grows with walking, running, and air time, and shrinks while crouching. The viewmodel plays equip, idle, fire, and reload motion, plus sway, muzzle flash, and shell ejection. Impact marks and sparks spawn in the world scene.
+
+## Combat
+
+Combat calculations live in `src/shared/combat` and do not import Three.js or React. Each living combatant has head, torso, arm, and leg hitboxes built from pose and stance. Damage uses the weapon profile, distance falloff, armor penetration, friendly-fire rules, and spawn protection. `CombatSystem` applies those results, records damage and kill events, runs practice targets, and handles death plus respawn.
+
+The local player starts with health and armor. Stationary, moving, friendly, and sentry practice targets spawn ahead of the player. The sentry can kill the player so death, the kill feed, the death camera, respawn, and spawn protection can be exercised offline.
 
 ## UI
 
@@ -90,4 +100,4 @@ React does not run the game loop. `App` creates and disposes a `Game` instance, 
 
 ## Future server boundary
 
-Shared constants and movement math live under `src/shared` and `src/engine/player/movement.ts` so a Colyseus room can import them without pulling Three.js or React. Damage, death, rounds, multiplayer, and bots remain later-phase work.
+Shared constants, movement math, and combat math live under `src/shared` so a Colyseus room can import them without pulling Three.js or React. Rounds, multiplayer, and bots remain later-phase work.
