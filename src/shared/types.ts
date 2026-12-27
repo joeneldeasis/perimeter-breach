@@ -1,0 +1,51 @@
+import type { Vec3 } from "./math";
+
+export type QualityLevel = "low" | "medium" | "high";
+export type Stance = "stand" | "crouch";
+export type RendererBackend = "webgpu" | "webgl2" | "unknown";
+
+export interface GameSettings {
+  sensitivity: number;
+  invertY: boolean;
+  fov: number;
+  quality: QualityLevel;
+  forceWebGL: boolean;
+  showPerf: boolean;
+}
+
+export interface MoveIntent {
+  forward: number;
+  strafe: number;
+  jump: boolean;
+  crouch: boolean;
+  walk: boolean;
+}
+
+export interface PlayerSnapshot {
+  position: Vec3;
+  velocity: Vec3;
+  yaw: number;
+  pitch: number;
+  grounded: boolean;
+  stance: Stance;
+  eyeHeight: number;
+  speed: number;
+}
+
+export interface HudState {
+  fps: number;
+  frameMs: number;
+  backend: RendererBackend;
+  snapshot: PlayerSnapshot;
+  mapName: string;
+  tick: number;
+}
+
+export const DEFAULT_SETTINGS: GameSettings = {
+  sensitivity: 1,
+  invertY: false,
+  fov: 90,
+  quality: "medium",
+  forceWebGL: false,
+  showPerf: true,
+};

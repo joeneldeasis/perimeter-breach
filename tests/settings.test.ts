@@ -1,0 +1,11 @@
+import { describe, expect, it } from "vitest";
+import { sanitizeSettings } from "../src/engine/settings/GameSettings";
+
+describe("settings", () => {
+  it("clamps sensitivity and fov into playable ranges", () => {
+    const settings = sanitizeSettings({ sensitivity: 99, fov: 12, quality: "high" });
+    expect(settings.sensitivity).toBe(8);
+    expect(settings.fov).toBe(70);
+    expect(settings.quality).toBe("high");
+  });
+});
