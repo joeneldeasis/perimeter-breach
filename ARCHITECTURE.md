@@ -9,14 +9,23 @@ src/
   main.tsx                 React bootstrap
   ui/                      Menus, settings, HUD
   engine/
-    Game.ts                Session lifetime and frame loop
-    GameLoop.ts            Fixed 64 Hz simulation + interpolation alpha
+    Game.ts                Session lifetime and module wiring
+    GameLoop.ts            Fixed-step accumulator
+    core/                  Simulation loop, render loop, errors
+    config/                Engine constants and settings entry
+    render/                WebGPU/WebGL renderer, capability detection, lighting
+    scene/                 Scene graph ownership
     input/                 Keyboard, mouse, pointer lock
-    player/                Movement math, character controller, FPS camera
     physics/               Rapier world
-    render/                WebGPU/WebGL renderer, lighting
-    world/                 Map data and brush builder
-    assets/                glTF/GLB loading
+    player/                Movement math, character controller, FPS camera
+    weapons/               Inactive weapon boundary
+    audio/                 AudioContext unlock and master gain
+    net/                   Offline session boundary
+    ai/                    Empty AI runtime
+    maps/                  Map registry and test yard
+    modes/                 Local range mode
+    world/                 Brush data and map builder
+    assets/                glTF, texture, and JSON loading
     settings/              Persistent client settings
     debug/                 Frame timing
   shared/                  Constants, math, types used by client and future server
@@ -24,9 +33,9 @@ src/
 
 ## Frame flow
 
-1. `Game` measures frame time.
-2. `GameLoop` consumes time in `1/64` s ticks, with a spiral-of-death cap of 5 ticks.
-3. Each tick reads input, integrates Source-like velocity, then asks Rapier's kinematic character controller to slide, step, and snap to ground.
+1. `SimulationLoop` advances wall-clock time in `1/64` s ticks on its own timer.
+2. Each tick reads input, integrates Source-like velocity, steps Rapier, and updates inactive Phase 1 runtimes.
+3. `RenderLoop` runs independently through the renderer animation loop.
 4. The renderer interpolates the previous and current feet positions and draws the scene.
 5. HUD state is published to React at 10 Hz.
 
@@ -35,7 +44,9 @@ Simulation is intentionally separate from rendering so the same movement code ca
 ## Rendering
 
 - Import path: `three/webgpu`.
+- Graphics capability detection records WebGPU, WebGL 2, and max texture size before boot.
 - `WebGPURenderer` selects WebGPU when available and falls back to WebGL 2.
+- If WebGPU initialization fails, the renderer retries with the WebGL 2 backend.
 - Quality presets change antialiasing, shadows, and shadow map size for integrated GPUs.
 - Pixel ratio is capped at 1.5.
 - Map geometry is original box brushes with `MeshStandardMaterial`. No copyrighted textures or models.
@@ -59,8 +70,8 @@ Collision response stays in `PlayerController`.
 
 ## UI
 
-React does not run the game loop. `App` creates and disposes a `Game` instance, then renders overlays from HUD snapshots. Settings persist in `localStorage`.
+React does not run the game loop. `App` creates and disposes a `Game` instance, then renders overlays from HUD snapshots. Settings persist in `localStorage`. Boot and runtime errors surface in the menu.
 
 ## Future server boundary
 
-Shared constants and movement math live under `src/shared` and `src/engine/player/movement.ts` so a Colyseus room can import them without pulling Three.js or React. That server is out of scope for Phase 1.
+Shared constants and movement math live under `src/shared` and `src/engine/player/movement.ts` so a Colyseus room can import them without pulling Three.js or React. Weapons, multiplayer, and bots remain inactive module boundaries in Phase 1.

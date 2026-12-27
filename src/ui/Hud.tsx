@@ -34,6 +34,9 @@ export function Hud({ hud, settings, locked, paused }: HudProps) {
             spd {hud.snapshot.speed.toFixed(2)} m/s · pos {hud.snapshot.position.x.toFixed(1)}{" "}
             {hud.snapshot.position.y.toFixed(1)} {hud.snapshot.position.z.toFixed(1)}
           </div>
+          <div>
+            caps webgpu {hud.webgpu ? "yes" : "no"} · webgl2 {hud.webgl2 ? "yes" : "no"}
+          </div>
         </div>
       ) : null}
     </div>

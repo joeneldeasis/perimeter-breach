@@ -39,6 +39,8 @@ export interface HudState {
   snapshot: PlayerSnapshot;
   mapName: string;
   tick: number;
+  webgpu: boolean;
+  webgl2: boolean;
 }
 
 export const DEFAULT_SETTINGS: GameSettings = {

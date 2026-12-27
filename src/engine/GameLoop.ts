@@ -21,6 +21,10 @@ export class GameLoop {
     if (steps === 8) {
       this.accumulator = 0;
     }
+    return this.alpha;
+  }
+
+  get alpha(): number {
     return this.accumulator / TICK_DT;
   }
 }

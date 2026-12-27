@@ -1,6 +1,8 @@
 import { RENDER } from "../../shared/constants";
 import type { QualityLevel, RendererBackend } from "../../shared/types";
+import { EngineError } from "../core/EngineError";
 import * as THREE from "three/webgpu";
+import type { GraphicsCapabilities } from "./GraphicsCapabilities";
 
 export interface RendererHandle {
   renderer: InstanceType<typeof THREE.WebGPURenderer>;
@@ -8,6 +10,34 @@ export interface RendererHandle {
 }
 
 export async function createRenderer(
+  canvas: HTMLCanvasElement,
+  quality: QualityLevel,
+  forceWebGL: boolean,
+  capabilities?: GraphicsCapabilities,
+): Promise<RendererHandle> {
+  if (capabilities && !capabilities.webgpu && !capabilities.webgl2) {
+    throw new EngineError("capability", "This browser supports neither WebGPU nor WebGL 2.");
+  }
+
+  try {
+    return await initRenderer(canvas, quality, forceWebGL || capabilities?.webgpu === false);
+  } catch (cause) {
+    if (!forceWebGL) {
+      try {
+        return await initRenderer(canvas, quality, true);
+      } catch (fallbackCause) {
+        throw new EngineError(
+          "renderer_init",
+          "Failed to initialize WebGPU and the WebGL 2 fallback.",
+          fallbackCause,
+        );
+      }
+    }
+    throw new EngineError("renderer_init", "Failed to initialize the WebGL 2 renderer.", cause);
+  }
+}
+
+async function initRenderer(
   canvas: HTMLCanvasElement,
   quality: QualityLevel,
   forceWebGL: boolean,

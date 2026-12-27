@@ -50,7 +50,13 @@ export class InputManager {
     if (!this.canvas || this.locked) {
       return;
     }
-    void this.canvas.requestPointerLock();
+    const lock = this.canvas.requestPointerLock();
+    if (lock && typeof lock.catch === "function") {
+      void lock.catch(() => {
+        this.pointerLocked = false;
+        this.locked = false;
+      });
+    }
   }
 
   exitLock(): void {

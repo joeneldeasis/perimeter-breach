@@ -51,6 +51,9 @@ export function App() {
           setScreen((current) => (current === "playing" ? "paused" : current));
           gameRef.current?.pause();
         },
+        onError: (message) => {
+          setError(message);
+        },
       });
       gameRef.current = game;
       game.start();

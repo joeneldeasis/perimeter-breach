@@ -2,29 +2,34 @@
 
 ## Current phase
 
-**Phase 1 — Foundation** is the only implemented phase. Later phases must not start until they are explicitly requested.
+**Phase 1 — Game Engine Foundation** is the only implemented phase. Later phases must not start until they are explicitly requested.
 
-The workspace was empty at the start of this phase. There was no prior game code to preserve.
+The first foundation pass created the playable Relay range. This pass split the runtime into the requested engine modules and kept that range working.
 
 ## Completed in Phase 1
 
 - Vite + TypeScript + React + Tailwind project
-- Modular engine folders instead of a single-file game
-- WebGPU renderer with WebGL 2 fallback and a force-WebGL setting
-- Rapier world, static map colliders, kinematic player capsule
-- Fixed 64 Hz loop with render interpolation
-- First-person camera, pointer lock, sensitivity, FOV, invert Y
-- Ground move, walk, crouch, jump, air control, stairs/slopes via Rapier
-- Original Relay blockout with attack/defend/range spawns
+- Separate modules for core, renderer, scene, input, physics, player, weapons, audio, networking, AI, maps, game modes, UI, assets, and configuration
+- WebGPU renderer with automatic WebGL 2 fallback
+- Graphics capability detection
+- Fixed 64 Hz simulation on a timer independent of the render loop
+- Perspective camera, pointer lock, keyboard/mouse input, window resize
+- Rapier physics initialization
+- Asset manager for glTF, textures, and JSON
+- FPS and performance monitoring
+- Basic boot and runtime error handling
+- Original Relay blockout plus a compact Test Yard map definition
+- Source-like ground move, walk, crouch, jump, and air control
 - Main menu, settings, pause, HUD, performance overlay
-- glTF/GLB asset loader module
-- Unit tests for movement, map data, settings, and the game loop
+- Unit tests for movement, maps, settings, game loop, modules, and capability detection
 - Project documentation
+
+Weapons, multiplayer, bots, and audio playback are present only as inactive module boundaries.
 
 ## Known issues
 
 - Relay is a readable blockout, not a finished art pass. Surfaces are flat colors.
-- There is no viewmodel, weapon, or audio yet, by phase scope.
+- There is no viewmodel, weapon, or sound playback yet, by phase scope.
 - Quality and renderer backend changes apply on the next session start.
 - Pointer lock requires a click; some browsers exit lock on Escape before the pause menu appears.
 - Integrated GPUs should use Low quality if shadows hitch.
@@ -53,4 +58,4 @@ npm test
 npm run build
 ```
 
-Then play the current slice in the browser: menu, settings, enter Relay, move, jump, crouch, pause, and resume.
+Then play the current slice in the browser: menu, settings, enter Relay, confirm a 3D scene with no console errors, move, jump, crouch, pause, and resume.

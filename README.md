@@ -11,9 +11,11 @@ No Counter-Strike or other commercial game assets are used. Maps, UI, and code i
 - Rapier physics world and kinematic character controller
 - Source-like ground/air movement, walking, crouching, and jumping
 - Original Relay blockout map
+- Modular engine systems for scene, input, physics, assets, audio unlock, and configuration
+- Graphics capability detection and boot error handling
 - glTF/GLB loader ready for later art phases
 
-Weapons, damage, rounds, Colyseus multiplayer, bots, and audio are **not** in this phase.
+Weapons, damage, rounds, Colyseus multiplayer, bots, and sound playback are **not** in this phase.
 
 ## Requirements
 

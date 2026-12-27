@@ -1,26 +1,35 @@
 import { PLAYER } from "../shared/constants";
 import type { GameSettings, HudState, RendererBackend } from "../shared/types";
-import { AssetLoader } from "./assets/AssetLoader";
+import { AiRuntime } from "./ai/AiRuntime";
+import { AssetManager } from "./assets/AssetManager";
+import { AudioEngine } from "./audio/AudioEngine";
+import { ENGINE_CONFIG } from "./config/EngineConfig";
+import { ErrorHandler } from "./core/ErrorHandler";
+import { RenderLoop } from "./core/RenderLoop";
+import { SimulationLoop } from "./core/SimulationLoop";
 import { PerfMonitor } from "./debug/PerfMonitor";
-import { GameLoop } from "./GameLoop";
 import { InputManager } from "./input/InputManager";
+import { getMap } from "./maps/MapRegistry";
+import { RangeMode } from "./modes/RangeMode";
+import { NetworkRuntime } from "./net/NetworkRuntime";
 import { PhysicsWorld } from "./physics/PhysicsWorld";
 import { FirstPersonCamera } from "./player/FirstPersonCamera";
 import { PlayerController } from "./player/PlayerController";
 import { createRenderer, resizeRenderer, type RendererHandle } from "./render/createRenderer";
-import { applyAtmosphere, createLighting } from "./render/Lighting";
-import * as THREE from "three/webgpu";
+import { detectGraphicsCapabilities, type GraphicsCapabilities } from "./render/GraphicsCapabilities";
+import { SceneManager } from "./scene/SceneManager";
+import { WeaponSystem } from "./weapons/WeaponSystem";
 import { buildMap, disposeMap, type BuiltMap } from "./world/MapBuilder";
-import { RELAY_MAP } from "./world/RelayMap";
 
 export interface GameCallbacks {
   onHud: (state: HudState) => void;
   onPointerLock: (locked: boolean) => void;
   onPauseRequest: () => void;
+  onError?: (message: string) => void;
 }
 
 export class Game {
-  readonly assets = new AssetLoader();
+  readonly assets = new AssetManager();
   private readonly canvas: HTMLCanvasElement;
   private readonly callbacks: GameCallbacks;
   private settings: GameSettings;
@@ -28,11 +37,19 @@ export class Game {
   private physics: PhysicsWorld | null = null;
   private player: PlayerController | null = null;
   private builtMap: BuiltMap | null = null;
-  private scene: THREE.Scene | null = null;
+  private scenes: SceneManager | null = null;
   private fpCamera: FirstPersonCamera | null = null;
   private readonly input = new InputManager();
-  private readonly loop = new GameLoop();
+  private readonly simulation = new SimulationLoop();
+  private readonly renderLoop = new RenderLoop();
   private readonly perf = new PerfMonitor();
+  private readonly weapons = new WeaponSystem();
+  private readonly audio = new AudioEngine();
+  private readonly network = new NetworkRuntime();
+  private readonly ai = new AiRuntime();
+  private readonly mode = new RangeMode();
+  private readonly errors: ErrorHandler;
+  private capabilities: GraphicsCapabilities | null = null;
   private running = false;
   private paused = true;
   private disposed = false;
@@ -44,6 +61,9 @@ export class Game {
     this.canvas = canvas;
     this.settings = settings;
     this.callbacks = callbacks;
+    this.errors = new ErrorHandler((message) => {
+      this.callbacks.onError?.(message);
+    });
   }
 
   static async create(
@@ -66,17 +86,25 @@ export class Game {
   }
 
   start(): void {
-    if (this.running || this.disposed) {
+    if (this.running || this.disposed || !this.rendererHandle) {
       return;
     }
     this.running = true;
     this.paused = false;
-    this.rendererHandle?.renderer.setAnimationLoop(this.frame);
+    this.errors.install();
+    this.network.startOfflineSession();
+    this.mode.start();
+    this.simulation.start(this.simulate);
+    this.renderLoop.start(this.rendererHandle.renderer, this.frame);
     this.input.requestLock();
+    void this.audio.unlock().catch((cause: unknown) => {
+      this.errors.report(cause);
+    });
   }
 
   pause(): void {
     this.paused = true;
+    this.simulation.pause();
     this.input.exitLock();
   }
 
@@ -85,13 +113,19 @@ export class Game {
       return;
     }
     this.paused = false;
+    this.simulation.resume();
     this.input.requestLock();
+    void this.audio.unlock().catch((cause: unknown) => {
+      this.errors.report(cause);
+    });
   }
 
   dispose(): void {
     this.disposed = true;
     this.running = false;
-    this.rendererHandle?.renderer.setAnimationLoop(null);
+    this.simulation.stop();
+    this.renderLoop.stop();
+    this.errors.uninstall();
     window.removeEventListener("resize", this.onResize);
     window.removeEventListener("keydown", this.onGlobalKey);
     this.input.detach();
@@ -100,27 +134,34 @@ export class Game {
       disposeMap(this.builtMap);
     }
     this.physics?.dispose();
+    this.scenes?.dispose();
     this.rendererHandle?.renderer.dispose();
     this.assets.clear();
+    this.audio.dispose();
+    this.network.dispose();
+    this.mode.dispose();
   }
 
   private async boot(): Promise<void> {
-    const handle = await createRenderer(this.canvas, this.settings.quality, this.settings.forceWebGL);
+    this.capabilities = detectGraphicsCapabilities(this.settings.forceWebGL);
+    const handle = await createRenderer(
+      this.canvas,
+      this.settings.quality,
+      this.settings.forceWebGL,
+      this.capabilities,
+    );
     this.rendererHandle = handle;
     this.backend = handle.backend;
 
     const physics = await PhysicsWorld.create();
     this.physics = physics;
 
-    const scene = new THREE.Scene();
-    applyAtmosphere(scene);
-    scene.add(createLighting(this.settings.quality));
-    this.scene = scene;
+    this.scenes = new SceneManager(this.settings.quality);
+    const map = getMap(this.mode.mapId);
+    this.builtMap = buildMap(map, physics);
+    this.scenes.add(this.builtMap.group);
 
-    this.builtMap = buildMap(RELAY_MAP, physics);
-    scene.add(this.builtMap.group);
-
-    const spawn = RELAY_MAP.spawns.find((entry) => entry.team === "range") ?? RELAY_MAP.spawns[0];
+    const spawn = map.spawns.find((entry) => entry.team === "range") ?? map.spawns[0];
     this.player = new PlayerController(physics, {
       x: spawn.position[0],
       y: spawn.position[1],
@@ -134,7 +175,7 @@ export class Game {
       { x: spawn.position[0], y: spawn.position[1], z: spawn.position[2] },
       PLAYER.standEye,
     );
-    this.rendererHandle.renderer.render(scene, this.fpCamera.camera);
+    this.rendererHandle.renderer.render(this.scenes.scene, this.fpCamera.camera);
 
     this.input.attach(this.canvas);
     window.addEventListener("resize", this.onResize);
@@ -142,8 +183,38 @@ export class Game {
     this.onResize();
   }
 
+  private readonly simulate = (): void => {
+    if (!this.player || !this.physics || !this.fpCamera) {
+      return;
+    }
+    const locked = this.input.pointerLocked;
+    const intent =
+      locked && !this.paused
+        ? this.input.consumeMoveIntent()
+        : {
+            forward: 0,
+            strafe: 0,
+            jump: false,
+            crouch: false,
+            walk: false,
+          };
+    this.player.tick(intent, this.fpCamera.yaw);
+    const tickDt = 1 / ENGINE_CONFIG.tickRate;
+    this.weapons.update(tickDt);
+    this.ai.update(tickDt);
+    this.mode.update(tickDt);
+    this.physics.step();
+  };
+
   private readonly frame = (): void => {
-    if (!this.running || this.disposed || !this.rendererHandle || !this.scene || !this.fpCamera || !this.player || !this.physics) {
+    if (
+      !this.running ||
+      this.disposed ||
+      !this.rendererHandle ||
+      !this.scenes ||
+      !this.fpCamera ||
+      !this.player
+    ) {
       return;
     }
 
@@ -161,32 +232,27 @@ export class Game {
       this.input.consumeLook();
     }
 
-    const alpha = this.loop.step(this.paused ? 0 : dt, () => {
-      const intent = locked && !this.paused ? this.input.consumeMoveIntent() : {
-        forward: 0,
-        strafe: 0,
-        jump: false,
-        crouch: false,
-        walk: false,
-      };
-      this.player?.tick(intent, this.fpCamera?.yaw ?? 0);
-      this.physics?.step();
-    });
-
-    const snapshot = this.player.snapshot(this.fpCamera.yaw, this.fpCamera.pitch, this.paused ? 1 : alpha);
+    const snapshot = this.player.snapshot(
+      this.fpCamera.yaw,
+      this.fpCamera.pitch,
+      this.paused ? 1 : this.simulation.alpha(),
+    );
     this.fpCamera.sync(snapshot.position, snapshot.eyeHeight);
-    void this.rendererHandle.renderer.render(this.scene, this.fpCamera.camera);
+    void this.rendererHandle.renderer.render(this.scenes.scene, this.fpCamera.camera);
 
     this.hudAccum += dt;
-    if (this.hudAccum >= 0.1) {
+    if (this.hudAccum >= 1 / ENGINE_CONFIG.hudHz) {
       this.hudAccum = 0;
+      const map = getMap(this.mode.mapId);
       this.callbacks.onHud({
         fps: this.perf.fps,
         frameMs: this.perf.frameMs,
         backend: this.backend,
         snapshot,
-        mapName: RELAY_MAP.name,
-        tick: this.loop.tick,
+        mapName: map.name,
+        tick: this.simulation.tick,
+        webgpu: this.capabilities?.webgpu ?? false,
+        webgl2: this.capabilities?.webgl2 ?? false,
       });
     }
   };

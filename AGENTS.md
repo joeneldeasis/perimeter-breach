@@ -13,7 +13,7 @@ Breachline is an original browser tactical FPS inspired by classic Counter-Strik
 - Preserve working features from earlier phases.
 - Do not rewrite working modules without a clear reason.
 
-Current completed phase: **Phase 1 — Foundation**. See `DEVELOPMENT.md`.
+Current completed phase: **Phase 1 — Game Engine Foundation**. See `DEVELOPMENT.md`.
 
 ## Architecture rules
 
