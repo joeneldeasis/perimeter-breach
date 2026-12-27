@@ -32,6 +32,8 @@ export class FirstPersonCamera {
     eyeHeight: number,
     bobX = 0,
     bobY = 0,
+    recoilPitch = 0,
+    recoilYaw = 0,
   ): void {
     const rightX = Math.cos(this.yaw);
     const rightZ = -Math.sin(this.yaw);
@@ -41,7 +43,7 @@ export class FirstPersonCamera {
       position.z + rightZ * bobX,
     );
     this.camera.rotation.order = "YXZ";
-    this.camera.rotation.y = this.yaw;
-    this.camera.rotation.x = this.pitch;
+    this.camera.rotation.y = this.yaw + recoilYaw;
+    this.camera.rotation.x = clamp(this.pitch + recoilPitch, -MAX_PITCH, MAX_PITCH);
   }
 }

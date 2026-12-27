@@ -18,6 +18,10 @@ import { PlayerController } from "./player/PlayerController";
 import { createRenderer, resizeRenderer, type RendererHandle } from "./render/createRenderer";
 import { detectGraphicsCapabilities, type GraphicsCapabilities } from "./render/GraphicsCapabilities";
 import { SceneManager } from "./scene/SceneManager";
+import { lookDirection } from "./weapons/ballistics";
+import { Viewmodel } from "./weapons/Viewmodel";
+import { loadWeaponLoadout } from "./weapons/WeaponCatalog";
+import { WeaponEffects } from "./weapons/WeaponEffects";
 import { WeaponSystem } from "./weapons/WeaponSystem";
 
 export interface GameCallbacks {
@@ -27,6 +31,13 @@ export interface GameCallbacks {
   onError?: (message: string) => void;
   onFootstep?: (event: FootstepEvent) => void;
 }
+
+const EMPTY_WEAPON_INTENT = {
+  fireHeld: false,
+  firePressed: false,
+  reloadPressed: false,
+  slot: null,
+};
 
 export class Game {
   readonly assets = new AssetManager();
@@ -39,6 +50,8 @@ export class Game {
   private builtMap: LoadedMap | null = null;
   private scenes: SceneManager | null = null;
   private fpCamera: FirstPersonCamera | null = null;
+  private viewmodel: Viewmodel | null = null;
+  private effects: WeaponEffects | null = null;
   private readonly input = new InputManager();
   private readonly simulation = new SimulationLoop();
   private readonly renderLoop = new RenderLoop();
@@ -56,6 +69,10 @@ export class Game {
   private disposed = false;
   private hudAccum = 0;
   private lastLocked = false;
+  private walking = false;
+  private lookDx = 0;
+  private lookDy = 0;
+  private shownWeaponId: string | null = null;
   private backend: RendererBackend = "unknown";
 
   private constructor(
@@ -142,6 +159,8 @@ export class Game {
     this.player?.dispose();
     this.builtMap?.dispose();
     this.physics?.dispose();
+    this.viewmodel?.dispose();
+    this.effects?.dispose();
     this.scenes?.dispose();
     this.rendererHandle?.renderer.dispose();
     this.assets.clear();
@@ -178,6 +197,7 @@ export class Game {
       : undefined;
     this.scenes = new SceneManager(this.settings.quality, lighting);
     this.scenes.add(this.builtMap.group);
+    this.effects = new WeaponEffects(this.scenes.scene);
 
     const spawn = chooseSpawn(this.builtMap.spawns);
     this.player = new PlayerController(physics, {
@@ -197,8 +217,31 @@ export class Game {
       { x: spawn.position[0], y: spawn.position[1], z: spawn.position[2] },
       PLAYER.standEye,
     );
+    this.viewmodel = new Viewmodel(aspect);
+
+    const definitions = await loadWeaponLoadout(this.assets);
+    this.weapons.load(definitions);
+    this.weapons.onSound((kind) => {
+      this.audio.playWeapon(kind);
+    });
+    this.weapons.onShot((event) => {
+      this.viewmodel?.notifyFire();
+      const camera = this.fpCamera?.camera;
+      if (!camera || !this.effects) {
+        return;
+      }
+      const direction = lookDirection(this.fpCamera?.yaw ?? 0, this.fpCamera?.pitch ?? 0);
+      this.effects.onShot(event, {
+        x: camera.position.x + direction.x * 0.42,
+        y: camera.position.y + direction.y * 0.42 - 0.08,
+        z: camera.position.z + direction.z * 0.42,
+      });
+    });
+    this.syncViewmodelWeapon();
+
     this.rendererHandle.renderer.render(this.scenes.scene, this.fpCamera.camera);
 
+    this.physics.step();
     this.input.attach(this.canvas);
     window.addEventListener("resize", this.onResize);
     window.addEventListener("keydown", this.onGlobalKey);
@@ -210,19 +253,35 @@ export class Game {
       return;
     }
     const locked = this.input.pointerLocked;
-    const intent =
-      locked && !this.paused
-        ? this.input.consumeMoveIntent()
-        : {
-            forward: 0,
-            strafe: 0,
-            jump: false,
-            crouch: false,
-            walk: false,
-          };
+    const playing = locked && !this.paused;
+    const intent = playing
+      ? this.input.consumeMoveIntent()
+      : {
+          forward: 0,
+          strafe: 0,
+          jump: false,
+          crouch: false,
+          walk: false,
+        };
+    this.walking = intent.walk;
     this.player.tick(intent, this.fpCamera.yaw);
     const tickDt = 1 / ENGINE_CONFIG.tickRate;
-    this.weapons.update(tickDt);
+    const weaponIntent = this.input.consumeWeaponIntent();
+    const snapshot = this.player.snapshot(this.fpCamera.yaw, this.fpCamera.pitch, 1);
+    this.weapons.tick(
+      tickDt,
+      playing ? weaponIntent : EMPTY_WEAPON_INTENT,
+      snapshot,
+      {
+        x: snapshot.position.x,
+        y: snapshot.position.y + snapshot.eyeHeight,
+        z: snapshot.position.z,
+      },
+      this.physics,
+      this.player.collider,
+      this.walking,
+    );
+    this.syncViewmodelWeapon();
     this.ai.update(tickDt);
     this.mode.update(tickDt);
     this.physics.step();
@@ -235,7 +294,8 @@ export class Game {
       !this.rendererHandle ||
       !this.scenes ||
       !this.fpCamera ||
-      !this.player
+      !this.player ||
+      !this.viewmodel
     ) {
       return;
     }
@@ -249,9 +309,13 @@ export class Game {
 
     if (!this.paused && locked) {
       const look = this.input.consumeLook();
+      this.lookDx = look.dx;
+      this.lookDy = look.dy;
       this.fpCamera.applyLook(look.dx, look.dy, this.settings);
     } else {
       this.input.consumeLook();
+      this.lookDx = 0;
+      this.lookDy = 0;
     }
 
     const snapshot = this.player.snapshot(
@@ -259,9 +323,25 @@ export class Game {
       this.fpCamera.pitch,
       this.paused ? 1 : this.simulation.alpha(),
     );
-    this.fpCamera.sync(snapshot.position, snapshot.eyeHeight, snapshot.bobX, snapshot.bobY);
+    const view = this.weapons.viewState();
+    this.fpCamera.sync(
+      snapshot.position,
+      snapshot.eyeHeight,
+      snapshot.bobX,
+      snapshot.bobY,
+      view.recoilPitch,
+      view.recoilYaw,
+    );
+    this.viewmodel.update(dt, this.lookDx, this.lookDy, view);
+    this.effects?.update(dt);
     this.builtMap?.culling?.update(this.fpCamera.camera, snapshot.position);
-    void this.rendererHandle.renderer.render(this.scenes.scene, this.fpCamera.camera);
+
+    const renderer = this.rendererHandle.renderer;
+    void renderer.render(this.scenes.scene, this.fpCamera.camera);
+    renderer.autoClear = false;
+    renderer.clearDepth();
+    void renderer.render(this.viewmodel.scene, this.viewmodel.camera);
+    renderer.autoClear = true;
 
     this.hudAccum += dt;
     if (this.hudAccum >= 1 / ENGINE_CONFIG.hudHz) {
@@ -275,6 +355,7 @@ export class Game {
         tick: this.simulation.tick,
         webgpu: this.capabilities?.webgpu ?? false,
         webgl2: this.capabilities?.webgl2 ?? false,
+        weapon: this.weapons.hud(),
       });
     }
   };
@@ -289,6 +370,7 @@ export class Game {
     this.canvas.style.width = `${width}px`;
     this.canvas.style.height = `${height}px`;
     resizeRenderer(this.rendererHandle.renderer, this.fpCamera.camera, width, height);
+    this.viewmodel?.setAspect(Math.max(1, width) / Math.max(1, height));
   };
 
   private readonly onGlobalKey = (event: KeyboardEvent): void => {
@@ -296,4 +378,15 @@ export class Game {
       this.callbacks.onPauseRequest();
     }
   };
+
+  private syncViewmodelWeapon(): void {
+    const view = this.weapons.viewState();
+    if (!view.definition || !this.viewmodel) {
+      return;
+    }
+    if (this.shownWeaponId !== view.definition.id) {
+      this.shownWeaponId = view.definition.id;
+      this.viewmodel.show(view.definition);
+    }
+  }
 }

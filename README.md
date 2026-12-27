@@ -1,8 +1,8 @@
 # Breachline
 
-Breachline is an original browser-based tactical first-person shooter. The long-term target is Counter-Strike-like round play: precise movement, readable maps, authoritative multiplayer, and responsive gunplay. This repository currently contains **Phase 3: Tactical FPS Map System**.
+Breachline is an original browser-based tactical first-person shooter. The long-term target is Counter-Strike-like round play: precise movement, readable maps, authoritative multiplayer, and responsive gunplay. This repository currently contains **Phase 4: First-Person Weapon System**.
 
-No Counter-Strike or other commercial game assets are used. Maps, UI, and code in this repo are original.
+No Counter-Strike or other commercial game assets are used. Maps, weapons, UI, and code in this repo are original.
 
 ## Current playable slice
 
@@ -16,11 +16,13 @@ No Counter-Strike or other commercial game assets are used. Maps, UI, and code i
 - Dev Yard, a lightweight textured map for collision and material checks
 - Data-driven map files, static colliders, spawns, bombsites, and a generated navigation mesh
 - PBR materials, desert lighting, shadows, and sector occlusion with frustum culling
+- First-person Kestrel heavy pistol and Needle sidearm, loaded from external weapon definitions
+- Hitscan shooting, recoil, spread, reload, weapon switching, muzzle flash, shell ejection, and impact marks
 - Optional head bobbing and footstep event hooks
-- Modular engine systems for scene, input, physics, assets, audio unlock, and configuration
+- Modular engine systems for scene, input, physics, assets, audio, and configuration
 - Graphics capability detection and boot error handling
 
-Weapons, damage, rounds, Colyseus multiplayer, bots, and sound playback are **not** in this phase.
+Damage, death, rounds, Colyseus multiplayer, bots, and the Howler mix are **not** in this phase.
 
 ## Requirements
 
@@ -55,6 +57,9 @@ Open `http://127.0.0.1:5173`.
 | Jump | Space |
 | Walk | Shift |
 | Crouch | Ctrl or C |
+| Fire | Mouse 1 |
+| Reload | R |
+| Weapons | 1 and 2 |
 | Pause | Esc |
 
 ## Documentation

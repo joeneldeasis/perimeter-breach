@@ -2,9 +2,9 @@
 
 ## Current phase
 
-**Phase 3 — Tactical FPS Map System** is the latest completed phase. Later phases must not start until they are explicitly requested.
+**Phase 4 — First-Person Weapon System** is the latest completed phase. Later phases must not start until they are explicitly requested.
 
-Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-person movement and adds a dedicated Movement Range. Phase 3 adds the data-driven map pipeline and the Sirocco desert compound.
+Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-person movement and adds a dedicated Movement Range. Phase 3 adds the data-driven map pipeline and the Sirocco desert compound. Phase 4 adds a modular hitscan weapon framework and two original pistols.
 
 ## Completed in Phase 1
 
@@ -47,14 +47,28 @@ Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-p
 - Sirocco layout: attack and defend spawns, mid, long corridor, west halls, elevated A site, B site, stairs, arches, doors, crates, and concrete cover
 - Dev Yard as the lightweight development map
 
-Weapons, multiplayer, bots, and sound playback are still inactive.
+## Completed in Phase 4
+
+- External weapon definitions and a default pistol loadout
+- Original multi-part Kestrel heavy pistol and Needle sidearm viewmodels
+- Separate viewmodel scene and camera, drawn after a depth clear
+- Equip, idle, fire, and reload motion, plus weapon switching
+- Magazine and reserve ammunition, fire rate, and reload timing
+- Hitscan shots with Rapier raycasts
+- Configurable recoil, spread, walking/running inaccuracy, and crouch accuracy
+- Weapon sway, muzzle flash, shell ejection, and bullet impact marks
+- Synthesized shooting and reload sounds
+- Ammo HUD and fire/reload/slot controls
+
+Damage, death, range targets, rounds, multiplayer, bots, and the Howler mix are still inactive.
 
 ## Known issues
 
 - Relay and the Movement Range are readable blockouts, not finished art.
 - Sirocco is a playable architectural blockout with original PBR materials, not a final art pass.
 - Bombsites are marked in map data. Round rules and planting are not in this phase.
-- There is no viewmodel, weapon, or sound playback yet.
+- Shots currently stop at world geometry. Player health, death, and target dummies are not in this phase.
+- Weapon audio is synthesized in the browser. The later audio phase will replace it with a Howler mix.
 - Quality and renderer backend changes apply on the next session start.
 - Pointer lock requires a click; some browsers exit lock on Escape before the pause menu appears.
 - Integrated GPUs should use Low quality if shadows hitch.
@@ -66,12 +80,13 @@ Weapons, multiplayer, bots, and sound playback are still inactive.
 
 These are planned, not started:
 
-1. **Phase 4 — Weapons and combat:** original hitscan weapons, recoil, reload, damage, death, and range targets.
-2. **Phase 5 — Round game:** buy/loadout, original objective rules, round timer, win conditions.
-3. **Phase 6 — Authoritative multiplayer:** Colyseus rooms, client prediction, interpolation, lag compensation.
-4. **Phase 7 — Bots:** tactical bot movement and combat using the map navigation mesh.
-5. **Phase 8 — Audio and presentation:** Howler mix, footsteps audio, original weapon sounds, improved lighting and glTF art.
-6. **Phase 9 — Content and performance:** additional original maps, settings polish, GPU budget on AMD/Intel iGPUs.
+1. **Phase 5 — Round game:** buy/loadout, original objective rules, round timer, win conditions.
+2. **Phase 6 — Authoritative multiplayer:** Colyseus rooms, client prediction, interpolation, lag compensation.
+3. **Phase 7 — Bots:** tactical bot movement and combat using the map navigation mesh.
+4. **Phase 8 — Audio and presentation:** Howler mix, footsteps audio, original weapon sounds, improved lighting and glTF art.
+5. **Phase 9 — Content and performance:** additional original maps, settings polish, GPU budget on AMD/Intel iGPUs.
+
+Combat outcomes such as damage and death can land with a later combat or round request. Phase 4 stores damage on each shot event so that work can reuse the same hitscan path.
 
 ## Verification
 
@@ -83,4 +98,4 @@ npm test
 npm run build
 ```
 
-Then play Sirocco and Dev Yard: leave spawn, pass doors and arches, climb stairs, visit both sites, and confirm the Movement Range still plays. Rebuild map assets with `npm run maps` after changing a map document.
+Then play Sirocco and Dev Yard: leave spawn, fire and reload the Kestrel, switch to the Needle, and confirm shots mark walls. Rebuild map assets with `npm run maps` after changing a map document.

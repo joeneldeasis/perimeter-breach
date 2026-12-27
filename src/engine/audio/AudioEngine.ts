@@ -1,6 +1,7 @@
 /**
  * Browser audio foundation. Unlocks an AudioContext after a user gesture
- * and owns master gain. Playback banks come in the audio phase.
+ * and owns master gain. Weapon shots and reloads use short synthesized
+ * tones until the later Howler mix.
  */
 export class AudioEngine {
   private context: AudioContext | null = null;
@@ -28,6 +29,66 @@ export class AudioEngine {
 
   get ready(): boolean {
     return this.context?.state === "running";
+  }
+
+  playWeapon(kind: "fire" | "reload" | "dry" | "switch"): void {
+    if (!this.context || !this.master || this.context.state !== "running") {
+      return;
+    }
+    if (kind === "fire") {
+      this.noiseBurst(0.09, 0.55, 900);
+      this.tone(140, 0.08, 0.28);
+      return;
+    }
+    if (kind === "reload") {
+      this.tone(420, 0.04, 0.12);
+      window.setTimeout(() => this.tone(280, 0.05, 0.1), 180);
+      window.setTimeout(() => this.tone(520, 0.04, 0.12), 420);
+      return;
+    }
+    if (kind === "dry") {
+      this.tone(180, 0.03, 0.08);
+      return;
+    }
+    this.tone(240, 0.05, 0.08);
+  }
+
+  private tone(frequency: number, duration: number, gain: number): void {
+    if (!this.context || !this.master) {
+      return;
+    }
+    const osc = this.context.createOscillator();
+    const amp = this.context.createGain();
+    osc.frequency.value = frequency;
+    amp.gain.value = gain;
+    amp.gain.exponentialRampToValueAtTime(0.001, this.context.currentTime + duration);
+    osc.connect(amp);
+    amp.connect(this.master);
+    osc.start();
+    osc.stop(this.context.currentTime + duration);
+  }
+
+  private noiseBurst(duration: number, gain: number, cutoff: number): void {
+    if (!this.context || !this.master) {
+      return;
+    }
+    const length = Math.floor(this.context.sampleRate * duration);
+    const buffer = this.context.createBuffer(1, length, this.context.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i += 1) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+    }
+    const source = this.context.createBufferSource();
+    const filter = this.context.createBiquadFilter();
+    const amp = this.context.createGain();
+    source.buffer = buffer;
+    filter.type = "lowpass";
+    filter.frequency.value = cutoff;
+    amp.gain.value = gain;
+    source.connect(filter);
+    filter.connect(amp);
+    amp.connect(this.master);
+    source.start();
   }
 
   dispose(): void {

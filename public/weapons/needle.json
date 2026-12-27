@@ -1,0 +1,34 @@
+{
+  "id": "needle",
+  "name": "Needle",
+  "slot": 2,
+  "kind": "pistol",
+  "fireMode": "semi",
+  "magazineSize": 12,
+  "reserveAmmo": 48,
+  "fireRateRpm": 360,
+  "reloadSeconds": 1.85,
+  "equipSeconds": 0.48,
+  "range": 70,
+  "damage": 28,
+  "spread": {
+    "base": 0.006,
+    "crouch": 0.0032,
+    "walk": 0.009,
+    "move": 0.02,
+    "air": 0.045
+  },
+  "recoil": {
+    "pitch": 0.02,
+    "yaw": 0.007,
+    "recovery": 9
+  },
+  "sway": {
+    "amount": 0.012,
+    "recovery": 10
+  },
+  "viewmodel": {
+    "fov": 58,
+    "scale": 0.92
+  }
+}

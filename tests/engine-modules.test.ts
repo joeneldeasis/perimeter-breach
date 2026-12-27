@@ -33,7 +33,7 @@ describe("map registry", () => {
 });
 
 describe("reserved runtimes", () => {
-  it("keeps weapons, networking, and AI inactive in Phase 1", () => {
+  it("keeps networking and AI inactive while weapons stay unloaded until a session starts", () => {
     const weapons = new WeaponSystem();
     const network = new NetworkRuntime();
     const ai = new AiRuntime();

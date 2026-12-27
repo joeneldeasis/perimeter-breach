@@ -36,6 +36,14 @@ export interface PlayerSnapshot {
   footsteps: number;
 }
 
+export interface WeaponHudState {
+  id: string;
+  name: string;
+  magazine: number;
+  reserve: number;
+  reloading: boolean;
+}
+
 export interface HudState {
   fps: number;
   frameMs: number;
@@ -45,6 +53,7 @@ export interface HudState {
   tick: number;
   webgpu: boolean;
   webgl2: boolean;
+  weapon: WeaponHudState | null;
 }
 
 export const DEFAULT_SETTINGS: GameSettings = {

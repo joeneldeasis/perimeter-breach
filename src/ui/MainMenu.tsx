@@ -23,8 +23,8 @@ export function MainMenu({
         <p className="mb-2 text-xs uppercase tracking-[0.35em] text-amber-300/80">Original tactical FPS</p>
         <h1 className="text-6xl font-semibold tracking-tight text-white">Breachline</h1>
         <p className="mt-4 max-w-md text-sm leading-6 text-slate-300">
-          Phase 3 map system: the desert compound Sirocco, plus a lightweight Dev Yard. Movement
-          Range and Relay remain available. Weapons, rounds, and multiplayer come later.
+          Phase 4 weapon system: the Kestrel heavy pistol and Needle sidearm on the existing maps.
+          Rounds and multiplayer come later.
         </p>
 
         <div className="mt-8 flex flex-wrap gap-3">
@@ -85,8 +85,16 @@ export function MainMenu({
             <dd>Space / Shift</dd>
           </div>
           <div>
-            <dt className="uppercase tracking-wider text-slate-500">Crouch / Pause</dt>
-            <dd>Ctrl or C / Esc</dd>
+            <dt className="uppercase tracking-wider text-slate-500">Crouch</dt>
+            <dd>Ctrl or C</dd>
+          </div>
+          <div>
+            <dt className="uppercase tracking-wider text-slate-500">Fire / Reload</dt>
+            <dd>Mouse 1 / R</dd>
+          </div>
+          <div>
+            <dt className="uppercase tracking-wider text-slate-500">Weapons / Pause</dt>
+            <dd>1 and 2 / Esc</dd>
           </div>
         </dl>
       </div>
