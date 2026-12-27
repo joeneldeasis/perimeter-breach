@@ -2,9 +2,9 @@
 
 ## Current phase
 
-**Phase 5 — Combat System** is the latest completed phase. Later phases must not start until they are explicitly requested.
+**Phase 6 — Character Models and Animation** is the latest completed phase. Later phases must not start until they are explicitly requested.
 
-Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-person movement and adds a dedicated Movement Range. Phase 3 adds the data-driven map pipeline and the Sirocco desert compound. Phase 4 adds a modular hitscan weapon framework and two original pistols. Phase 5 adds health, armor, hitboxes, death, and practice targets.
+Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-person movement and adds a dedicated Movement Range. Phase 3 adds the data-driven map pipeline and the Sirocco desert compound. Phase 4 adds a modular hitscan weapon framework and two original pistols. Phase 5 adds health, armor, hitboxes, death, and practice targets. Phase 6 adds the Vesper and Aegis character models and animation.
 
 ## Completed in Phase 1
 
@@ -74,6 +74,17 @@ Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-p
 - Stationary, moving, friendly, and sentry practice targets
 - Debug hitboxes in development mode
 
+## Completed in Phase 6
+
+- Original rigged Vesper and Aegis GLB operators
+- Skeletal idle, walk, run, crouch, jump, hold, shoot, reload, and death clips
+- Directional movement clips and animation blending
+- Shared animation state machine
+- Third-person weapon attachment
+- First-person animated hands
+- Hitboxes synchronized to crouch, jump, and death
+- Shared team materials, animation reuse, and distance LOD
+
 Rounds, multiplayer, bots, and the Howler mix are still inactive.
 
 ## Known issues
@@ -81,7 +92,7 @@ Rounds, multiplayer, bots, and the Howler mix are still inactive.
 - Relay and the Movement Range are readable blockouts, not finished art.
 - Sirocco is a playable architectural blockout with original PBR materials, not a final art pass.
 - Bombsites are marked in map data. Round rules and planting are not in this phase.
-- Practice targets are original training dummies, not finished character art.
+- Character models are original low-poly operators, not a final cinematic art pass.
 - Weapon and hit audio is synthesized in the browser. The later audio phase will replace it with a Howler mix.
 - Quality and renderer backend changes apply on the next session start.
 - Pointer lock requires a click; some browsers exit lock on Escape before the pause menu appears.
@@ -94,11 +105,11 @@ Rounds, multiplayer, bots, and the Howler mix are still inactive.
 
 These are planned, not started:
 
-1. **Phase 6 — Round game:** buy/loadout, original objective rules, round timer, win conditions.
-2. **Phase 7 — Authoritative multiplayer:** Colyseus rooms, client prediction, interpolation, lag compensation.
-3. **Phase 8 — Bots:** tactical bot movement and combat using the map navigation mesh.
-4. **Phase 9 — Audio and presentation:** Howler mix, footsteps audio, original weapon sounds, improved lighting and glTF art.
-5. **Phase 10 — Content and performance:** additional original maps, settings polish, GPU budget on AMD/Intel iGPUs.
+1. **Phase 7 — Round game:** buy/loadout, original objective rules, round timer, win conditions.
+2. **Phase 8 — Authoritative multiplayer:** Colyseus rooms, client prediction, interpolation, lag compensation.
+3. **Phase 9 — Bots:** tactical bot movement and combat using the map navigation mesh.
+4. **Phase 10 — Audio and presentation:** Howler mix, footsteps audio, original weapon sounds, improved lighting and glTF art.
+5. **Phase 11 — Content and performance:** additional original maps, settings polish, GPU budget on AMD/Intel iGPUs.
 
 ## Verification
 
@@ -110,4 +121,4 @@ npm test
 npm run build
 ```
 
-Then play Dev Yard: shoot the practice targets, confirm hit markers and the kill feed, enable development mode to see hitboxes, and let the sentry demonstrate death, the death camera, respawn, and spawn protection. Rebuild map assets with `npm run maps` after changing a map document.
+Then play Dev Yard: confirm Vesper and Aegis operators are in a weapon-ready pose, watch the strafing operator, fire and reload, crouch, jump, and let the sentry demonstrate death animation and respawn. Enable development mode to see hitboxes follow crouch and death. Rebuild map assets with `npm run maps` and character assets with `npm run characters` after changing those sources.

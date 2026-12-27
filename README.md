@@ -1,8 +1,8 @@
 # Breachline
 
-Breachline is an original browser-based tactical first-person shooter. The long-term target is Counter-Strike-like round play: precise movement, readable maps, authoritative multiplayer, and responsive gunplay. This repository currently contains **Phase 5: Combat System**.
+Breachline is an original browser-based tactical first-person shooter. The long-term target is Counter-Strike-like round play: precise movement, readable maps, authoritative multiplayer, and responsive gunplay. This repository currently contains **Phase 6: Character Models and Animation**.
 
-No Counter-Strike or other commercial game assets are used. Maps, weapons, UI, and code in this repo are original.
+No Counter-Strike or other commercial game assets are used. Maps, weapons, characters, UI, and code in this repo are original.
 
 ## Current playable slice
 
@@ -19,9 +19,9 @@ No Counter-Strike or other commercial game assets are used. Maps, weapons, UI, a
 - First-person Kestrel heavy pistol and Needle sidearm, loaded from external weapon definitions
 - Hitscan shooting, recoil, spread, reload, weapon switching, muzzle flash, shell ejection, and impact marks
 - Health, armor, hitboxes, damage falloff, death, respawn, spawn protection, hit confirmation, and a kill feed
-- Stationary, moving, friendly, and sentry practice targets
+- Original Vesper and Aegis operators with skeletal animation, weapon attachment, and first-person hands
 - Optional head bobbing and footstep event hooks
-- Modular engine systems for scene, input, physics, assets, audio, combat, and configuration
+- Modular engine systems for scene, input, physics, assets, audio, combat, characters, and configuration
 - Graphics capability detection and boot error handling
 
 Rounds, Colyseus multiplayer, bots, and the Howler mix are **not** in this phase.
@@ -49,6 +49,7 @@ Open `http://127.0.0.1:5173`.
 | `npm test` | Run unit tests |
 | `npm run build` | Typecheck and production build |
 | `npm run preview` | Preview the production build |
+| `npm run characters` | Rebuild original character GLBs |
 
 ## Controls
 

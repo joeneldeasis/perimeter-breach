@@ -19,23 +19,29 @@ const STAND_BOXES: LocalBox[] = [
 ];
 
 export function buildHitboxes(pose: CombatPose): Hitbox[] {
-  const scale = pose.stance === "crouch" ? PLAYER.crouchEye / PLAYER.standEye : 1;
+  const crouch = pose.crouch ?? (pose.stance === "crouch" ? 1 : 0);
+  const jump = pose.jump ?? 0;
+  const death = pose.death ?? 0;
+  const scale = 1 - crouch * (1 - PLAYER.crouchEye / PLAYER.standEye);
+  const lift = jump * 0.12;
+  const collapse = death * 0.72;
   const cos = Math.cos(pose.yaw);
   const sin = Math.sin(pose.yaw);
   return STAND_BOXES.map((box) => {
-    const localX = box.center.x;
-    const localZ = box.center.z;
+    const localX = box.center.x * (1 - death * 0.35);
+    const localZ = box.center.z + death * 0.28;
+    const localY = box.center.y * scale * (1 - collapse) + lift;
     return {
       zone: box.zone,
       center: {
         x: pose.position.x + localX * cos + localZ * sin,
-        y: pose.position.y + box.center.y * scale,
+        y: pose.position.y + localY,
         z: pose.position.z - localX * sin + localZ * cos,
       },
       half: {
-        x: box.half.x,
-        y: box.half.y * scale,
-        z: box.half.z,
+        x: box.half.x * (1 + death * 0.35),
+        y: box.half.y * scale * (1 - death * 0.45),
+        z: box.half.z * (1 + death * 0.4),
       },
     };
   });

@@ -13,17 +13,18 @@ Breachline is an original browser tactical FPS inspired by classic Counter-Strik
 - Preserve working features from earlier phases.
 - Do not rewrite working modules without a clear reason.
 
-Current completed phase: **Phase 5 — Combat System**. See `DEVELOPMENT.md`.
+Current completed phase: **Phase 6 — Character Models and Animation**. See `DEVELOPMENT.md`.
 
 ## Architecture rules
 
 - Keep the game modular. Do not collapse the runtime into one file.
 - React is for UI. Simulation, physics, and rendering stay in `src/engine`.
-- Shared constants, movement math, and combat math must remain usable by a future authoritative server.
+- Shared constants, movement math, combat math, and animation state must remain usable by a future authoritative server.
 - Prefer original procedural or properly licensed assets.
 - Avoid new dependencies unless they are required by the requested phase.
 - Keep weapon stats in external definitions under `public/weapons`. Do not hardcode a single gun into the renderer.
 - Keep damage, hitboxes, armor, and death logic out of renderer modules.
+- Keep characters out of T-pose. Rest pose and idle must hold a weapon-ready stance.
 
 ## Stack
 
@@ -47,3 +48,4 @@ Current completed phase: **Phase 5 — Combat System**. See `DEVELOPMENT.md`.
 - Do not add placeholder guns, fake netcode, or dummy bots.
 - Viewmodels must be original multi-part models, not a single rectangular box.
 - Debug hitboxes render only when development mode is enabled.
+- Rebuild character assets with `npm run characters` after changing the character builder.

@@ -23,7 +23,7 @@ import {
 
 const RESPAWN_SECONDS = 3;
 const TARGET_RESPAWN_SECONDS = 2.4;
-const SPAWN_PROTECTION_SECONDS = 2.5;
+const SPAWN_PROTECTION_SECONDS = 6;
 const SENTRY_INTERVAL = 1.55;
 const HIT_CONFIRM_SECONDS = 0.18;
 
@@ -42,7 +42,7 @@ export class CombatSystem {
   private damageLog: DamageEvent[] = [];
   private respawnTimer = 0;
   private targetRespawn = new Map<string, number>();
-  private sentryCooldown = 0.8;
+  private sentryCooldown = 2.4;
   private elapsed = 0;
   private hitConfirmTimer = 0;
   private lastHitHeadshot = false;
@@ -98,6 +98,17 @@ export class CombatSystem {
 
   combatants(): CombatantState[] {
     return [this.local, ...this.targets.values()];
+  }
+
+  applyAnimation(id: string, crouch: number, jump: number, death: number): void {
+    const combatant = this.find(id);
+    if (!combatant) {
+      return;
+    }
+    this.replace({
+      ...combatant,
+      pose: { ...combatant.pose, crouch, jump, death },
+    });
   }
 
   hud(): CombatHudState {

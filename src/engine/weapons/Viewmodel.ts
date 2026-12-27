@@ -1,4 +1,6 @@
 import * as THREE from "three/webgpu";
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import { FirstPersonHands } from "../characters/FirstPersonHands";
 import { createWeaponModel, type WeaponModel } from "./createWeaponModel";
 import type { WeaponDefinition } from "./WeaponDefinition";
 
@@ -12,6 +14,7 @@ export class Viewmodel {
   readonly scene = new THREE.Scene();
   readonly camera: THREE.PerspectiveCamera;
   private readonly models = new Map<string, WeaponModel>();
+  private readonly hands = new FirstPersonHands();
   private readonly shells: Shell[] = [];
   private readonly flash: THREE.Mesh;
   private readonly flashLight: THREE.PointLight;
@@ -39,7 +42,11 @@ export class Viewmodel {
       }),
     );
     this.flashLight = new THREE.PointLight(0xffd29a, 0, 1.4);
-    this.scene.add(key, rim, fill, this.flash, this.flashLight);
+    this.scene.add(key, rim, fill, this.flash, this.flashLight, this.hands.root);
+  }
+
+  attachHands(gltf: GLTF): void {
+    this.hands.attach(gltf);
   }
 
   setAspect(aspect: number): void {
@@ -113,6 +120,10 @@ export class Viewmodel {
     );
     this.active.slide.position.z = this.fireKick * 0.028;
     this.active.magazine.position.y = -0.07 - reloadTilt * 0.09;
+    this.hands.root.position.copy(this.active.root.position);
+    this.hands.root.rotation.copy(this.active.root.rotation);
+    this.hands.root.scale.setScalar(1.15);
+    this.hands.update(dt, { fire: this.fireKick, reload: state.reload });
 
     this.active.root.updateMatrixWorld(true);
     const muzzle = this.active.muzzle;

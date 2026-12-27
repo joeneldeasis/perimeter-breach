@@ -18,9 +18,9 @@ import { PlayerController } from "./player/PlayerController";
 import { createRenderer, resizeRenderer, type RendererHandle } from "./render/createRenderer";
 import { detectGraphicsCapabilities, type GraphicsCapabilities } from "./render/GraphicsCapabilities";
 import { SceneManager } from "./scene/SceneManager";
+import { CharacterSystem } from "./characters/CharacterSystem";
 import { CombatSystem, eyeFromPose } from "./combat/CombatSystem";
 import { HitboxDebug } from "./combat/HitboxDebug";
-import { TargetView } from "./combat/TargetView";
 import { lookDirection } from "./weapons/ballistics";
 import { Viewmodel } from "./weapons/Viewmodel";
 import { loadWeaponLoadout } from "./weapons/WeaponCatalog";
@@ -56,7 +56,7 @@ export class Game {
   private viewmodel: Viewmodel | null = null;
   private effects: WeaponEffects | null = null;
   private combat: CombatSystem | null = null;
-  private targets: TargetView | null = null;
+  private characters: CharacterSystem | null = null;
   private hitboxes: HitboxDebug | null = null;
   private spawnPose: { position: { x: number; y: number; z: number }; yaw: number } | null = null;
   private readonly input = new InputManager();
@@ -169,7 +169,7 @@ export class Game {
     this.physics?.dispose();
     this.viewmodel?.dispose();
     this.effects?.dispose();
-    this.targets?.dispose();
+    this.characters?.dispose();
     this.hitboxes?.dispose();
     this.scenes?.dispose();
     this.rendererHandle?.renderer.dispose();
@@ -208,9 +208,10 @@ export class Game {
     this.scenes = new SceneManager(this.settings.quality, lighting);
     this.scenes.add(this.builtMap.group);
     this.effects = new WeaponEffects(this.scenes.scene);
-    this.targets = new TargetView();
+    this.characters = new CharacterSystem();
+    await this.characters.load(this.assets);
     this.hitboxes = new HitboxDebug();
-    this.scenes.add(this.targets.group);
+    this.scenes.add(this.characters.group);
     this.scenes.add(this.hitboxes.group);
 
     const spawn = chooseSpawn(this.builtMap.spawns);
@@ -246,15 +247,21 @@ export class Game {
       PLAYER.standEye,
     );
     this.viewmodel = new Viewmodel(aspect);
+    const hands = this.characters.handsAsset();
+    if (hands) {
+      this.viewmodel.attachHands(hands);
+    }
 
     const definitions = await loadWeaponLoadout(this.assets);
     this.weapons.load(definitions);
     this.combat.setWeapons(definitions);
+    this.characters.setWeapon(definitions[0] ?? null);
     this.weapons.onSound((kind) => {
       this.audio.playWeapon(kind);
     });
     this.weapons.onShot((event) => {
       this.viewmodel?.notifyFire();
+      this.characters?.notifyLocalWeapon(true, false);
       const camera = this.fpCamera?.camera;
       if (!camera || !this.effects) {
         return;
@@ -401,8 +408,26 @@ export class Game {
       );
       this.viewmodel.update(dt, this.lookDx, this.lookDy, view);
     }
-    this.targets?.sync(this.combat?.combatants() ?? []);
-    this.hitboxes?.sync(this.combat?.combatants() ?? [], this.settings.developmentMode);
+    const weaponView = this.weapons.viewState();
+    this.characters?.notifyLocalWeapon(weaponView.fire > 0.02, weaponView.reload > 0);
+    this.characters?.setWeapon(weaponView.definition);
+    const synced = this.characters?.sync(
+      dt,
+      this.combat?.combatants() ?? [],
+      snapshot,
+      this.fpCamera.camera,
+      Boolean(death),
+      this.walking,
+    ) ?? this.combat?.combatants() ?? [];
+    for (const combatant of synced) {
+      this.combat?.applyAnimation(
+        combatant.id,
+        combatant.pose.crouch ?? 0,
+        combatant.pose.jump ?? 0,
+        combatant.pose.death ?? 0,
+      );
+    }
+    this.hitboxes?.sync(synced, this.settings.developmentMode);
     this.effects?.update(dt);
     this.builtMap?.culling?.update(this.fpCamera.camera, snapshot.position);
 

@@ -23,6 +23,9 @@ export interface CombatPose {
   position: Vec3;
   yaw: number;
   stance: Stance;
+  crouch?: number;
+  jump?: number;
+  death?: number;
 }
 
 export interface CombatantState {

@@ -27,7 +27,7 @@ export function practiceTargetsForSpawn(spawn: Vec3, yaw: number): PracticeTarge
   return [
     {
       id: "dummy-stationary",
-      name: "Yard Dummy",
+      name: "Aegis Rifleman",
       motion: "stationary",
       team: "defend",
       origin: place(5.2, -2.0),
@@ -37,7 +37,7 @@ export function practiceTargetsForSpawn(spawn: Vec3, yaw: number): PracticeTarge
     },
     {
       id: "dummy-moving",
-      name: "Moving Dummy",
+      name: "Aegis Strafer",
       motion: "moving",
       team: "defend",
       origin: place(6.0, 2.2),
@@ -47,7 +47,7 @@ export function practiceTargetsForSpawn(spawn: Vec3, yaw: number): PracticeTarge
     },
     {
       id: "dummy-sentry",
-      name: "Sentry Dummy",
+      name: "Aegis Sentry",
       motion: "sentry",
       team: "defend",
       origin: place(6.8, 0.2),
@@ -57,7 +57,7 @@ export function practiceTargetsForSpawn(spawn: Vec3, yaw: number): PracticeTarge
     },
     {
       id: "dummy-friendly",
-      name: "Friendly Dummy",
+      name: "Vesper Spotter",
       motion: "stationary",
       team: "attack",
       origin: place(4.6, 3.4),
