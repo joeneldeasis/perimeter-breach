@@ -1,6 +1,6 @@
 # Breachline
 
-Breachline is an original browser-based tactical first-person shooter. The long-term target is Counter-Strike-like round play: precise movement, readable maps, authoritative multiplayer, and responsive gunplay. This repository currently contains **Phase 1: Foundation**.
+Breachline is an original browser-based tactical first-person shooter. The long-term target is Counter-Strike-like round play: precise movement, readable maps, authoritative multiplayer, and responsive gunplay. This repository currently contains **Phase 2: Tactical FPS Player Controller**.
 
 No Counter-Strike or other commercial game assets are used. Maps, UI, and code in this repo are original.
 
@@ -11,6 +11,8 @@ No Counter-Strike or other commercial game assets are used. Maps, UI, and code i
 - Rapier physics world and kinematic character controller
 - Source-like ground/air movement, walking, crouching, and jumping
 - Original Relay blockout map
+- Movement Range with stairs, ramps, corridors, and obstacles
+- Optional head bobbing and footstep event hooks
 - Modular engine systems for scene, input, physics, assets, audio unlock, and configuration
 - Graphics capability detection and boot error handling
 - glTF/GLB loader ready for later art phases

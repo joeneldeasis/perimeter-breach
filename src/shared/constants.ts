@@ -14,13 +14,30 @@ export const MOVE = {
   walkSpeed: 130 * HU,
   crouchSpeed: 85 * HU,
   accelerate: 5.5,
+  crouchAccelerate: 9,
   airAccelerate: 12,
   airSpeedCap: 30 * HU,
   friction: 5.2,
-  stopSpeed: 100 * HU,
+  stopSpeed: 80 * HU,
   jumpVelocity: 302 * HU,
   stepHeight: 18 * HU,
   maxSlopeClimbDeg: 45.57,
+  maxSubstepDistance: 0.18,
+  eyeTransitionRate: 14,
+} as const;
+
+export const FOOTSTEP = {
+  runStride: 2.05,
+  walkStride: 1.55,
+  crouchStride: 1.2,
+  minSpeed: 0.6,
+} as const;
+
+export const HEAD_BOB = {
+  vertical: 0.028,
+  horizontal: 0.016,
+  runFrequency: 9.2,
+  walkFrequency: 6.4,
 } as const;
 
 export const PLAYER = {

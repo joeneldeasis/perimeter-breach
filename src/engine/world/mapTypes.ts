@@ -7,6 +7,8 @@ export interface Brush {
   position: [number, number, number];
   /** Full size in meters. */
   size: [number, number, number];
+  /** Optional Euler rotation in radians. */
+  rotation?: [number, number, number];
 }
 
 export interface SpawnPoint {

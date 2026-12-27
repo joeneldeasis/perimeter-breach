@@ -113,7 +113,7 @@ export function integrateMovement(
   intent: MoveIntent,
   yaw: number,
   dt: number,
-): void {
+): boolean {
   const wish = wishDirection(intent, yaw);
   const wishSpeed = wishSpeedFor(intent, state.stance) * wish.length;
 
@@ -121,12 +121,14 @@ export function integrateMovement(
 
   if (wish.length > 0) {
     if (state.grounded) {
-      accelerate(state.velocity, wish.x, wish.z, wishSpeed, MOVE.accelerate, dt);
+      const groundAccel = state.stance === "crouch" ? MOVE.crouchAccelerate : MOVE.accelerate;
+      accelerate(state.velocity, wish.x, wish.z, wishSpeed, groundAccel, dt);
     } else {
       airAccelerate(state.velocity, wish.x, wish.z, wishSpeed, dt);
     }
   }
 
-  tryJump(state, intent);
+  const jumped = tryJump(state, intent);
   applyGravity(state.velocity, dt, state.grounded);
+  return jumped;
 }

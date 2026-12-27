@@ -1,5 +1,5 @@
 import { PLAYER } from "../shared/constants";
-import type { GameSettings, HudState, RendererBackend } from "../shared/types";
+import type { FootstepEvent, GameSettings, HudState, RendererBackend } from "../shared/types";
 import { AiRuntime } from "./ai/AiRuntime";
 import { AssetManager } from "./assets/AssetManager";
 import { AudioEngine } from "./audio/AudioEngine";
@@ -26,6 +26,7 @@ export interface GameCallbacks {
   onPointerLock: (locked: boolean) => void;
   onPauseRequest: () => void;
   onError?: (message: string) => void;
+  onFootstep?: (event: FootstepEvent) => void;
 }
 
 export class Game {
@@ -47,7 +48,8 @@ export class Game {
   private readonly audio = new AudioEngine();
   private readonly network = new NetworkRuntime();
   private readonly ai = new AiRuntime();
-  private readonly mode = new RangeMode();
+  private readonly mode: RangeMode;
+  private unsubscribeFootsteps: (() => void) | null = null;
   private readonly errors: ErrorHandler;
   private capabilities: GraphicsCapabilities | null = null;
   private running = false;
@@ -57,10 +59,16 @@ export class Game {
   private lastLocked = false;
   private backend: RendererBackend = "unknown";
 
-  private constructor(canvas: HTMLCanvasElement, settings: GameSettings, callbacks: GameCallbacks) {
+  private constructor(
+    canvas: HTMLCanvasElement,
+    settings: GameSettings,
+    callbacks: GameCallbacks,
+    mapId: string,
+  ) {
     this.canvas = canvas;
     this.settings = settings;
     this.callbacks = callbacks;
+    this.mode = new RangeMode(mapId);
     this.errors = new ErrorHandler((message) => {
       this.callbacks.onError?.(message);
     });
@@ -70,8 +78,9 @@ export class Game {
     canvas: HTMLCanvasElement,
     settings: GameSettings,
     callbacks: GameCallbacks,
+    mapId = "relay",
   ): Promise<Game> {
-    const game = new Game(canvas, settings, callbacks);
+    const game = new Game(canvas, settings, callbacks, mapId);
     await game.boot();
     return game;
   }
@@ -83,6 +92,7 @@ export class Game {
   applySettings(settings: GameSettings): void {
     this.settings = settings;
     this.fpCamera?.setFov(settings.fov);
+    this.player?.setHeadBobEnabled(settings.headBob);
   }
 
   start(): void {
@@ -129,6 +139,7 @@ export class Game {
     window.removeEventListener("resize", this.onResize);
     window.removeEventListener("keydown", this.onGlobalKey);
     this.input.detach();
+    this.unsubscribeFootsteps?.();
     this.player?.dispose();
     if (this.builtMap) {
       disposeMap(this.builtMap);
@@ -166,6 +177,10 @@ export class Game {
       x: spawn.position[0],
       y: spawn.position[1],
       z: spawn.position[2],
+    });
+    this.player.setHeadBobEnabled(this.settings.headBob);
+    this.unsubscribeFootsteps = this.player.onFootstep((event) => {
+      this.callbacks.onFootstep?.(event);
     });
 
     const aspect = Math.max(1, this.canvas.clientWidth) / Math.max(1, this.canvas.clientHeight);
@@ -237,7 +252,7 @@ export class Game {
       this.fpCamera.pitch,
       this.paused ? 1 : this.simulation.alpha(),
     );
-    this.fpCamera.sync(snapshot.position, snapshot.eyeHeight);
+    this.fpCamera.sync(snapshot.position, snapshot.eyeHeight, snapshot.bobX, snapshot.bobY);
     void this.rendererHandle.renderer.render(this.scenes.scene, this.fpCamera.camera);
 
     this.hudAccum += dt;

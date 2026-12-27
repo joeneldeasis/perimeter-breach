@@ -27,8 +27,19 @@ export class FirstPersonCamera {
     this.camera.updateProjectionMatrix();
   }
 
-  sync(position: { x: number; y: number; z: number }, eyeHeight: number): void {
-    this.camera.position.set(position.x, position.y + eyeHeight, position.z);
+  sync(
+    position: { x: number; y: number; z: number },
+    eyeHeight: number,
+    bobX = 0,
+    bobY = 0,
+  ): void {
+    const rightX = Math.cos(this.yaw);
+    const rightZ = -Math.sin(this.yaw);
+    this.camera.position.set(
+      position.x + rightX * bobX,
+      position.y + eyeHeight + bobY,
+      position.z + rightZ * bobX,
+    );
     this.camera.rotation.order = "YXZ";
     this.camera.rotation.y = this.yaw;
     this.camera.rotation.x = this.pitch;

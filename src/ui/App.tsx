@@ -33,7 +33,7 @@ export function App() {
     setLocked(false);
   }, []);
 
-  const startGame = useCallback(async () => {
+  const startGame = useCallback(async (mapId: string) => {
     const canvas = canvasRef.current;
     if (!canvas || loading) {
       return;
@@ -54,7 +54,7 @@ export function App() {
         onError: (message) => {
           setError(message);
         },
-      });
+      }, mapId);
       gameRef.current = game;
       game.start();
       setScreen("playing");
@@ -94,8 +94,11 @@ export function App() {
 
       {screen === "menu" ? (
         <MainMenu
-          onPlay={() => {
-            void startGame();
+          onPlayRange={() => {
+            void startGame("movement-range");
+          }}
+          onPlayRelay={() => {
+            void startGame("relay");
           }}
           onSettings={() => setShowSettings(true)}
           loading={loading}

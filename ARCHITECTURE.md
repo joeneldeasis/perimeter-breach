@@ -17,7 +17,7 @@ src/
     scene/                 Scene graph ownership
     input/                 Keyboard, mouse, pointer lock
     physics/               Rapier world
-    player/                Movement math, character controller, FPS camera
+    player/                Movement math, character controller, footsteps, head bob, FPS camera
     weapons/               Inactive weapon boundary
     audio/                 AudioContext unlock and master gain
     net/                   Offline session boundary
@@ -36,7 +36,7 @@ src/
 1. `SimulationLoop` advances wall-clock time in `1/64` s ticks on its own timer.
 2. Each tick reads input, integrates Source-like velocity, steps Rapier, and updates inactive Phase 1 runtimes.
 3. `RenderLoop` runs independently through the renderer animation loop.
-4. The renderer interpolates the previous and current feet positions and draws the scene.
+4. The renderer interpolates feet position and eye height, then applies optional head bob.
 5. HUD state is published to React at 10 Hz.
 
 Simulation is intentionally separate from rendering so the same movement code can later run on the server.

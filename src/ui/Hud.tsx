@@ -37,6 +37,7 @@ export function Hud({ hud, settings, locked, paused }: HudProps) {
           <div>
             caps webgpu {hud.webgpu ? "yes" : "no"} · webgl2 {hud.webgl2 ? "yes" : "no"}
           </div>
+          <div>footsteps {hud.snapshot.footsteps}</div>
         </div>
       ) : null}
     </div>

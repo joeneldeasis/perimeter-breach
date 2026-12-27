@@ -6,7 +6,11 @@ import type { GameMode } from "./GameMode";
  */
 export class RangeMode implements GameMode {
   readonly id = "range";
-  readonly mapId = DEFAULT_MAP_ID;
+  readonly mapId: string;
+
+  constructor(mapId = DEFAULT_MAP_ID) {
+    this.mapId = mapId;
+  }
 
   start(): void {
     // Range play begins as soon as the player spawns.

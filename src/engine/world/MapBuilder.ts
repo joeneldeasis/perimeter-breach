@@ -1,5 +1,6 @@
 import type RAPIER from "@dimforge/rapier3d-compat";
 import * as THREE from "three/webgpu";
+import { quatFromAxisAngle } from "../../shared/math";
 import type { PhysicsWorld } from "../physics/PhysicsWorld";
 import type { Brush, BrushKind, MapDefinition } from "./mapTypes";
 
@@ -56,6 +57,9 @@ function createBrushMesh(
   const geometry = new THREE.BoxGeometry(brush.size[0], brush.size[1], brush.size[2]);
   const mesh = new THREE.Mesh(geometry, materialFor(brush.kind, cache));
   mesh.position.set(brush.position[0], brush.position[1], brush.position[2]);
+  if (brush.rotation) {
+    mesh.rotation.set(brush.rotation[0], brush.rotation[1], brush.rotation[2]);
+  }
   mesh.castShadow = brush.kind !== "floor";
   mesh.receiveShadow = true;
   mesh.name = brush.id;
@@ -63,13 +67,15 @@ function createBrushMesh(
 }
 
 function createBrushCollider(brush: Brush, physics: PhysicsWorld): RAPIER.Collider {
-  const body = physics.world.createRigidBody(
-    physics.rapier.RigidBodyDesc.fixed().setTranslation(
-      brush.position[0],
-      brush.position[1],
-      brush.position[2],
-    ),
+  const bodyDesc = physics.rapier.RigidBodyDesc.fixed().setTranslation(
+    brush.position[0],
+    brush.position[1],
+    brush.position[2],
   );
+  if (brush.rotation) {
+    bodyDesc.setRotation(eulerToQuat(brush.rotation));
+  }
+  const body = physics.world.createRigidBody(bodyDesc);
   const desc = physics.rapier.ColliderDesc.cuboid(
     brush.size[0] / 2,
     brush.size[1] / 2,
@@ -96,4 +102,28 @@ export function disposeMap(built: BuiltMap): void {
     }
   });
   materials.forEach((material) => material.dispose());
+}
+
+function eulerToQuat(rotation: [number, number, number]): {
+  x: number;
+  y: number;
+  z: number;
+  w: number;
+} {
+  const qx = quatFromAxisAngle({ x: 1, y: 0, z: 0 }, rotation[0]);
+  const qy = quatFromAxisAngle({ x: 0, y: 1, z: 0 }, rotation[1]);
+  const qz = quatFromAxisAngle({ x: 0, y: 0, z: 1 }, rotation[2]);
+  return multiplyQuat(multiplyQuat(qy, qx), qz);
+}
+
+function multiplyQuat(
+  a: { x: number; y: number; z: number; w: number },
+  b: { x: number; y: number; z: number; w: number },
+): { x: number; y: number; z: number; w: number } {
+  return {
+    x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,
+    y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
+    z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w,
+    w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z,
+  };
 }

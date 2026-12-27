@@ -56,3 +56,21 @@ export function yawToForwardFlat(yaw: number): Vec3 {
     z: -Math.cos(yaw),
   };
 }
+
+export interface Quat {
+  x: number;
+  y: number;
+  z: number;
+  w: number;
+}
+
+export function quatFromAxisAngle(axis: Vec3, radians: number): Quat {
+  const half = radians * 0.5;
+  const s = Math.sin(half);
+  return { x: axis.x * s, y: axis.y * s, z: axis.z * s, w: Math.cos(half) };
+}
+
+export function expSmooth(current: number, target: number, rate: number, dt: number): number {
+  const t = 1 - Math.exp(-rate * dt);
+  return lerp(current, target, t);
+}

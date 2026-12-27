@@ -82,13 +82,22 @@ export function SettingsPanel({ settings, onChange, onClose }: SettingsPanelProp
           Force WebGL 2 fallback
         </label>
 
-        <label className="flex items-center gap-2 text-sm text-slate-300">
+        <label className="mb-4 flex items-center gap-2 text-sm text-slate-300">
           <input
             type="checkbox"
             checked={settings.showPerf}
             onChange={(event) => onChange({ ...settings, showPerf: event.target.checked })}
           />
           Show performance overlay
+        </label>
+
+        <label className="flex items-center gap-2 text-sm text-slate-300">
+          <input
+            type="checkbox"
+            checked={settings.headBob}
+            onChange={(event) => onChange({ ...settings, headBob: event.target.checked })}
+          />
+          Head bobbing
         </label>
 
         <p className="mt-5 text-xs leading-5 text-slate-500">

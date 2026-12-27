@@ -1,23 +1,33 @@
 import type RAPIER from "@dimforge/rapier3d-compat";
 import { MOVE, PLAYER, TICK_DT } from "../../shared/constants";
-import { copyVec3, length2, lerp, lerpVec3, type Vec3 } from "../../shared/math";
-import type { MoveIntent, PlayerSnapshot, Stance } from "../../shared/types";
+import { copyVec3, expSmooth, length2, length3, lerp, lerpVec3, type Vec3 } from "../../shared/math";
+import type { FootstepEvent, MoveIntent, PlayerSnapshot, Stance } from "../../shared/types";
 import type { PhysicsWorld } from "../physics/PhysicsWorld";
+import { FootstepTracker } from "./FootstepTracker";
+import { HeadBob } from "./HeadBob";
 import { integrateMovement, type MoveState } from "./movement";
 
 export class PlayerController {
   readonly body: RAPIER.RigidBody;
   readonly collider: RAPIER.Collider;
+  readonly footsteps = new FootstepTracker();
   private readonly controller: RAPIER.KinematicCharacterController;
   private readonly physics: PhysicsWorld;
   private readonly previousPosition: Vec3;
   private readonly currentPosition: Vec3;
   private readonly moveState: MoveState;
+  private readonly headBob = new HeadBob();
+  private readonly spawn: Vec3;
+  private previousEyeHeight: number = PLAYER.standEye;
   private eyeHeight: number = PLAYER.standEye;
   private crouchHeld = false;
+  private jumpLocked = false;
+  private walking = false;
+  private headBobEnabled = true;
 
   constructor(physics: PhysicsWorld, spawn: Vec3) {
     this.physics = physics;
+    this.spawn = copyVec3(spawn);
     this.currentPosition = copyVec3(spawn);
     this.previousPosition = copyVec3(spawn);
     this.moveState = {
@@ -34,7 +44,9 @@ export class PlayerController {
       ),
     );
     this.collider = physics.world.createCollider(
-      physics.rapier.ColliderDesc.capsule(PLAYER.standHalfHeight, PLAYER.radius).setFriction(0),
+      physics.rapier.ColliderDesc.capsule(PLAYER.standHalfHeight, PLAYER.radius)
+        .setFriction(0)
+        .setRestitution(0),
       this.body,
     );
 
@@ -46,51 +58,54 @@ export class PlayerController {
     this.controller.setApplyImpulsesToDynamicBodies(true);
   }
 
+  setHeadBobEnabled(enabled: boolean): void {
+    this.headBobEnabled = enabled;
+  }
+
+  onFootstep(listener: (event: FootstepEvent) => void): () => void {
+    return this.footsteps.onFootstep(listener);
+  }
+
   tick(intent: MoveIntent, yaw: number): void {
     this.previousPosition.x = this.currentPosition.x;
     this.previousPosition.y = this.currentPosition.y;
     this.previousPosition.z = this.currentPosition.z;
+    this.previousEyeHeight = this.eyeHeight;
+    this.walking = intent.walk;
+
+    if (!intent.jump) {
+      this.jumpLocked = false;
+    }
 
     this.updateStance(intent.crouch);
-    integrateMovement(this.moveState, intent, yaw, TICK_DT);
-
-    const desired = {
-      x: this.moveState.velocity.x * TICK_DT,
-      y: this.moveState.velocity.y * TICK_DT,
-      z: this.moveState.velocity.z * TICK_DT,
-    };
-
-    this.controller.computeColliderMovement(this.collider, desired);
-    const movement = this.controller.computedMovement();
-    const grounded = this.controller.computedGrounded();
-
-    const translation = this.body.translation();
-    const next = {
-      x: translation.x + movement.x,
-      y: translation.y + movement.y,
-      z: translation.z + movement.z,
-    };
-    this.body.setNextKinematicTranslation(next);
-
-    if (Math.abs(desired.x) > 1e-6) {
-      this.moveState.velocity.x = movement.x / TICK_DT;
-    }
-    if (Math.abs(desired.z) > 1e-6) {
-      this.moveState.velocity.z = movement.z / TICK_DT;
-    }
-    if (grounded && this.moveState.velocity.y < 0) {
-      this.moveState.velocity.y = 0;
-    } else if (!grounded) {
-      this.moveState.velocity.y = movement.y / TICK_DT;
+    const gatedIntent = { ...intent, jump: intent.jump && !this.jumpLocked };
+    const jumped = integrateMovement(this.moveState, gatedIntent, yaw, TICK_DT);
+    if (jumped) {
+      this.jumpLocked = true;
     }
 
-    this.moveState.grounded = grounded;
-    this.syncFeetFromBody(next);
-    this.eyeHeight = lerp(
-      this.eyeHeight,
-      this.moveState.stance === "crouch" ? PLAYER.crouchEye : PLAYER.standEye,
-      0.35,
+    this.moveWithSubsteps();
+    this.recoverIfFallen();
+
+    const speed = length2(this.moveState.velocity.x, this.moveState.velocity.z);
+    this.footsteps.update(
+      TICK_DT,
+      this.moveState.grounded,
+      speed,
+      this.moveState.stance,
+      this.walking,
+      this.currentPosition,
     );
+    this.headBob.update(
+      TICK_DT,
+      this.headBobEnabled,
+      this.moveState.grounded,
+      speed,
+      this.moveState.stance,
+    );
+
+    const targetEye = this.moveState.stance === "crouch" ? PLAYER.crouchEye : PLAYER.standEye;
+    this.eyeHeight = expSmooth(this.eyeHeight, targetEye, MOVE.eyeTransitionRate, TICK_DT);
   }
 
   snapshot(yaw: number, pitch: number, alpha: number): PlayerSnapshot {
@@ -102,8 +117,11 @@ export class PlayerController {
       pitch,
       grounded: this.moveState.grounded,
       stance: this.moveState.stance,
-      eyeHeight: this.eyeHeight,
+      eyeHeight: lerp(this.previousEyeHeight, this.eyeHeight, alpha),
       speed: length2(this.moveState.velocity.x, this.moveState.velocity.z),
+      bobX: this.headBob.x,
+      bobY: this.headBob.y,
+      footsteps: this.footsteps.count,
     };
   }
 
@@ -111,6 +129,71 @@ export class PlayerController {
     this.physics.world.removeCharacterController(this.controller);
     this.physics.world.removeCollider(this.collider, true);
     this.physics.world.removeRigidBody(this.body);
+  }
+
+  private moveWithSubsteps(): void {
+    const desired = {
+      x: this.moveState.velocity.x * TICK_DT,
+      y: this.moveState.velocity.y * TICK_DT,
+      z: this.moveState.velocity.z * TICK_DT,
+    };
+    const distance = length3(desired);
+    const steps = Math.max(1, Math.ceil(distance / MOVE.maxSubstepDistance));
+    const slice = {
+      x: desired.x / steps,
+      y: desired.y / steps,
+      z: desired.z / steps,
+    };
+
+    let grounded = this.moveState.grounded;
+    let moved = { x: 0, y: 0, z: 0 };
+
+    for (let i = 0; i < steps; i += 1) {
+      this.controller.computeColliderMovement(this.collider, slice);
+      const movement = this.controller.computedMovement();
+      grounded = this.controller.computedGrounded();
+      const translation = this.body.translation();
+      const next = {
+        x: translation.x + movement.x,
+        y: translation.y + movement.y,
+        z: translation.z + movement.z,
+      };
+      this.body.setTranslation(next, true);
+      moved.x += movement.x;
+      moved.y += movement.y;
+      moved.z += movement.z;
+    }
+
+    this.body.setNextKinematicTranslation(this.body.translation());
+
+    if (Math.abs(desired.x) > 1e-6) {
+      this.moveState.velocity.x = moved.x / TICK_DT;
+    }
+    if (Math.abs(desired.z) > 1e-6) {
+      this.moveState.velocity.z = moved.z / TICK_DT;
+    }
+    if (grounded && this.moveState.velocity.y < 0) {
+      this.moveState.velocity.y = 0;
+    } else if (!grounded) {
+      this.moveState.velocity.y = moved.y / TICK_DT;
+    }
+
+    this.moveState.grounded = grounded && this.moveState.velocity.y <= 0.05;
+    this.syncFeetFromBody(this.body.translation());
+  }
+
+  private recoverIfFallen(): void {
+    if (this.currentPosition.y >= -4) {
+      return;
+    }
+    const reset = {
+      x: this.spawn.x,
+      y: this.spawn.y + this.capsuleCenterY(this.moveState.stance),
+      z: this.spawn.z,
+    };
+    this.body.setTranslation(reset, true);
+    this.moveState.velocity = { x: 0, y: 0, z: 0 };
+    this.syncFeetFromBody(reset);
   }
 
   private updateStance(wantsCrouch: boolean): void {
@@ -135,8 +218,7 @@ export class PlayerController {
 
     const previousCenter = this.capsuleCenterY(this.moveState.stance);
     this.moveState.stance = stance;
-    const nextHalf =
-      stance === "crouch" ? PLAYER.crouchHalfHeight : PLAYER.standHalfHeight;
+    const nextHalf = stance === "crouch" ? PLAYER.crouchHalfHeight : PLAYER.standHalfHeight;
     this.collider.setHalfHeight(nextHalf);
 
     const translation = this.body.translation();

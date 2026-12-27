@@ -11,6 +11,7 @@ export interface GameSettings {
   quality: QualityLevel;
   forceWebGL: boolean;
   showPerf: boolean;
+  headBob: boolean;
 }
 
 export interface MoveIntent {
@@ -30,6 +31,9 @@ export interface PlayerSnapshot {
   stance: Stance;
   eyeHeight: number;
   speed: number;
+  bobX: number;
+  bobY: number;
+  footsteps: number;
 }
 
 export interface HudState {
@@ -50,4 +54,12 @@ export const DEFAULT_SETTINGS: GameSettings = {
   quality: "medium",
   forceWebGL: false,
   showPerf: true,
+  headBob: true,
 };
+
+export interface FootstepEvent {
+  position: Vec3;
+  speed: number;
+  stance: Stance;
+  walking: boolean;
+}

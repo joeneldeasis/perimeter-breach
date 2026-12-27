@@ -13,6 +13,7 @@ export function sanitizeSettings(input: Partial<GameSettings> | null | undefined
     quality: merged.quality === "low" || merged.quality === "high" ? merged.quality : "medium",
     forceWebGL: Boolean(merged.forceWebGL),
     showPerf: merged.showPerf !== false,
+    headBob: merged.headBob !== false,
   };
 }
 

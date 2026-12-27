@@ -19,7 +19,8 @@ describe("map registry", () => {
   it("keeps Relay as the default playable map and registers the test yard", () => {
     expect(getMap("relay").name).toBe("Relay");
     expect(getMap(TEST_ENVIRONMENT.id).brushes.length).toBeGreaterThan(0);
-    expect(listMaps().map((map) => map.id).sort()).toEqual(["relay", "test-yard"]);
+    expect(getMap("movement-range").name).toBe("Movement Range");
+    expect(listMaps().map((map) => map.id).sort()).toEqual(["movement-range", "relay", "test-yard"]);
   });
 });
 

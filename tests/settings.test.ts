@@ -7,5 +7,6 @@ describe("settings", () => {
     expect(settings.sensitivity).toBe(8);
     expect(settings.fov).toBe(70);
     expect(settings.quality).toBe("high");
+    expect(settings.headBob).toBe(true);
   });
 });
