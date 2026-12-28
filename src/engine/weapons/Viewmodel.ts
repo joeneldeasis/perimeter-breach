@@ -1,8 +1,9 @@
 import * as THREE from "three/webgpu";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { FirstPersonHands } from "../characters/FirstPersonHands";
-import { createWeaponModel, type WeaponModel } from "./createWeaponModel";
+import type { WeaponModel } from "./createWeaponModel";
 import type { WeaponDefinition } from "./WeaponDefinition";
+import { EngineError } from "../core/EngineError";
 
 interface Shell {
   mesh: THREE.Mesh;
@@ -19,6 +20,10 @@ export class Viewmodel {
   private readonly flash: THREE.Mesh;
   private readonly flashLight: THREE.PointLight;
   private active: WeaponModel | null = null;
+  private readonly slideRest = new THREE.Vector3();
+  private readonly magazineRest = new THREE.Vector3();
+  private readonly handsBase = new THREE.Vector3(0.16, -1.28, -0.28);
+  private readonly pistolBase = new THREE.Vector3(0.14, -0.14, -0.4);
   private swayX = 0;
   private swayY = 0;
   private idleTime = 0;
@@ -47,6 +52,14 @@ export class Viewmodel {
 
   attachHands(gltf: GLTF): void {
     this.hands.attach(gltf);
+    this.hands.root.rotation.set(0.05, Math.PI, 0);
+    this.hands.root.scale.setScalar(1);
+    this.alignHandsToPistol();
+  }
+
+  attachPistol(model: WeaponModel): void {
+    this.models.set("kestrel", model);
+    this.models.set("needle", model);
   }
 
   setAspect(aspect: number): void {
@@ -58,16 +71,18 @@ export class Viewmodel {
     if (this.active) {
       this.scene.remove(this.active.root);
     }
-    let model = this.models.get(definition.id);
+    const model = this.models.get(definition.id) ?? this.models.get("kestrel");
     if (!model) {
-      model = createWeaponModel(definition);
-      this.models.set(definition.id, model);
+      throw new EngineError("asset_load", "Production pistol viewmodel is not loaded.");
     }
     this.active = model;
+    this.slideRest.copy(model.slide.position);
+    this.magazineRest.copy(model.magazine.position);
     this.camera.fov = definition.viewmodel.fov;
     this.camera.updateProjectionMatrix();
     model.root.scale.setScalar(definition.viewmodel.scale);
     this.scene.add(model.root);
+    this.alignHandsToPistol();
   }
 
   notifyFire(): void {
@@ -103,26 +118,31 @@ export class Viewmodel {
     this.swayX += (-lookDx * sway.amount * 0.015 - this.swayX) * Math.min(1, sway.recovery * dt);
     this.swayY += (-lookDy * sway.amount * 0.015 - this.swayY) * Math.min(1, sway.recovery * dt);
 
-    const equipDrop = (1 - state.equip) * 0.28;
-    const equipTilt = (1 - state.equip) * 0.55;
+    const equipDrop = (1 - state.equip) * 0.12;
+    const equipTilt = (1 - state.equip) * 0.35;
     const reloadTilt = state.reload > 0 ? Math.sin(state.reload * Math.PI) : 0;
     const idle = Math.sin(this.idleTime * 1.7) * 0.004;
     const idleYaw = Math.sin(this.idleTime * 1.1) * 0.01;
     this.active.root.position.set(
-      0.16 + this.swayX + state.recoilYaw * 0.4,
-      -0.14 - equipDrop + idle + this.swayY - state.recoilPitch * 0.35,
-      -0.32 + this.fireKick * 0.03,
+      this.pistolBase.x + this.swayX + state.recoilYaw * 0.4,
+      this.pistolBase.y - equipDrop + idle + this.swayY - state.recoilPitch * 0.35,
+      this.pistolBase.z + this.fireKick * 0.03,
     );
     this.active.root.rotation.set(
-      0.04 + this.fireKick * 0.12 + reloadTilt * 0.45 + equipTilt + state.recoilPitch * 1.4,
-      0.18 + this.swayX * 1.4 + idleYaw + state.recoilYaw,
+      0.02 + this.fireKick * 0.12 + reloadTilt * 0.45 + equipTilt + state.recoilPitch * 1.4,
+      Math.PI / 2 + this.swayX * 1.4 + idleYaw + state.recoilYaw,
       reloadTilt * -0.35,
     );
-    this.active.slide.position.z = this.fireKick * 0.028;
-    this.active.magazine.position.y = -0.07 - reloadTilt * 0.09;
-    this.hands.root.position.copy(this.active.root.position);
-    this.hands.root.rotation.copy(this.active.root.rotation);
-    this.hands.root.scale.setScalar(1.15);
+    this.active.slide.position.copy(this.slideRest);
+    this.active.slide.position.x += this.fireKick * 0.028;
+    this.active.magazine.position.copy(this.magazineRest);
+    this.active.magazine.position.y -= reloadTilt * 0.09;
+    this.hands.root.position.set(
+      this.handsBase.x + this.swayX,
+      this.handsBase.y - equipDrop + idle + this.swayY,
+      this.handsBase.z + this.fireKick * 0.03,
+    );
+    this.hands.root.rotation.set(0.05 + this.fireKick * 0.08, Math.PI + idleYaw, 0);
     this.hands.update(dt, { fire: this.fireKick, reload: state.reload });
 
     this.active.root.updateMatrixWorld(true);
@@ -136,6 +156,30 @@ export class Viewmodel {
     (this.flash.material as THREE.MeshBasicMaterial).opacity = flashing ? 0.95 : 0;
     this.flash.scale.setScalar(flashing ? 1 + Math.random() * 0.4 : 1);
     this.flashLight.intensity = flashing ? 3.5 : 0;
+  }
+
+  private alignHandsToPistol(): void {
+    if (!this.active) {
+      this.hands.root.position.copy(this.handsBase);
+      return;
+    }
+    this.active.root.position.copy(this.pistolBase);
+    this.active.root.rotation.set(0.02, Math.PI / 2, 0);
+    this.hands.root.position.set(0, 0, 0);
+    this.hands.root.rotation.set(0.05, Math.PI, 0);
+    this.hands.update(0.05, { fire: 0, reload: 0 });
+    this.scene.updateMatrixWorld(true);
+    const hand = this.hands.bone("Bip01_R_Hand") ?? this.hands.bone("Bip01 R Hand");
+    if (!hand) {
+      this.hands.root.position.copy(this.handsBase);
+      return;
+    }
+    const handPos = new THREE.Vector3();
+    const gripPos = new THREE.Vector3();
+    hand.getWorldPosition(handPos);
+    this.active.magazine.getWorldPosition(gripPos);
+    this.hands.root.position.copy(gripPos).sub(handPos);
+    this.handsBase.copy(this.hands.root.position);
   }
 
   dispose(): void {

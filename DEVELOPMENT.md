@@ -2,11 +2,11 @@
 
 ## Current phase
 
-**Phase 8.2 — Rendering Performance Investigation** is the latest completed work. Phase 8 remains the latest gameplay phase. The development roadmap is **paused**. Do not start Phase 9 or any later gameplay phase until it is explicitly requested.
+**Phase 8.3 — Production Asset Acquisition and Integration** is the latest completed work. Phase 8 remains the latest gameplay phase. The development roadmap is **paused**. Do not start Phase 9 or any later gameplay phase until it is explicitly requested.
 
 See `PERFORMANCE.md` for the recorded benchmark results. The 60 FPS / 1080p target was not met on the Cloud Agent VM, which has no GPU and ran Chrome on SwiftShader.
 
-The current visual presentation is below the production target. See `VISUAL_RECONSTRUCTION.md` for the audit, the mandatory production rules, and the reconstruction plan. Visual reconstruction itself must not start until it is explicitly requested.
+Phase 8.3 replaced the procedural pistol, hands, and character placeholders with licensed production assets under `assets/`. Maps still use the existing layouts, now dressed with production props and photographed textures. See `VISUAL_RECONSTRUCTION.md` and `assets/manifest.json`.
 
 Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-person movement and adds a dedicated Movement Range. Phase 3 adds the data-driven map pipeline and the Sirocco desert compound. Phase 4 adds a modular hitscan weapon framework and two original pistols. Phase 5 adds health, armor, hitboxes, death, and practice targets. Phase 6 adds the Vesper and Aegis character models and animation. Phase 7 adds offline AI opponents. Phase 8 adds offline free-for-all and team deathmatch.
 
@@ -124,13 +124,14 @@ Objective rounds, multiplayer, and the Howler mix are still inactive.
 
 - The roadmap is paused pending a requested visual reconstruction.
 - Movement Range is a development brush gym. It is not the deathmatch default (`dev-yard`), but match setup still offers it as a deathmatch map.
-- Relay and the Movement Range render as untextured box brushes.
+- Relay and the Movement Range still use brush collision. Movement Range now receives photographed textures and production dressing.
 - Dev Yard is the deathmatch default and is a textured development yard, not a production competitive map.
-- Sirocco is a playable architectural blockout compiled from boxes with original procedural PBR materials, not a final art pass.
+- Sirocco is a playable architectural blockout compiled from boxes, dressed with production props, and not a final art pass.
 - Bombsites are marked in map data. Round rules and planting are not in this phase.
-- Vesper, Aegis, and first-person hands are procedural box-rig GLBs, not game-ready character art.
-- Kestrel and Needle viewmodels are runtime primitive assemblies, not game-ready weapon meshes.
-- Sky is a solid background color. Legacy maps skip document lighting.
+- Vesper, Aegis, first-person arms, and the service pistol are licensed production GLBs under `assets/`.
+- The runtime sky is the abandoned hopper terminal panorama. Float HDR PMREM is not used on the software renderer.
+- Mixamo clips were not acquired because Mixamo requires Adobe login: https://www.mixamo.com/
+- Sketchfab downloads were blocked by HTTP 401 without an authenticated session: https://sketchfab.com/
 - The HUD still includes a development performance overlay, on by default.
 - Capability detection can report WebGPU while the active backend is WebGL 2.
 - Weapon and hit audio is synthesized in the browser. The later audio phase will replace it with a Howler mix.
@@ -162,4 +163,4 @@ npm test
 npm run build
 ```
 
-Then play a deathmatch: open match setup, start a short Dev Yard match, wait through the countdown, fight bots, hold Tab for the scoreboard, finish on the timer or kill limit, restart, and return to the menu without refreshing. Rebuild map assets with `npm run maps` and character assets with `npm run characters` after changing those sources.
+Then play a deathmatch: open match setup, start a short Dev Yard match, wait through the countdown, fight bots, hold Tab for the scoreboard, finish on the timer or kill limit, restart, and return to the menu without refreshing. Rebuild map collision assets with `npm run maps`. Verify production art with `npm run characters`.

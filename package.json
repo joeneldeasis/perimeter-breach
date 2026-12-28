@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && npm run maps && npm run characters && vite build",
     "maps": "node scripts/generate-textures.mjs && tsx scripts/build-maps.ts",
-    "characters": "tsx scripts/build-characters.ts",
+    "characters": "tsx scripts/verify-production-assets.ts",
     "bench:cpu": "tsx scripts/cpu-profile.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",

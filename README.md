@@ -1,8 +1,8 @@
 # Breachline
 
-Breachline is an original browser-based tactical first-person shooter. The long-term target is Counter-Strike-like round play: precise movement, readable maps, authoritative multiplayer, and responsive gunplay. This repository currently contains **Phase 8: Deathmatch Game Mode** and **Phase 8.2: Rendering Performance Investigation**. The development roadmap is paused. Current visuals are procedural placeholders and do not meet the production target. See [VISUAL_RECONSTRUCTION.md](VISUAL_RECONSTRUCTION.md) and [PERFORMANCE.md](PERFORMANCE.md).
+Breachline is an original browser-based tactical first-person shooter. The long-term target is Counter-Strike-like round play: precise movement, readable maps, authoritative multiplayer, and responsive gunplay. This repository currently contains **Phase 8: Deathmatch Game Mode** and **Phase 8.3: Production Asset Acquisition and Integration**. The development roadmap is paused. See [VISUAL_RECONSTRUCTION.md](VISUAL_RECONSTRUCTION.md) and [PERFORMANCE.md](PERFORMANCE.md).
 
-No Counter-Strike or other commercial game assets are used. Maps, weapons, characters, UI, and code in this repo are original.
+No Counter-Strike or other commercial game assets are used. Production models, textures, and the HDRI are licensed third-party assets listed in `assets/manifest.json`. Gameplay code, maps, UI, and weapon definitions remain original.
 
 ## Current playable slice
 
@@ -16,10 +16,10 @@ No Counter-Strike or other commercial game assets are used. Maps, weapons, chara
 - Dev Yard, a lightweight textured map for collision and material checks
 - Data-driven map files, static colliders, spawns, bombsites, and a generated navigation mesh
 - PBR materials, desert lighting, shadows, and sector occlusion with frustum culling
-- First-person Kestrel heavy pistol and Needle sidearm, loaded from external weapon definitions
+- First-person Kestrel heavy pistol and Needle sidearm, using the production service pistol model and licensed weapon definitions
 - Hitscan shooting, recoil, spread, reload, weapon switching, muzzle flash, shell ejection, and impact marks
 - Health, armor, hitboxes, damage falloff, death, respawn, spawn protection, hit confirmation, and a kill feed
-- Original Vesper and Aegis operators with skeletal animation, weapon attachment, and first-person hands
+- Rigged Vesper and Aegis operators from the Microsoft Rocketbox library, with locomotion and combat clips, plus first-person tactical arms
 - Ten AI operators with navmesh pathing, patrol, cover, pursuit, retreat, and imperfect combat
 - Easy, Normal, Hard, and Expert bot difficulty
 - Offline free-for-all and team deathmatch with countdown, scoreboard, kill/time limits, results, and restart
@@ -52,7 +52,7 @@ Open `http://127.0.0.1:5173`.
 | `npm test` | Run unit tests |
 | `npm run build` | Typecheck and production build |
 | `npm run preview` | Preview the production build |
-| `npm run characters` | Rebuild original character GLBs |
+| `npm run characters` | Verify production character, weapon, and environment assets |
 
 ## Controls
 

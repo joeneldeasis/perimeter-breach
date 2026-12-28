@@ -1,6 +1,6 @@
 # Visual reconstruction plan
 
-The Phase 1–8 gameplay roadmap is paused. This document is the audit and reconstruction plan. Do not start Phase 9, visual reconstruction, or any later phase until that work is explicitly requested.
+The Phase 1–8 gameplay roadmap is paused. Phase 8.3 acquired and integrated licensed production assets. Later reconstruction phases remain gated on explicit requests. Do not start Phase 9 until that work is explicitly requested.
 
 ## Screenshot finding
 
@@ -77,6 +77,15 @@ Keep these systems and their tests working while art changes:
 - Deathmatch countdown, scoring, scoreboard, results, restart
 
 Collision can stay box- or hull-based if the visible mesh is a real environment asset. Hitboxes stay gameplay volumes, not the visible character mesh.
+
+## Phase 8.3 status
+
+Licensed production files now live under `assets/` and are listed in `assets/manifest.json`. The runtime loads the service pistol, Rocketbox operators, first-person arms, locomotion and combat clips, industrial props, architectural pieces, ambientCG textures, and the abandoned hopper sky panorama. Missing production files fail closed.
+
+The table above is the pre-8.3 audit. Characters, hands, the pistol, map surface textures, dressing props, and the sky are no longer those placeholders. Map architecture is still the development blockout.
+
+Mixamo clips were not downloaded because Mixamo requires Adobe login: https://www.mixamo.com/
+Sketchfab downloads were blocked by HTTP 401 without an authenticated session: https://sketchfab.com/
 
 ## Reconstruction sequence
 

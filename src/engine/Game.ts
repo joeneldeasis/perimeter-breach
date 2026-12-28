@@ -23,7 +23,9 @@ import { PhysicsWorld } from "./physics/PhysicsWorld";
 import { FirstPersonCamera } from "./player/FirstPersonCamera";
 import { PlayerController } from "./player/PlayerController";
 import { createRenderer, resizeRenderer, type RendererHandle } from "./render/createRenderer";
+import { applyHdriEnvironment } from "./render/HdriEnvironment";
 import { detectGraphicsCapabilities, type GraphicsCapabilities } from "./render/GraphicsCapabilities";
+import { setRuntimeTextureLimit } from "./assets/textureBudget";
 import { SceneManager } from "./scene/SceneManager";
 import { CharacterSystem } from "./characters/CharacterSystem";
 import { CombatSystem, eyeFromPose } from "./combat/CombatSystem";
@@ -326,11 +328,15 @@ export class Game {
     if (this.bootOptions.shadows !== undefined) {
       return this.bootOptions.shadows;
     }
+    if (this.capabilities?.softwareRenderer) {
+      return false;
+    }
     return this.settings.shadows && this.settings.quality !== "low";
   }
 
   private async boot(): Promise<void> {
     this.capabilities = detectGraphicsCapabilities(this.settings.rendererBackend === "webgl2");
+    setRuntimeTextureLimit(this.capabilities.softwareRenderer);
     const handle = await createRenderer(
       this.canvas,
       this.settings.quality,
@@ -382,6 +388,7 @@ export class Game {
     }
 
     this.scenes = new SceneManager(this.settings.quality, lighting, this.shadowsEnabled());
+    await applyHdriEnvironment(this.scenes.scene, handle.renderer);
     if (this.builtMap) {
       this.scenes.add(this.builtMap.group);
     }
@@ -431,9 +438,12 @@ export class Game {
     if (wantViewmodel) {
       this.viewmodel = new Viewmodel(aspect);
       const hands = this.characters?.handsAsset();
-      if (hands) {
-        this.viewmodel.attachHands(hands);
+      const pistol = this.characters?.pistolAsset();
+      if (!hands || !pistol) {
+        throw new Error("Production first-person arms and pistol failed to load.");
       }
+      this.viewmodel.attachHands(hands);
+      this.viewmodel.attachPistol(pistol);
     }
 
     if (wantPlayer) {
@@ -718,7 +728,13 @@ export class Game {
     const height = parent?.clientHeight || window.innerHeight;
     this.canvas.style.width = `${width}px`;
     this.canvas.style.height = `${height}px`;
-    resizeRenderer(this.rendererHandle.renderer, this.fpCamera.camera, width, height);
+    resizeRenderer(
+      this.rendererHandle.renderer,
+      this.fpCamera.camera,
+      width,
+      height,
+      Boolean(this.capabilities?.softwareRenderer),
+    );
     this.viewmodel?.setAspect(Math.max(1, width) / Math.max(1, height));
   };
 

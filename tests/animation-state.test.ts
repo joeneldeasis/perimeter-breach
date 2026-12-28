@@ -126,26 +126,34 @@ describe("animated hitboxes", () => {
 
 describe("character assets", () => {
   it("ships original rigged team models with the required clips", () => {
-    for (const file of ["vesper.glb", "aegis.glb", "hands.glb"]) {
-      const bytes = readFileSync(`public/characters/${file}`);
+    for (const file of ["assets/characters/vesper.glb", "assets/characters/aegis.glb", "assets/viewmodels/tactical_arms.glb"]) {
+      const bytes = readFileSync(file);
       expect(bytes.subarray(0, 4).toString()).toBe("glTF");
       const jsonLength = bytes.readUInt32LE(12);
       const json = JSON.parse(bytes.subarray(20, 20 + jsonLength).toString()) as {
         animations?: Array<{ name: string }>;
         skins?: unknown[];
+        meshes?: unknown[];
       };
-      expect((json as { nodes?: Array<{ name?: string }> }).nodes?.some((node) => node.name === "hips" || node.name === "hand_R")).toBe(true);
+      expect((json as { nodes?: Array<{ name?: string }> }).nodes?.some((node) => node.name === "Bip01 R Hand" || node.name === "Bip01")).toBe(true);
       expect(json.skins?.length).toBeGreaterThan(0);
-      const names = new Set((json.animations ?? []).map((clip) => clip.name));
-      if (file === "hands.glb") {
-        expect(names.has("idle")).toBe(true);
-        expect(names.has("shoot")).toBe(true);
-        expect(names.has("reload")).toBe(true);
-      } else {
-        for (const clip of ["idle", "walk_fwd", "run_fwd", "walk_left", "crouch_idle", "jump", "hold", "shoot", "reload", "death"]) {
-          expect(names.has(clip)).toBe(true);
-        }
-      }
+      expect(json.meshes?.length).toBeGreaterThan(0);
     }
+    const animBytes = readFileSync("assets/animations/rocketbox-combat.glb");
+    const animJson = JSON.parse(animBytes.subarray(20, 20 + animBytes.readUInt32LE(12)).toString()) as {
+      animations?: Array<{ name: string }>;
+    };
+    const names = new Set((animJson.animations ?? []).map((clip) => clip.name));
+    for (const clip of ["idle", "walk_fwd", "run_fwd", "walk_left", "crouch_idle", "jump", "hold", "shoot", "reload", "death"]) {
+      expect(names.has(clip)).toBe(true);
+    }
+    const armBytes = readFileSync("assets/viewmodels/tactical_arms.glb");
+    const armJson = JSON.parse(armBytes.subarray(20, 20 + armBytes.readUInt32LE(12)).toString()) as {
+      animations?: Array<{ name: string }>;
+    };
+    const armClips = new Set((armJson.animations ?? []).map((clip) => clip.name));
+    expect(armClips.has("idle")).toBe(true);
+    expect(armClips.has("shoot")).toBe(true);
+    expect(armClips.has("reload")).toBe(true);
   });
 });

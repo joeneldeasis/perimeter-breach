@@ -1,6 +1,7 @@
 import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
 import * as THREE from "three/webgpu";
 import { EngineError } from "../core/EngineError";
+import { capObjectTextures, capTextureResolution } from "./textureBudget";
 
 export class AssetManager {
   private readonly gltf = new GLTFLoader();
@@ -10,11 +11,19 @@ export class AssetManager {
   private readonly jsonCache = new Map<string, Promise<unknown>>();
 
   loadGltf(url: string): Promise<GLTF> {
-    return this.cached(this.gltfCache, url, () => this.gltf.loadAsync(url));
+    return this.cached(this.gltfCache, url, async () => {
+      const gltf = await this.gltf.loadAsync(url);
+      capObjectTextures(gltf.scene);
+      return gltf;
+    });
   }
 
   loadTexture(url: string): Promise<THREE.Texture> {
-    return this.cached(this.textureCache, url, () => this.textures.loadAsync(url));
+    return this.cached(this.textureCache, url, async () => {
+      const texture = await this.textures.loadAsync(url);
+      capTextureResolution(texture);
+      return texture;
+    });
   }
 
   loadJson<T>(url: string): Promise<T> {

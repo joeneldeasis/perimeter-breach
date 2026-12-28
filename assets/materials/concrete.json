@@ -1,0 +1,8 @@
+{
+  "id": "concrete",
+  "source": "ambientCG Concrete034",
+  "license": "CC0-1.0",
+  "color": "/assets/textures/Concrete034_Color.jpg",
+  "normal": "/assets/textures/Concrete034_NormalGL.jpg",
+  "roughness": "/assets/textures/Concrete034_Roughness.jpg"
+}

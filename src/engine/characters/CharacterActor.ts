@@ -7,8 +7,10 @@ import {
   type AnimationInput,
   type AnimationPose,
 } from "../../shared/animation";
-import { createWeaponModel } from "../weapons/createWeaponModel";
+import type { PistolModel } from "../weapons/createPistolModel";
 import type { WeaponDefinition } from "../weapons/WeaponDefinition";
+import { EngineError } from "../core/EngineError";
+import { hideHelperMeshes } from "./FirstPersonHands";
 
 interface LodRig {
   root: THREE.Object3D;
@@ -21,12 +23,15 @@ export class CharacterActor {
   private readonly lods: LodRig[] = [];
   private pose: AnimationPose = createAnimationPose();
   private weapon: THREE.Object3D | null = null;
+  private pistol: PistolModel | null = null;
   private lodIndex = 0;
   private mixerAccum = 0;
 
-  constructor(lods: GLTF[], weapon: WeaponDefinition | null) {
+  constructor(lods: GLTF[], weapon: WeaponDefinition | null, pistol: PistolModel | null) {
+    this.pistol = pistol;
     lods.forEach((gltf, index) => {
       const root = cloneSkinned(gltf.scene);
+      hideHelperMeshes(root);
       root.visible = index === 0;
       this.root.add(root);
       const mixer = new THREE.AnimationMixer(root);
@@ -53,7 +58,8 @@ export class CharacterActor {
     });
   }
 
-  setWeapon(definition: WeaponDefinition): void {
+  setWeapon(definition: WeaponDefinition, pistol: PistolModel | null = this.pistol): void {
+    this.pistol = pistol;
     this.attachWeapon(definition);
   }
 
@@ -129,9 +135,12 @@ export class CharacterActor {
     if (this.weapon) {
       this.weapon.parent?.remove(this.weapon);
     }
-    const model = createWeaponModel(definition);
-    model.root.scale.setScalar(1.45);
-    model.root.rotation.set(0.1, Math.PI, 0);
+    if (!this.pistol) {
+      throw new EngineError("asset_load", `Production pistol is required for ${definition.id}.`);
+    }
+    const model = cloneWeapon(this.pistol);
+    model.root.scale.setScalar(1);
+    model.root.rotation.set(0, 0, 0);
     this.weapon = model.root;
     this.syncWeapon();
   }
@@ -140,13 +149,29 @@ export class CharacterActor {
     if (!this.weapon) {
       return;
     }
-    const hand = this.lods[this.lodIndex]?.root.getObjectByName("weapon") ?? this.lods[this.lodIndex]?.root.getObjectByName("hand_R");
+    const hand =
+      this.lods[this.lodIndex]?.root.getObjectByName("weapon") ??
+      this.lods[this.lodIndex]?.root.getObjectByName("hand_R") ??
+      this.lods[this.lodIndex]?.root.getObjectByName("Bip01_R_Hand") ??
+      this.lods[this.lodIndex]?.root.getObjectByName("Bip01 R Hand");
     if (!hand) {
       return;
     }
     if (this.weapon.parent !== hand) {
       hand.add(this.weapon);
     }
-    this.weapon.position.set(0, -0.02, -0.04);
+    this.weapon.position.set(0.04, 0.02, 0.08);
   }
+}
+
+function cloneWeapon(source: PistolModel): PistolModel {
+  const root = source.root.clone(true);
+  const slide = root.getObjectByName("slide") ?? root.getObjectByName("service_pistol_slide_a");
+  const magazine = root.getObjectByName("magazine") ?? root.getObjectByName("service_pistol_magazine_loaded");
+  const muzzle = root.getObjectByName("muzzle");
+  const eject = root.getObjectByName("eject");
+  if (!slide || !magazine || !muzzle || !eject) {
+    throw new EngineError("asset_load", "Cloned production pistol is missing attachment nodes.");
+  }
+  return { root: root as THREE.Group, slide, magazine, muzzle, eject };
 }

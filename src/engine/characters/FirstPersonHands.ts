@@ -7,9 +7,12 @@ export class FirstPersonHands {
   private mixer: THREE.AnimationMixer | null = null;
   private actions = new Map<string, THREE.AnimationAction>();
   private current = "idle";
+  private model: THREE.Object3D | null = null;
 
   attach(gltf: GLTF): void {
     const model = cloneSkinned(gltf.scene);
+    hideHelperMeshes(model);
+    this.model = model;
     this.root.add(model);
     this.mixer = new THREE.AnimationMixer(model);
     for (const clip of gltf.animations) {
@@ -23,6 +26,12 @@ export class FirstPersonHands {
         object.frustumCulled = false;
       }
     });
+    this.mixer.update(0.05);
+    this.root.updateMatrixWorld(true);
+  }
+
+  bone(name: string): THREE.Object3D | null {
+    return this.model?.getObjectByName(name) ?? this.root.getObjectByName(name) ?? null;
   }
 
   update(dt: number, state: { fire: number; reload: number }): void {
@@ -37,4 +46,12 @@ export class FirstPersonHands {
     }
     this.mixer.update(dt);
   }
+}
+
+export function hideHelperMeshes(root: THREE.Object3D): void {
+  root.traverse((object) => {
+    if (object instanceof THREE.Mesh && /icosphere/i.test(object.name)) {
+      object.visible = false;
+    }
+  });
 }

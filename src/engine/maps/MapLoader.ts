@@ -9,6 +9,8 @@ import type { Brush, MapDefinition } from "../world/mapTypes";
 import { getMap, isDocumentMap } from "./MapRegistry";
 import type { CollisionBox, MapDocument, MapSpawn } from "./mapDocument";
 import { buildNavMesh, buildNavMeshFromBounds, type NavMesh } from "./NavMesh";
+import { applyProductionTextures, dressMap } from "./ProductionDressing";
+import { prepareProductionObject } from "../assets/prepareProductionObject";
 
 export interface LoadedMap {
   id: string;
@@ -34,6 +36,8 @@ export async function loadMap(
   if (!isDocumentMap(id)) {
     const definition = getMap(id);
     const built = buildMap(definition, physics);
+    await applyProductionTextures(built.group, assets);
+    await dressMap(built.group, assets, definition.id);
     const boxes = definition.brushes.map(brushToBox);
     const bounds = boundsFromBoxes(boxes);
     return {
@@ -72,6 +76,9 @@ export async function loadMap(
     }
   });
   group.add(visual);
+  prepareProductionObject(visual);
+  await applyProductionTextures(group, assets);
+  await dressMap(group, assets, doc.id);
 
   const colliders = createStaticColliders(physics, doc.colliders);
   const navmesh = buildNavMesh(doc, doc.colliders);

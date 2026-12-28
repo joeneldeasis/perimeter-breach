@@ -1,4 +1,5 @@
 import type { CombatTeam } from "../../shared/combat";
+import { PRODUCTION } from "../assets/ProductionCatalog";
 
 export type TeamModelId = "vesper" | "aegis";
 
@@ -16,17 +17,17 @@ export const TEAMS: Record<TeamModelId, TeamDefinition> = {
     id: "vesper",
     name: "Vesper",
     combatTeam: "attack",
-    lod0: "/characters/vesper.glb",
-    lod1: "/characters/vesper-lod1.glb",
-    lod2: "/characters/vesper-lod2.glb",
+    lod0: PRODUCTION.characters.vesper.lod0,
+    lod1: PRODUCTION.characters.vesper.lod1,
+    lod2: PRODUCTION.characters.vesper.lod2,
   },
   aegis: {
     id: "aegis",
     name: "Aegis",
     combatTeam: "defend",
-    lod0: "/characters/aegis.glb",
-    lod1: "/characters/aegis-lod1.glb",
-    lod2: "/characters/aegis-lod2.glb",
+    lod0: PRODUCTION.characters.aegis.lod0,
+    lod1: PRODUCTION.characters.aegis.lod1,
+    lod2: PRODUCTION.characters.aegis.lod2,
   },
 };
 

@@ -1,0 +1,38 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const required = [
+  "assets/manifest.json",
+  "assets/weapons/service_pistol.glb",
+  "assets/viewmodels/tactical_arms.glb",
+  "assets/characters/vesper.glb",
+  "assets/characters/aegis.glb",
+  "assets/animations/rocketbox-combat.glb",
+  "assets/hdri/abandoned_hopper_terminal_02_1k.hdr",
+  "assets/hdri/abandoned_hopper_terminal_02_sky.jpg",
+  "assets/props/wooden_crate_01.glb",
+  "assets/props/concrete_road_barrier_02.glb",
+  "assets/environments/rollershutter_door.glb",
+  "assets/environments/modular_factory_facade.glb",
+  "assets/textures/Concrete034_Color.jpg",
+];
+
+for (const file of required) {
+  if (!existsSync(file)) {
+    throw new Error(`Missing production asset: ${file}`);
+  }
+}
+
+const manifest = JSON.parse(readFileSync("assets/manifest.json", "utf8")) as {
+  assets?: Array<{ id: string; path: string }>;
+};
+if (!manifest.assets?.length) {
+  throw new Error("assets/manifest.json has no assets.");
+}
+for (const asset of manifest.assets) {
+  if (!existsSync(asset.path) && !existsSync(join(".", asset.path))) {
+    throw new Error(`Manifest path missing: ${asset.path}`);
+  }
+}
+
+console.log(`Verified ${manifest.assets.length} production assets.`);

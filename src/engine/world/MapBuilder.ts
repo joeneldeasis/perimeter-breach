@@ -42,6 +42,7 @@ function materialFor(
     return existing;
   }
   const material = new THREE.MeshStandardMaterial({
+    name: kind,
     color: KIND_COLOR[kind],
     roughness: kind === "metal" ? 0.38 : 0.86,
     metalness: kind === "metal" ? 0.55 : 0.04,

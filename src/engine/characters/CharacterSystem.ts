@@ -6,6 +6,11 @@ import type { PlayerSnapshot } from "../../shared/types";
 import type { AssetManager } from "../assets/AssetManager";
 import type { WeaponDefinition } from "../weapons/WeaponDefinition";
 import { CharacterActor } from "./CharacterActor";
+import { PRODUCTION, REQUIRED_CHARACTER_CLIPS } from "../assets/ProductionCatalog";
+import { EngineError } from "../core/EngineError";
+import type { PistolModel } from "../weapons/createPistolModel";
+import { weaponModelFromGltf } from "../weapons/loadWeaponModel";
+import { prepareProductionObject } from "../assets/prepareProductionObject";
 import { TEAMS, teamForCombat, type TeamModelId } from "./CharacterCatalog";
 
 const EMPTY_IDS = new Set<string>();
@@ -20,24 +25,48 @@ export class CharacterSystem {
   private readonly teams = new Map<TeamModelId, LoadedTeam>();
   private readonly previous = new Map<string, { x: number; z: number }>();
   private hands: GLTF | null = null;
+  private pistol: PistolModel | null = null;
   private weapon: WeaponDefinition | null = null;
   private localFiring = false;
   private localReloading = false;
 
   async load(assets: AssetManager): Promise<void> {
+    const animations = await assets.loadGltf(PRODUCTION.animations);
+    const clipNames = new Set(animations.animations.map((clip) => clip.name));
+    for (const clip of REQUIRED_CHARACTER_CLIPS) {
+      if (!clipNames.has(clip)) {
+        throw new EngineError("asset_load", `Production animation library is missing clip ${clip}.`);
+      }
+    }
     for (const team of Object.values(TEAMS)) {
       const lods = await Promise.all([
         assets.loadGltf(team.lod0),
         assets.loadGltf(team.lod1),
         assets.loadGltf(team.lod2),
       ]);
+      shareLodTextures(lods[0], lods[1]);
+      shareLodTextures(lods[0], lods[2]);
+      for (const lod of lods) {
+        lod.animations = animations.animations;
+        prepareProductionObject(lod.scene);
+        assertProductionCharacter(lod, team.id);
+      }
       this.teams.set(team.id, { lods });
     }
-    this.hands = await assets.loadGltf("/characters/hands.glb");
+    this.hands = await assets.loadGltf(PRODUCTION.arms);
+    prepareProductionObject(this.hands.scene);
+    assertProductionArms(this.hands);
+    const pistolGltf = await assets.loadGltf(PRODUCTION.pistol);
+    prepareProductionObject(pistolGltf.scene);
+    this.pistol = weaponModelFromGltf(pistolGltf);
   }
 
   handsAsset(): GLTF | null {
     return this.hands;
+  }
+
+  pistolAsset(): PistolModel | null {
+    return this.pistol;
   }
 
   setWeapon(definition: WeaponDefinition | null): void {
@@ -47,7 +76,7 @@ export class CharacterSystem {
     this.weapon = definition;
     for (const actor of this.actors.values()) {
       if (definition) {
-        actor.setWeapon(definition);
+        actor.setWeapon(definition, this.pistol);
       }
     }
   }
@@ -141,9 +170,85 @@ export class CharacterSystem {
     if (!team) {
       throw new Error(`Missing character assets for ${combatant.team}`);
     }
-    const actor = new CharacterActor(team.lods, this.weapon);
+    const actor = new CharacterActor(team.lods, this.weapon, this.pistol);
     this.actors.set(combatant.id, actor);
     this.group.add(actor.root);
     return actor;
+  }
+}
+
+function shareLodTextures(source: GLTF, target: GLTF): void {
+  const textures = new Map<string, THREE.Texture>();
+  source.scene.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) {
+      return;
+    }
+    const materials = Array.isArray(object.material) ? object.material : [object.material];
+    for (const material of materials) {
+      collectMaterialTextures(material, textures);
+    }
+  });
+  target.scene.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) {
+      return;
+    }
+    const materials = Array.isArray(object.material) ? object.material : [object.material];
+    for (const material of materials) {
+      replaceMaterialTextures(material, textures);
+    }
+  });
+}
+
+function collectMaterialTextures(material: THREE.Material, textures: Map<string, THREE.Texture>): void {
+  const standard = material as THREE.MeshStandardMaterial;
+  const slots: Array<[string, THREE.Texture | null]> = [
+    ["map", standard.map],
+    ["normalMap", standard.normalMap],
+    ["roughnessMap", standard.roughnessMap],
+    ["metalnessMap", standard.metalnessMap],
+    ["aoMap", standard.aoMap],
+  ];
+  for (const [slot, texture] of slots) {
+    if (texture) {
+      textures.set(`${material.name}:${slot}`, texture);
+    }
+  }
+}
+
+function replaceMaterialTextures(material: THREE.Material, textures: Map<string, THREE.Texture>): void {
+  const standard = material as THREE.MeshStandardMaterial;
+  standard.map = textures.get(`${material.name}:map`) ?? standard.map;
+  standard.normalMap = textures.get(`${material.name}:normalMap`) ?? standard.normalMap;
+  standard.roughnessMap = textures.get(`${material.name}:roughnessMap`) ?? standard.roughnessMap;
+  standard.metalnessMap = textures.get(`${material.name}:metalnessMap`) ?? standard.metalnessMap;
+  standard.aoMap = textures.get(`${material.name}:aoMap`) ?? standard.aoMap;
+}
+
+function assertProductionCharacter(gltf: GLTF, team: string): void {
+  let meshes = 0;
+  let bones = 0;
+  gltf.scene.traverse((object) => {
+    if (object instanceof THREE.Mesh) {
+      meshes += 1;
+    }
+    if ((object as THREE.Bone).isBone) {
+      bones += 1;
+    }
+  });
+  if (meshes < 1 || bones < 20) {
+    throw new EngineError("asset_load", `Production character ${team} is missing a rigged mesh.`);
+  }
+}
+
+function assertProductionArms(gltf: GLTF): void {
+  let vertices = 0;
+  gltf.scene.traverse((object) => {
+    if (object instanceof THREE.Mesh) {
+      vertices += object.geometry.getAttribute("position")?.count ?? 0;
+    }
+  });
+  const clips = new Set(gltf.animations.map((clip) => clip.name));
+  if (vertices < 200 || !clips.has("idle") || !clips.has("shoot") || !clips.has("reload")) {
+    throw new EngineError("asset_load", "Production first-person arms failed validation.");
   }
 }

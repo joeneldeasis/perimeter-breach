@@ -13,7 +13,7 @@ Breachline is an original browser tactical FPS inspired by classic Counter-Strik
 - Preserve working features from earlier phases.
 - Do not rewrite working modules without a clear reason.
 
-Current completed phase: **Phase 8 — Deathmatch Game Mode**. Latest completed work: **Phase 8.2 — Rendering Performance Investigation**. The development roadmap is **paused**. Do not start Phase 9 or any later gameplay phase until it is explicitly requested. See `DEVELOPMENT.md`, `VISUAL_RECONSTRUCTION.md`, and `PERFORMANCE.md`.
+Current completed phase: **Phase 8 — Deathmatch Game Mode**. Latest completed work: **Phase 8.3 — Production Asset Acquisition and Integration**. The development roadmap is **paused**. Do not start Phase 9 or any later gameplay phase until it is explicitly requested. See `DEVELOPMENT.md`, `VISUAL_RECONSTRUCTION.md`, and `PERFORMANCE.md`.
 
 ## Production visual rules
 
@@ -30,7 +30,7 @@ These rules are mandatory for any production-facing view. Primitive geometry rem
 
 Do not attempt to meet the visual target by adding bevels, extra boxes, or procedural decorations. The minimum visual target is Counter-Strike: Source quality. The preferred target is Counter-Strike: Global Offensive quality. Do not use Counter-Strike or other commercial assets.
 
-Current shipped characters, hands, weapons, map textures, and several maps are procedural placeholders. They are the authored content, not a missing-file fallback. A production reconstruction must replace them. See `VISUAL_RECONSTRUCTION.md`.
+Production characters, first-person arms, the heavy pistol, props, architectural pieces, environmental textures, and the HDRI live under `assets/` and are recorded in `assets/manifest.json`. Development maps may still use simplified collision brushes. If a production asset fails to load, boot fails closed. See `VISUAL_RECONSTRUCTION.md`.
 
 ## Architecture rules
 
@@ -66,4 +66,4 @@ Current shipped characters, hands, weapons, map textures, and several maps are p
 - Production viewmodels, hands, and characters must be game-ready 3D assets. Do not ship primitive or box-based models as final art.
 - If a production asset fails to load, fail closed. Do not silently draw a placeholder.
 - Debug hitboxes render only when development mode is enabled.
-- Rebuild character assets with `npm run characters` after changing the character builder.
+- Verify production assets with `npm run characters`. Do not regenerate box characters over the files in `assets/`.

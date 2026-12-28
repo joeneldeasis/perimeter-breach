@@ -41,7 +41,7 @@ export async function createRenderer(
   caps.preferredBackend = resolved.forceWebGL ? "webgl2" : "webgpu";
 
   try {
-    const handle = await initRenderer(canvas, quality, resolved.forceWebGL, shadows);
+    const handle = await initRenderer(canvas, quality, resolved.forceWebGL, shadows, caps.softwareRenderer);
     return {
       ...handle,
       fallbackReason:
@@ -53,7 +53,7 @@ export async function createRenderer(
   } catch (cause) {
     if (!resolved.forceWebGL) {
       try {
-        const handle = await initRenderer(canvas, quality, true, shadows);
+        const handle = await initRenderer(canvas, quality, true, shadows, caps.softwareRenderer);
         return {
           ...handle,
           fallbackReason: "WebGPU initialization failed; fell back to WebGL 2",
@@ -76,10 +76,11 @@ async function initRenderer(
   quality: QualityLevel,
   forceWebGL: boolean,
   shadows: boolean,
+  softwareRenderer = false,
 ): Promise<Omit<RendererHandle, "fallbackReason" | "capabilities">> {
   const renderer = new THREE.WebGPURenderer({
     canvas,
-    antialias: quality !== "low",
+    antialias: quality !== "low" && !softwareRenderer,
     alpha: false,
     forceWebGL,
     powerPreference: "high-performance",
@@ -87,7 +88,7 @@ async function initRenderer(
 
   await renderer.init();
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, RENDER.maxPixelRatio));
+  renderer.setPixelRatio(softwareRenderer ? 1 : Math.min(window.devicePixelRatio, RENDER.maxPixelRatio));
   renderer.setSize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight, false);
   renderer.shadowMap.enabled = shadows && quality !== "low";
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -115,10 +116,11 @@ export function resizeRenderer(
   camera: THREE.PerspectiveCamera,
   width: number,
   height: number,
+  softwareRenderer = false,
 ): void {
   const safeWidth = Math.max(1, width);
   const safeHeight = Math.max(1, height);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, RENDER.maxPixelRatio));
+  renderer.setPixelRatio(softwareRenderer ? 1 : Math.min(window.devicePixelRatio, RENDER.maxPixelRatio));
   renderer.setSize(safeWidth, safeHeight, false);
   camera.aspect = safeWidth / safeHeight;
   camera.updateProjectionMatrix();

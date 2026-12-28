@@ -1,0 +1,508 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-28T04:55:46.067Z",
+  "assets": [
+    {
+      "id": "animation.locomotion_combat",
+      "path": "assets/animations/rocketbox-combat.glb",
+      "sourceUrl": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "author": "Microsoft; Quaternius; codepawl",
+      "license": "MIT and CC0-1.0",
+      "attribution": "Rocketbox locomotion MIT. Quaternius Universal Animation Library combat clips CC0. Crouch idle from Rocketbox motions.",
+      "textureResolution": "n/a",
+      "triangleCount": 0
+    },
+    {
+      "id": "character.aegis",
+      "path": "assets/characters/aegis.glb",
+      "sourceUrl": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "author": "Microsoft",
+      "license": "MIT",
+      "attribution": "Microsoft Rocketbox Avatar Library, MIT License. Converted by ch-bas/rocketbox-threejs.",
+      "textureResolution": "1024",
+      "triangleCount": 12858
+    },
+    {
+      "id": "character.aegis-lod1",
+      "path": "assets/characters/aegis-lod1.glb",
+      "sourceUrl": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "author": "Microsoft",
+      "license": "MIT",
+      "attribution": "Microsoft Rocketbox Avatar Library, MIT License.",
+      "textureResolution": "512",
+      "triangleCount": 8003
+    },
+    {
+      "id": "character.aegis-lod2",
+      "path": "assets/characters/aegis-lod2.glb",
+      "sourceUrl": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "author": "Microsoft",
+      "license": "MIT",
+      "attribution": "Microsoft Rocketbox Avatar Library, MIT License.",
+      "textureResolution": "512",
+      "triangleCount": 8003
+    },
+    {
+      "id": "character.vesper",
+      "path": "assets/characters/vesper.glb",
+      "sourceUrl": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "author": "Microsoft",
+      "license": "MIT",
+      "attribution": "Microsoft Rocketbox Avatar Library, MIT License. Converted by ch-bas/rocketbox-threejs.",
+      "textureResolution": "1024",
+      "triangleCount": 15387
+    },
+    {
+      "id": "character.vesper-lod1",
+      "path": "assets/characters/vesper-lod1.glb",
+      "sourceUrl": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "author": "Microsoft",
+      "license": "MIT",
+      "attribution": "Microsoft Rocketbox Avatar Library, MIT License.",
+      "textureResolution": "512",
+      "triangleCount": 10803
+    },
+    {
+      "id": "character.vesper-lod2",
+      "path": "assets/characters/vesper-lod2.glb",
+      "sourceUrl": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "author": "Microsoft",
+      "license": "MIT",
+      "attribution": "Microsoft Rocketbox Avatar Library, MIT License.",
+      "textureResolution": "512",
+      "triangleCount": 10803
+    },
+    {
+      "id": "environment.large_iron_gate",
+      "path": "assets/environments/large_iron_gate.glb",
+      "sourceUrl": "https://polyhaven.com/a/large_iron_gate",
+      "author": "Josh Dean",
+      "license": "CC0-1.0",
+      "attribution": "Poly Haven asset, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 38140
+    },
+    {
+      "id": "environment.modular_chainlink_fence",
+      "path": "assets/environments/modular_chainlink_fence.glb",
+      "sourceUrl": "https://polyhaven.com/a/modular_chainlink_fence",
+      "author": "James Ray Cock, Amal Kumar",
+      "license": "CC0-1.0",
+      "attribution": "Poly Haven asset, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 89232
+    },
+    {
+      "id": "environment.modular_factory_facade",
+      "path": "assets/environments/modular_factory_facade.glb",
+      "sourceUrl": "https://polyhaven.com/a/modular_factory_facade",
+      "author": "James Ray Cock",
+      "license": "CC0-1.0",
+      "attribution": "Poly Haven asset, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 2278
+    },
+    {
+      "id": "environment.modular_industrial_pipes_01",
+      "path": "assets/environments/modular_industrial_pipes_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/modular_industrial_pipes_01",
+      "author": "Jorge Camacho",
+      "license": "CC0-1.0",
+      "attribution": "Poly Haven asset, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 12340
+    },
+    {
+      "id": "environment.rollershutter_door",
+      "path": "assets/environments/rollershutter_door.glb",
+      "sourceUrl": "https://polyhaven.com/a/rollershutter_door",
+      "author": "MP",
+      "license": "CC0-1.0",
+      "attribution": "Poly Haven asset, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 1104
+    },
+    {
+      "id": "hdri.abandoned_hopper_terminal_02",
+      "path": "assets/hdri/abandoned_hopper_terminal_02_1k.hdr",
+      "sourceUrl": "https://polyhaven.com/a/abandoned_hopper_terminal_02",
+      "author": "Sergej Majboroda",
+      "license": "CC0-1.0",
+      "attribution": "Poly Haven HDRI, CC0. Runtime uses the 1K map.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "hdri.abandoned_hopper_terminal_02_2k",
+      "path": "assets/hdri/abandoned_hopper_terminal_02_2k.hdr",
+      "sourceUrl": "https://polyhaven.com/a/abandoned_hopper_terminal_02",
+      "author": "Sergej Majboroda",
+      "license": "CC0-1.0",
+      "attribution": "Poly Haven HDRI, CC0.",
+      "textureResolution": "2048",
+      "triangleCount": 0
+    },
+    {
+      "id": "prop.ammo_box",
+      "path": "assets/props/ammo_box.glb",
+      "sourceUrl": "https://polyhaven.com/a/ammo_box",
+      "author": "DanKit",
+      "license": "CC0-1.0",
+      "attribution": "Poly Haven asset, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 4382
+    },
+    {
+      "id": "prop.barrel_01",
+      "path": "assets/props/barrel_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/Barrel_01",
+      "author": "Jorge Camacho",
+      "license": "CC0-1.0",
+      "attribution": "Poly Haven asset, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 2682
+    },
+    {
+      "id": "prop.concrete_road_barrier_02",
+      "path": "assets/props/concrete_road_barrier_02.glb",
+      "sourceUrl": "https://polyhaven.com/a/concrete_road_barrier_02",
+      "author": "Amal Kumar",
+      "license": "CC0-1.0",
+      "attribution": "Poly Haven asset, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 23822
+    },
+    {
+      "id": "prop.hanging_industrial_lamp",
+      "path": "assets/props/hanging_industrial_lamp.glb",
+      "sourceUrl": "https://polyhaven.com/a/hanging_industrial_lamp",
+      "author": "Kuutti Siitonen",
+      "license": "CC0-1.0",
+      "attribution": "Poly Haven asset, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 9530
+    },
+    {
+      "id": "prop.metal_trash_can",
+      "path": "assets/props/metal_trash_can.glb",
+      "sourceUrl": "https://polyhaven.com/a/metal_trash_can",
+      "author": "GurJas Studios",
+      "license": "CC0-1.0",
+      "attribution": "Poly Haven asset, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 13960
+    },
+    {
+      "id": "prop.old_military_crate",
+      "path": "assets/props/old_military_crate.glb",
+      "sourceUrl": "https://polyhaven.com/a/old_military_crate",
+      "author": "Jack Mavar",
+      "license": "CC0-1.0",
+      "attribution": "Poly Haven asset, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 10476
+    },
+    {
+      "id": "prop.portable_generator",
+      "path": "assets/props/portable_generator.glb",
+      "sourceUrl": "https://polyhaven.com/a/portable_generator",
+      "author": "James Ray Cock",
+      "license": "CC0-1.0",
+      "attribution": "Poly Haven asset, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 26419
+    },
+    {
+      "id": "prop.steel_frame_shelves_01",
+      "path": "assets/props/steel_frame_shelves_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/steel_frame_shelves_01",
+      "author": "James Ray Cock",
+      "license": "CC0-1.0",
+      "attribution": "Poly Haven asset, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 4348
+    },
+    {
+      "id": "prop.utility_box_01",
+      "path": "assets/props/utility_box_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/utility_box_01",
+      "author": "James Ray Cock",
+      "license": "CC0-1.0",
+      "attribution": "Poly Haven asset, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 4404
+    },
+    {
+      "id": "prop.wooden_crate_01",
+      "path": "assets/props/wooden_crate_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/wooden_crate_01",
+      "author": "James Ray Cock",
+      "license": "CC0-1.0",
+      "attribution": "Poly Haven asset, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 6576
+    },
+    {
+      "id": "prop.wooden_military_crate",
+      "path": "assets/props/wooden_military_crate.glb",
+      "sourceUrl": "https://polyhaven.com/a/wooden_military_crate",
+      "author": "Prabhjinder Singh",
+      "license": "CC0-1.0",
+      "attribution": "Poly Haven asset, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 22986
+    },
+    {
+      "id": "skybox.abandoned_hopper_terminal_02",
+      "path": "assets/hdri/abandoned_hopper_terminal_02_sky.jpg",
+      "sourceUrl": "https://polyhaven.com/a/abandoned_hopper_terminal_02",
+      "author": "Sergej Majboroda",
+      "license": "CC0-1.0",
+      "attribution": "Poly Haven tonemapped panorama from the abandoned hopper terminal HDRI, CC0. Resized to 2048x1024 for runtime skybox use.",
+      "textureResolution": "2048",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.Asphalt012_Color",
+      "path": "assets/textures/Asphalt012_Color.jpg",
+      "sourceUrl": "https://ambientcg.com/view?id=Asphalt012",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.Asphalt012_NormalGL",
+      "path": "assets/textures/Asphalt012_NormalGL.jpg",
+      "sourceUrl": "https://ambientcg.com/view?id=Asphalt012",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.Asphalt012_Roughness",
+      "path": "assets/textures/Asphalt012_Roughness.jpg",
+      "sourceUrl": "https://ambientcg.com/view?id=Asphalt012",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.Concrete034_Color",
+      "path": "assets/textures/Concrete034_Color.jpg",
+      "sourceUrl": "https://ambientcg.com/view?id=Concrete034",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.Concrete034_NormalGL",
+      "path": "assets/textures/Concrete034_NormalGL.jpg",
+      "sourceUrl": "https://ambientcg.com/view?id=Concrete034",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.Concrete034_Roughness",
+      "path": "assets/textures/Concrete034_Roughness.jpg",
+      "sourceUrl": "https://ambientcg.com/view?id=Concrete034",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.CorrugatedSteel005_AmbientOcclusion",
+      "path": "assets/textures/CorrugatedSteel005_AmbientOcclusion.jpg",
+      "sourceUrl": "https://ambientcg.com/view?id=CorrugatedSteel005",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.CorrugatedSteel005_Color",
+      "path": "assets/textures/CorrugatedSteel005_Color.jpg",
+      "sourceUrl": "https://ambientcg.com/view?id=CorrugatedSteel005",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.CorrugatedSteel005_Metalness",
+      "path": "assets/textures/CorrugatedSteel005_Metalness.jpg",
+      "sourceUrl": "https://ambientcg.com/view?id=CorrugatedSteel005",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.CorrugatedSteel005_NormalGL",
+      "path": "assets/textures/CorrugatedSteel005_NormalGL.jpg",
+      "sourceUrl": "https://ambientcg.com/view?id=CorrugatedSteel005",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.CorrugatedSteel005_Roughness",
+      "path": "assets/textures/CorrugatedSteel005_Roughness.jpg",
+      "sourceUrl": "https://ambientcg.com/view?id=CorrugatedSteel005",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.Metal032_Color",
+      "path": "assets/textures/Metal032_Color.jpg",
+      "sourceUrl": "https://ambientcg.com/view?id=Metal032",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.Metal032_Metalness",
+      "path": "assets/textures/Metal032_Metalness.jpg",
+      "sourceUrl": "https://ambientcg.com/view?id=Metal032",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.Metal032_NormalGL",
+      "path": "assets/textures/Metal032_NormalGL.jpg",
+      "sourceUrl": "https://ambientcg.com/view?id=Metal032",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.Metal032_Roughness",
+      "path": "assets/textures/Metal032_Roughness.jpg",
+      "sourceUrl": "https://ambientcg.com/view?id=Metal032",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.Plaster001_Color",
+      "path": "assets/textures/Plaster001_Color.jpg",
+      "sourceUrl": "https://ambientcg.com/view?id=Plaster001",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.Plaster001_NormalGL",
+      "path": "assets/textures/Plaster001_NormalGL.jpg",
+      "sourceUrl": "https://ambientcg.com/view?id=Plaster001",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.Plaster001_Roughness",
+      "path": "assets/textures/Plaster001_Roughness.jpg",
+      "sourceUrl": "https://ambientcg.com/view?id=Plaster001",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.Wood051_Color",
+      "path": "assets/textures/Wood051_Color.jpg",
+      "sourceUrl": "https://ambientcg.com/view?id=Wood051",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.Wood051_NormalGL",
+      "path": "assets/textures/Wood051_NormalGL.jpg",
+      "sourceUrl": "https://ambientcg.com/view?id=Wood051",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.Wood051_Roughness",
+      "path": "assets/textures/Wood051_Roughness.jpg",
+      "sourceUrl": "https://ambientcg.com/view?id=Wood051",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "viewmodel.tactical_arms",
+      "path": "assets/viewmodels/tactical_arms.glb",
+      "sourceUrl": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "author": "Microsoft",
+      "license": "MIT",
+      "attribution": "Extracted from Microsoft Rocketbox Military Male 01, including uniform gloves.",
+      "textureResolution": "1024",
+      "triangleCount": 1563
+    },
+    {
+      "id": "weapon.service_pistol",
+      "path": "assets/weapons/service_pistol.glb",
+      "sourceUrl": "https://polyhaven.com/a/service_pistol",
+      "author": "Mateusz Sadek",
+      "license": "CC0-1.0",
+      "attribution": "Poly Haven asset, CC0. Credit Poly Haven when using the live asset API.",
+      "textureResolution": "1024",
+      "triangleCount": 16650
+    }
+  ],
+  "blockers": [
+    {
+      "asset": "Mixamo combat and locomotion clips",
+      "url": "https://www.mixamo.com/",
+      "reason": "Mixamo downloads require an Adobe account login."
+    },
+    {
+      "asset": "Sketchfab realistic first-person arms",
+      "url": "https://sketchfab.com/3d-models",
+      "reason": "Sketchfab download API returned HTTP 401 without an authenticated session."
+    }
+  ]
+}

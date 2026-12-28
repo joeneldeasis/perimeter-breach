@@ -1,0 +1,9 @@
+{
+  "id": "metal",
+  "source": "ambientCG Metal032",
+  "license": "CC0-1.0",
+  "color": "/assets/textures/Metal032_Color.jpg",
+  "normal": "/assets/textures/Metal032_NormalGL.jpg",
+  "roughness": "/assets/textures/Metal032_Roughness.jpg",
+  "metalness": "/assets/textures/Metal032_Metalness.jpg"
+}
