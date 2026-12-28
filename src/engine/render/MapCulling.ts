@@ -67,6 +67,16 @@ export class MapCulling {
     if (!(object instanceof THREE.Mesh)) {
       return true;
     }
+    if (object instanceof THREE.InstancedMesh) {
+      if (!object.boundingSphere) {
+        object.computeBoundingSphere();
+      }
+      if (!object.boundingSphere) {
+        return true;
+      }
+      this.worldSphere.copy(object.boundingSphere).applyMatrix4(object.matrixWorld);
+      return this.frustum.intersectsSphere(this.worldSphere);
+    }
     if (!object.geometry.boundingSphere) {
       object.geometry.computeBoundingSphere();
     }

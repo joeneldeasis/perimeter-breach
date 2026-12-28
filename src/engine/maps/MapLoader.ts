@@ -11,6 +11,8 @@ import type { CollisionBox, MapDocument, MapSpawn } from "./mapDocument";
 import { buildNavMesh, buildNavMeshFromBounds, type NavMesh } from "./NavMesh";
 import { applyProductionTextures, dressMap } from "./ProductionDressing";
 import { prepareProductionObject } from "../assets/prepareProductionObject";
+import { assembleFoundry } from "./FoundryLoader";
+import type { FoundryDocument } from "./foundry/foundryDocument";
 
 export interface LoadedMap {
   id: string;
@@ -33,6 +35,23 @@ export async function loadMap(
   physics: PhysicsWorld,
   assets: AssetManager,
 ): Promise<LoadedMap> {
+  if (id === "foundry") {
+    const doc = await assets.loadJson<FoundryDocument>("/maps/foundry/foundry.json");
+    const group = await assembleFoundry(doc, assets);
+    const colliders = createStaticColliders(physics, doc.colliders);
+    return {
+      id: doc.id,
+      name: doc.name,
+      group,
+      spawns: doc.spawns,
+      document: doc,
+      navmesh: buildNavMesh(doc, doc.colliders, 4.2),
+      culling: new MapCulling(doc, group),
+      colliders,
+      dispose: () => disposeLoaded(group),
+    };
+  }
+
   if (!isDocumentMap(id)) {
     const definition = getMap(id);
     const built = buildMap(definition, physics);

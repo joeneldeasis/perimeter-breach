@@ -1,4 +1,3 @@
-import { DEFAULT_MAP_ID } from "../maps/MapRegistry";
 import type { GameMode } from "./GameMode";
 
 /**
@@ -8,7 +7,7 @@ export class RangeMode implements GameMode {
   readonly id = "range";
   readonly mapId: string;
 
-  constructor(mapId = DEFAULT_MAP_ID) {
+  constructor(mapId = "sirocco") {
     this.mapId = mapId;
   }
 

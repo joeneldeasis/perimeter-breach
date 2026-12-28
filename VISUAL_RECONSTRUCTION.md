@@ -1,8 +1,10 @@
 # Visual reconstruction plan
 
-The Phase 1–8 gameplay roadmap is paused. Phase 8.3 acquired and integrated licensed production assets. Later reconstruction phases remain gated on explicit requests. Do not start Phase 9 until that work is explicitly requested.
+The Phase 1–8 gameplay roadmap is paused. Phase 8.4 added Foundry, the production deathmatch map. Foundry is the default deathmatch map. Movement Range stays a development and physics testing map and is not offered in match setup. Later reconstruction phases remain gated on explicit requests. Do not start Phase 9 until that work is explicitly requested.
 
 ## Screenshot finding
+
+This section records the pre-8.4 audit. Foundry is now the default deathmatch map, and Movement Range is no longer offered in match setup.
 
 The attached session is **Movement Range**, not the default deathmatch map.
 

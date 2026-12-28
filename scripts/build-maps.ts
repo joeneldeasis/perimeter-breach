@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { compileMap } from "../src/engine/maps/compileMap";
 import { DEV_YARD_MAP } from "../src/engine/maps/definitions/devYard";
 import { SIROCCO_MAP } from "../src/engine/maps/definitions/sirocco";
+import { FOUNDRY_MAP } from "../src/engine/maps/foundry/foundryDocument";
 import { writeGlb, type TextureSet } from "../src/engine/maps/glbWrite";
 import type { MapDocument } from "../src/engine/maps/mapDocument";
 
@@ -36,3 +37,8 @@ function emit(doc: MapDocument): void {
 
 emit(SIROCCO_MAP);
 emit(DEV_YARD_MAP);
+
+const foundryDir = join(root, "public", "maps", "foundry");
+mkdirSync(foundryDir, { recursive: true });
+writeFileSync(join(foundryDir, "foundry.json"), `${JSON.stringify(FOUNDRY_MAP, null, 2)}\n`);
+console.log(`foundry: ${FOUNDRY_MAP.modules.length} modules, ${FOUNDRY_MAP.colliders.length} colliders`);

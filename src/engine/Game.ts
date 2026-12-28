@@ -317,7 +317,12 @@ export class Game {
     const occupied = (this.combat?.combatants() ?? [])
       .filter((combatant) => combatant.id !== "local" && combatant.alive)
       .map((combatant) => ({ x: combatant.pose.position.x, z: combatant.pose.position.z }));
-    const spawn = pickSpawn(spawns, this.matchConfig.kind, "attack", occupied);
+    const viewId = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("view") : null;
+    const views = this.builtMap?.document && "views" in this.builtMap.document
+      ? (this.builtMap.document as { views?: typeof spawns }).views ?? []
+      : [];
+    const view = viewId ? views.find((spawn) => spawn.id === viewId) : undefined;
+    const spawn = view ?? pickSpawn(spawns, this.matchConfig.kind, "attack", occupied);
     return {
       position: { x: spawn.position[0], y: spawn.position[1], z: spawn.position[2] },
       yaw: spawn.yaw,

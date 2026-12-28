@@ -31,7 +31,7 @@ describe("match config", () => {
       killLimit: -4,
       weaponIds: ["missing"],
     });
-    expect(config.mapId).toBe("dev-yard");
+    expect(config.mapId).toBe("foundry");
     expect(config.kind).toBe("ffa");
     expect(config.botCount).toBe(16);
     expect(config.durationSeconds).toBe(30);

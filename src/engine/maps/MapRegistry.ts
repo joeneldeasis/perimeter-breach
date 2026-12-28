@@ -25,10 +25,11 @@ export function isDocumentMap(id: string): boolean {
 
 export function listMaps(): Array<{ id: string; name: string }> {
   return [
+    { id: "foundry", name: "Foundry" },
     { id: "sirocco", name: "Sirocco" },
     { id: "dev-yard", name: "Dev Yard" },
     ...Object.values(MAPS).map((map) => ({ id: map.id, name: map.name })),
   ];
 }
 
-export const DEFAULT_MAP_ID = "sirocco";
+export const DEFAULT_MAP_ID = "foundry";

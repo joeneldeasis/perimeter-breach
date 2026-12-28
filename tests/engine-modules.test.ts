@@ -22,6 +22,7 @@ describe("map registry", () => {
     expect(getMap("movement-range").name).toBe("Movement Range");
     expect(listMaps().map((map) => map.id).sort()).toEqual([
       "dev-yard",
+      "foundry",
       "movement-range",
       "relay",
       "sirocco",

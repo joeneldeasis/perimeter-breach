@@ -1,6 +1,6 @@
 # Breachline
 
-Breachline is an original browser-based tactical first-person shooter. The long-term target is Counter-Strike-like round play: precise movement, readable maps, authoritative multiplayer, and responsive gunplay. This repository currently contains **Phase 8: Deathmatch Game Mode** and **Phase 8.3: Production Asset Acquisition and Integration**. The development roadmap is paused. See [VISUAL_RECONSTRUCTION.md](VISUAL_RECONSTRUCTION.md) and [PERFORMANCE.md](PERFORMANCE.md).
+Breachline is an original browser-based tactical first-person shooter. The long-term target is Counter-Strike-like round play: precise movement, readable maps, authoritative multiplayer, and responsive gunplay. This repository currently contains **Phase 8: Deathmatch Game Mode** and **Phase 8.4: Production Deathmatch Map**. The development roadmap is paused. See [VISUAL_RECONSTRUCTION.md](VISUAL_RECONSTRUCTION.md) and [PERFORMANCE.md](PERFORMANCE.md).
 
 No Counter-Strike or other commercial game assets are used. Production models, textures, and the HDRI are licensed third-party assets listed in `assets/manifest.json`. Gameplay code, maps, UI, and weapon definitions remain original.
 
@@ -13,6 +13,7 @@ No Counter-Strike or other commercial game assets are used. Production models, t
 - Original Relay blockout map
 - Movement Range with stairs, ramps, corridors, and obstacles
 - Sirocco, an original desert competitive map loaded from glTF/GLB
+- Foundry, the default deathmatch map: an abandoned industrial warehouse assembled from modular production assets
 - Dev Yard, a lightweight textured map for collision and material checks
 - Data-driven map files, static colliders, spawns, bombsites, and a generated navigation mesh
 - PBR materials, desert lighting, shadows, and sector occlusion with frustum culling

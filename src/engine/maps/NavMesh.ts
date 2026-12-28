@@ -14,14 +14,15 @@ const CELL = 0.35;
 const AGENT_HEIGHT = 1.85;
 const MAX_STEP = 0.5;
 
-export function buildNavMesh(doc: MapDocument, colliders: CollisionBox[]): NavMesh {
-  return buildNavMeshFromBounds(doc.bounds.min, doc.bounds.max, colliders);
+export function buildNavMesh(doc: MapDocument, colliders: CollisionBox[], maxGround = 3.2): NavMesh {
+  return buildNavMeshFromBounds(doc.bounds.min, doc.bounds.max, colliders, maxGround);
 }
 
 export function buildNavMeshFromBounds(
   min: [number, number, number],
   max: [number, number, number],
   colliders: CollisionBox[],
+  maxGround = 3.2,
 ): NavMesh {
   const minX = min[0];
   const minZ = min[2];
@@ -34,7 +35,7 @@ export function buildNavMeshFromBounds(
     for (let x = 0; x < width; x += 1) {
       const wx = minX + (x + 0.5) * CELL;
       const wz = minZ + (z + 0.5) * CELL;
-      const ground = groundHeight(colliders, wx, wz);
+      const ground = groundHeight(colliders, wx, wz, maxGround);
       if (ground === null) {
         continue;
       }
@@ -284,14 +285,14 @@ export function navWalkableCount(mesh: NavMesh): number {
   return count;
 }
 
-function groundHeight(colliders: CollisionBox[], x: number, z: number): number | null {
+function groundHeight(colliders: CollisionBox[], x: number, z: number, maxGround: number): number | null {
   let best: number | null = null;
   for (const box of colliders) {
     if (x < box.min[0] || x > box.max[0] || z < box.min[2] || z > box.max[2]) {
       continue;
     }
     const top = box.max[1];
-    if (top > 3.2) {
+    if (top > maxGround) {
       continue;
     }
     if (best === null || top > best) {

@@ -1,0 +1,9741 @@
+{
+  "kind": "foundry",
+  "id": "foundry",
+  "name": "Foundry",
+  "theme": "dev",
+  "glb": "",
+  "bounds": {
+    "min": [
+      -22,
+      -1,
+      -19
+    ],
+    "max": [
+      19,
+      12,
+      22
+    ]
+  },
+  "lighting": {
+    "sky": 9347253,
+    "fog": 10136508,
+    "fogNear": 36,
+    "fogFar": 90,
+    "sunColor": 16769720,
+    "sunIntensity": 2.4,
+    "sunPosition": [
+      14,
+      22,
+      18
+    ],
+    "hemiSky": 14017263,
+    "hemiGround": 6051404
+  },
+  "spawns": [
+    {
+      "id": "attack-yard-w",
+      "team": "attack",
+      "position": [
+        -8,
+        0.05,
+        16.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "attack-yard-c",
+      "team": "attack",
+      "position": [
+        0,
+        0.05,
+        17.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "attack-yard-e",
+      "team": "attack",
+      "position": [
+        8.5,
+        0.05,
+        16.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "attack-dock",
+      "team": "attack",
+      "position": [
+        15.2,
+        1.1,
+        0.4
+      ],
+      "yaw": 1.5707963267948966
+    },
+    {
+      "id": "attack-gate",
+      "team": "attack",
+      "position": [
+        -14.5,
+        0.05,
+        14.2
+      ],
+      "yaw": 0.3
+    },
+    {
+      "id": "attack-apron",
+      "team": "attack",
+      "position": [
+        4.2,
+        0.05,
+        12.4
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "defend-alley-w",
+      "team": "defend",
+      "position": [
+        -8,
+        0.05,
+        -14.2
+      ],
+      "yaw": 3.141592653589793
+    },
+    {
+      "id": "defend-alley-e",
+      "team": "defend",
+      "position": [
+        7.5,
+        0.05,
+        -14.4
+      ],
+      "yaw": 3.141592653589793
+    },
+    {
+      "id": "defend-west",
+      "team": "defend",
+      "position": [
+        -16.5,
+        0.05,
+        0.2
+      ],
+      "yaw": -1.5707963267948966
+    },
+    {
+      "id": "defend-mezz",
+      "team": "defend",
+      "position": [
+        -2.2,
+        4.05,
+        -7.1
+      ],
+      "yaw": 3.141592653589793
+    },
+    {
+      "id": "defend-alley-n",
+      "team": "defend",
+      "position": [
+        0.4,
+        0.05,
+        -16.2
+      ],
+      "yaw": 3.141592653589793
+    },
+    {
+      "id": "defend-east-alley",
+      "team": "defend",
+      "position": [
+        14.6,
+        0.05,
+        -12.5
+      ],
+      "yaw": 3.141592653589793
+    }
+  ],
+  "sites": [
+    {
+      "id": "foundry-floor",
+      "name": "Foundry Floor",
+      "position": [
+        0,
+        0.05,
+        0
+      ],
+      "radius": 4
+    }
+  ],
+  "sectors": [
+    {
+      "id": "hall",
+      "min": [
+        -12.4,
+        -1,
+        -9.4
+      ],
+      "max": [
+        12.4,
+        11,
+        9.4
+      ]
+    },
+    {
+      "id": "west",
+      "min": [
+        -21.4,
+        -1,
+        -6.4
+      ],
+      "max": [
+        -11.6,
+        8,
+        6.4
+      ]
+    },
+    {
+      "id": "dock",
+      "min": [
+        11.6,
+        -1,
+        -6.4
+      ],
+      "max": [
+        18.4,
+        8,
+        6.4
+      ]
+    },
+    {
+      "id": "yard",
+      "min": [
+        -18.4,
+        -1,
+        8.6
+      ],
+      "max": [
+        18.4,
+        8,
+        21.4
+      ]
+    },
+    {
+      "id": "alley",
+      "min": [
+        -21.4,
+        -1,
+        -18.4
+      ],
+      "max": [
+        18.4,
+        8,
+        -8.6
+      ]
+    }
+  ],
+  "portals": [
+    {
+      "from": "hall",
+      "to": "west"
+    },
+    {
+      "from": "hall",
+      "to": "dock"
+    },
+    {
+      "from": "hall",
+      "to": "yard"
+    },
+    {
+      "from": "hall",
+      "to": "alley"
+    },
+    {
+      "from": "dock",
+      "to": "yard"
+    },
+    {
+      "from": "west",
+      "to": "alley"
+    },
+    {
+      "from": "dock",
+      "to": "alley"
+    }
+  ],
+  "solids": [],
+  "walls": [],
+  "stairs": [],
+  "props": [],
+  "modules": [
+    {
+      "id": "wall_standard_standard_01-0",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -9,
+        0,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-1",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -6,
+        0,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-2",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -3,
+        0,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_door_garage_door_01-3",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_door_garage_door_01",
+      "position": [
+        3,
+        0,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "door_garage_door_01-4",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "door_garage_door_01",
+      "position": [
+        3,
+        2.15,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-5",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        6,
+        0,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_door_centered_large_01-6",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_door_centered_large_01",
+      "position": [
+        9,
+        0,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-7",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        12,
+        0,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-8",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -9,
+        3,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-9",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        -6,
+        3,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-10",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        -6,
+        3,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-11",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -3,
+        3,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-12",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        0,
+        3,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-13",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        0,
+        3,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-14",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        3,
+        3,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-15",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        6,
+        3,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-16",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        6,
+        3,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-17",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        9,
+        3,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-18",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        12,
+        3,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-19",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -9,
+        6,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-20",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        -6,
+        6,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-21",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        -6,
+        6,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-22",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -3,
+        6,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-23",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        0,
+        6,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-24",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        3,
+        6,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-25",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        3,
+        6,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-26",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        6,
+        6,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-27",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        9,
+        6,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-28",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        9,
+        6,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-29",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        12,
+        6,
+        9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-30",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -9,
+        0,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-31",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        -6,
+        0,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-32",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        -6,
+        0,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-33",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -3,
+        0,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_door_centered_large_01-34",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_door_centered_large_01",
+      "position": [
+        0,
+        0,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-35",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        3,
+        0,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-36",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        6,
+        0,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-37",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        9,
+        0,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-38",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        9,
+        0,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-39",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        12,
+        0,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-40",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -9,
+        3,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-41",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -6,
+        3,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-42",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        -3,
+        3,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-43",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        -3,
+        3,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-44",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        0,
+        3,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-45",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        3,
+        3,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-46",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        6,
+        3,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-47",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        6,
+        3,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-48",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        9,
+        3,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-49",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        12,
+        3,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-50",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -9,
+        6,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-51",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        -6,
+        6,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-52",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        -6,
+        6,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-53",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -3,
+        6,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-54",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        0,
+        6,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-55",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        0,
+        6,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-56",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        3,
+        6,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-57",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        6,
+        6,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-58",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        6,
+        6,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-59",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        9,
+        6,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-60",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        12,
+        6,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-61",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -12,
+        0,
+        -9
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-62",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -12,
+        0,
+        -6
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-63",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -12,
+        0,
+        -3
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_door_centered_large_01-64",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_door_centered_large_01",
+      "position": [
+        -12,
+        0,
+        0
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-65",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -12,
+        0,
+        3
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-66",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -12,
+        0,
+        6
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-67",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -12,
+        3,
+        -9
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-68",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        -12,
+        3,
+        -6
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-69",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        -12,
+        3,
+        -6
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-70",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -12,
+        3,
+        -3
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-71",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -12,
+        3,
+        0
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-72",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        -12,
+        3,
+        3
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-73",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        -12,
+        3,
+        3
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-74",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -12,
+        3,
+        6
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-75",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -12,
+        6,
+        -9
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-76",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -12,
+        6,
+        -6
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-77",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        -12,
+        6,
+        -3
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-78",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        -12,
+        6,
+        -3
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-79",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -12,
+        6,
+        0
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-80",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        -12,
+        6,
+        3
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-81",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        -12,
+        6,
+        3
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-82",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -12,
+        6,
+        6
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-83",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        12,
+        0,
+        -9
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-84",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        12,
+        0,
+        -6
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_door_garage_door_01-85",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_door_garage_door_01",
+      "position": [
+        12,
+        0,
+        0
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "door_garage_door_01-86",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "door_garage_door_01",
+      "position": [
+        12,
+        2.15,
+        0
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-87",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        12,
+        0,
+        3
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-88",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        12,
+        0,
+        6
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-89",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        12,
+        3,
+        -9
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-90",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        12,
+        3,
+        -6
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-91",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        12,
+        3,
+        -6
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-92",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        12,
+        3,
+        -3
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-93",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        12,
+        3,
+        0
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-94",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        12,
+        3,
+        3
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-95",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        12,
+        3,
+        3
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-96",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        12,
+        3,
+        6
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-97",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        12,
+        6,
+        -9
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-98",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        12,
+        6,
+        -6
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-99",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        12,
+        6,
+        -6
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-100",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        12,
+        6,
+        -3
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-101",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        12,
+        6,
+        0
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-102",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        12,
+        6,
+        0
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-103",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        12,
+        6,
+        3
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-104",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        12,
+        6,
+        6
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-105",
+      "sector": "west",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -21,
+        0,
+        -6
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-106",
+      "sector": "west",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -21,
+        0,
+        -3
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_door_centered_large_01-107",
+      "sector": "west",
+      "kit": "facade",
+      "node": "wall_door_centered_large_01",
+      "position": [
+        -21,
+        0,
+        0
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-108",
+      "sector": "west",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -21,
+        0,
+        3
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-109",
+      "sector": "west",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -21,
+        3,
+        -6
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-110",
+      "sector": "west",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -21,
+        3,
+        -3
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-111",
+      "sector": "west",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        -21,
+        3,
+        0
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-112",
+      "sector": "west",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        -21,
+        3,
+        0
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-113",
+      "sector": "west",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        -21,
+        3,
+        3
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-114",
+      "sector": "west",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        -21,
+        3,
+        3
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-115",
+      "sector": "west",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -18,
+        0,
+        -6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-116",
+      "sector": "west",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -15,
+        0,
+        -6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-117",
+      "sector": "west",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -12,
+        0,
+        -6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-118",
+      "sector": "west",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -18,
+        3,
+        -6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-119",
+      "sector": "west",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        -15,
+        3,
+        -6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-120",
+      "sector": "west",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        -15,
+        3,
+        -6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-121",
+      "sector": "west",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -12,
+        3,
+        -6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-122",
+      "sector": "west",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -18,
+        0,
+        6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-123",
+      "sector": "west",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -15,
+        0,
+        6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-124",
+      "sector": "west",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -12,
+        0,
+        6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-125",
+      "sector": "west",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -18,
+        3,
+        6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-126",
+      "sector": "west",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        -15,
+        3,
+        6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-127",
+      "sector": "west",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        -15,
+        3,
+        6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-128",
+      "sector": "west",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        -12,
+        3,
+        6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-129",
+      "sector": "dock",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        18,
+        0,
+        -6
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-130",
+      "sector": "dock",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        18,
+        0,
+        -3
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_door_centered_large_01-131",
+      "sector": "dock",
+      "kit": "facade",
+      "node": "wall_door_centered_large_01",
+      "position": [
+        18,
+        0,
+        0
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-132",
+      "sector": "dock",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        18,
+        0,
+        3
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-133",
+      "sector": "dock",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        18,
+        3,
+        -6
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-134",
+      "sector": "dock",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        18,
+        3,
+        -3
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-135",
+      "sector": "dock",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        18,
+        3,
+        0
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-136",
+      "sector": "dock",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        18,
+        3,
+        0
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_window_centered_large_01-137",
+      "sector": "dock",
+      "kit": "facade",
+      "node": "wall_window_centered_large_01",
+      "position": [
+        18,
+        3,
+        3
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-138",
+      "sector": "dock",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        18,
+        3,
+        3
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-139",
+      "sector": "dock",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        15,
+        0,
+        -6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-140",
+      "sector": "dock",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        18,
+        0,
+        -6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-141",
+      "sector": "dock",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        15,
+        3,
+        -6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-142",
+      "sector": "dock",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        18,
+        3,
+        -6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_door_garage_door_01-143",
+      "sector": "dock",
+      "kit": "facade",
+      "node": "wall_door_garage_door_01",
+      "position": [
+        18,
+        0,
+        6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "door_garage_door_01-144",
+      "sector": "dock",
+      "kit": "facade",
+      "node": "door_garage_door_01",
+      "position": [
+        18,
+        2.15,
+        6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-145",
+      "sector": "dock",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        15,
+        3,
+        6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_standard_01-146",
+      "sector": "dock",
+      "kit": "facade",
+      "node": "wall_standard_standard_01",
+      "position": [
+        18,
+        3,
+        6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_fire_escape_stairs-147",
+      "sector": "hall",
+      "kit": "escape",
+      "node": "modular_fire_escape_stairs",
+      "position": [
+        5.9,
+        0.9,
+        -7.1
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_fire_escape_platform_middle-148",
+      "sector": "hall",
+      "kit": "escape",
+      "node": "modular_fire_escape_platform_middle",
+      "position": [
+        3.3,
+        -0.08,
+        -7.1
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_fire_escape_platform_middle-149",
+      "sector": "hall",
+      "kit": "escape",
+      "node": "modular_fire_escape_platform_middle",
+      "position": [
+        -1.4,
+        -0.08,
+        -7.1
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_fire_escape_platform_middle-150",
+      "sector": "hall",
+      "kit": "escape",
+      "node": "modular_fire_escape_platform_middle",
+      "position": [
+        -5.8,
+        -0.08,
+        -7.1
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_fire_escape_railing_middle-151",
+      "sector": "hall",
+      "kit": "escape",
+      "node": "modular_fire_escape_railing_middle",
+      "position": [
+        -1.2,
+        -1.12,
+        -5.7
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_fire_escape_railing_middle-152",
+      "sector": "hall",
+      "kit": "escape",
+      "node": "modular_fire_escape_railing_middle",
+      "position": [
+        -5.6,
+        -1.12,
+        -5.7
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_corner_large_01-153",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_corner_large_01",
+      "position": [
+        -12,
+        0,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_corner_large_01-154",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_corner_large_01",
+      "position": [
+        -12,
+        3,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_corner_large_01-155",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_corner_large_01",
+      "position": [
+        -12,
+        6,
+        -9
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_corner_large_01-156",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_corner_large_01",
+      "position": [
+        12,
+        0,
+        -9
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_corner_large_01-157",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_corner_large_01",
+      "position": [
+        12,
+        3,
+        -9
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_corner_large_01-158",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_corner_large_01",
+      "position": [
+        12,
+        6,
+        -9
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_corner_large_01-159",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_corner_large_01",
+      "position": [
+        12,
+        0,
+        9
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_corner_large_01-160",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_corner_large_01",
+      "position": [
+        12,
+        3,
+        9
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_corner_large_01-161",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_corner_large_01",
+      "position": [
+        12,
+        6,
+        9
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_corner_large_01-162",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_corner_large_01",
+      "position": [
+        -12,
+        0,
+        9
+      ],
+      "rotationY": -1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_corner_large_01-163",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_corner_large_01",
+      "position": [
+        -12,
+        3,
+        9
+      ],
+      "rotationY": -1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_corner_large_01-164",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_standard_corner_large_01",
+      "position": [
+        -12,
+        6,
+        9
+      ],
+      "rotationY": -1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_corner_large_01-165",
+      "sector": "west",
+      "kit": "facade",
+      "node": "wall_standard_corner_large_01",
+      "position": [
+        -21,
+        0,
+        -6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_corner_large_01-166",
+      "sector": "west",
+      "kit": "facade",
+      "node": "wall_standard_corner_large_01",
+      "position": [
+        -21,
+        3,
+        -6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_corner_large_01-167",
+      "sector": "west",
+      "kit": "facade",
+      "node": "wall_standard_corner_large_01",
+      "position": [
+        -21,
+        0,
+        6
+      ],
+      "rotationY": -1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_corner_large_01-168",
+      "sector": "west",
+      "kit": "facade",
+      "node": "wall_standard_corner_large_01",
+      "position": [
+        -21,
+        3,
+        6
+      ],
+      "rotationY": -1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_corner_large_01-169",
+      "sector": "dock",
+      "kit": "facade",
+      "node": "wall_standard_corner_large_01",
+      "position": [
+        18,
+        0,
+        -6
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_corner_large_01-170",
+      "sector": "dock",
+      "kit": "facade",
+      "node": "wall_standard_corner_large_01",
+      "position": [
+        18,
+        3,
+        -6
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_corner_large_01-171",
+      "sector": "dock",
+      "kit": "facade",
+      "node": "wall_standard_corner_large_01",
+      "position": [
+        18,
+        0,
+        6
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_standard_corner_large_01-172",
+      "sector": "dock",
+      "kit": "facade",
+      "node": "wall_standard_corner_large_01",
+      "position": [
+        18,
+        3,
+        6
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "base_standard_standard_01-173",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "base_standard_standard_01",
+      "position": [
+        -9,
+        0,
+        9.02
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "cornice01_standard_standard_01-174",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "cornice01_standard_standard_01",
+      "position": [
+        -9,
+        9,
+        9.02
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "base_standard_standard_01-175",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "base_standard_standard_01",
+      "position": [
+        -9,
+        0,
+        -9.02
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "cornice01_standard_standard_01-176",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "cornice01_standard_standard_01",
+      "position": [
+        -9,
+        9,
+        -9.02
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "base_standard_standard_01-177",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "base_standard_standard_01",
+      "position": [
+        -6,
+        0,
+        9.02
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "cornice01_standard_standard_01-178",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "cornice01_standard_standard_01",
+      "position": [
+        -6,
+        9,
+        9.02
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "base_standard_standard_01-179",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "base_standard_standard_01",
+      "position": [
+        -6,
+        0,
+        -9.02
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "cornice01_standard_standard_01-180",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "cornice01_standard_standard_01",
+      "position": [
+        -6,
+        9,
+        -9.02
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "base_standard_standard_01-181",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "base_standard_standard_01",
+      "position": [
+        -3,
+        0,
+        9.02
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "cornice01_standard_standard_01-182",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "cornice01_standard_standard_01",
+      "position": [
+        -3,
+        9,
+        9.02
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "base_standard_standard_01-183",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "base_standard_standard_01",
+      "position": [
+        -3,
+        0,
+        -9.02
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "cornice01_standard_standard_01-184",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "cornice01_standard_standard_01",
+      "position": [
+        -3,
+        9,
+        -9.02
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "base_standard_standard_01-185",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "base_standard_standard_01",
+      "position": [
+        0,
+        0,
+        9.02
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "cornice01_standard_standard_01-186",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "cornice01_standard_standard_01",
+      "position": [
+        0,
+        9,
+        9.02
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "base_standard_standard_01-187",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "base_standard_standard_01",
+      "position": [
+        0,
+        0,
+        -9.02
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "cornice01_standard_standard_01-188",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "cornice01_standard_standard_01",
+      "position": [
+        0,
+        9,
+        -9.02
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "base_standard_standard_01-189",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "base_standard_standard_01",
+      "position": [
+        3,
+        0,
+        9.02
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "cornice01_standard_standard_01-190",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "cornice01_standard_standard_01",
+      "position": [
+        3,
+        9,
+        9.02
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "base_standard_standard_01-191",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "base_standard_standard_01",
+      "position": [
+        3,
+        0,
+        -9.02
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "cornice01_standard_standard_01-192",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "cornice01_standard_standard_01",
+      "position": [
+        3,
+        9,
+        -9.02
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "base_standard_standard_01-193",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "base_standard_standard_01",
+      "position": [
+        6,
+        0,
+        9.02
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "cornice01_standard_standard_01-194",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "cornice01_standard_standard_01",
+      "position": [
+        6,
+        9,
+        9.02
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "base_standard_standard_01-195",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "base_standard_standard_01",
+      "position": [
+        6,
+        0,
+        -9.02
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "cornice01_standard_standard_01-196",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "cornice01_standard_standard_01",
+      "position": [
+        6,
+        9,
+        -9.02
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "base_standard_standard_01-197",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "base_standard_standard_01",
+      "position": [
+        9,
+        0,
+        9.02
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "cornice01_standard_standard_01-198",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "cornice01_standard_standard_01",
+      "position": [
+        9,
+        9,
+        9.02
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "base_standard_standard_01-199",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "base_standard_standard_01",
+      "position": [
+        9,
+        0,
+        -9.02
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "cornice01_standard_standard_01-200",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "cornice01_standard_standard_01",
+      "position": [
+        9,
+        9,
+        -9.02
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "base_standard_standard_01-201",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "base_standard_standard_01",
+      "position": [
+        12,
+        0,
+        9.02
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "cornice01_standard_standard_01-202",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "cornice01_standard_standard_01",
+      "position": [
+        12,
+        9,
+        9.02
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "base_standard_standard_01-203",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "base_standard_standard_01",
+      "position": [
+        12,
+        0,
+        -9.02
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "cornice01_standard_standard_01-204",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "cornice01_standard_standard_01",
+      "position": [
+        12,
+        9,
+        -9.02
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "door_centered_large_01-205",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "door_centered_large_01",
+      "position": [
+        9,
+        0,
+        9
+      ],
+      "rotationY": 1.35,
+      "rotationX": 0
+    },
+    {
+      "id": "door_centered_large_01-206",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "door_centered_large_01",
+      "position": [
+        0,
+        0,
+        -9
+      ],
+      "rotationY": 4.341592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "door_centered_large_01-207",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "door_centered_large_01",
+      "position": [
+        -12,
+        0,
+        3
+      ],
+      "rotationY": 2.7707963267948967,
+      "rotationX": 0
+    },
+    {
+      "id": "door_centered_large_01-208",
+      "sector": "west",
+      "kit": "facade",
+      "node": "door_centered_large_01",
+      "position": [
+        -21,
+        0,
+        3
+      ],
+      "rotationY": 2.7707963267948967,
+      "rotationX": 0
+    },
+    {
+      "id": "door_centered_large_01-209",
+      "sector": "dock",
+      "kit": "facade",
+      "node": "door_centered_large_01",
+      "position": [
+        18,
+        0,
+        3
+      ],
+      "rotationY": -0.3707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-210",
+      "sector": "yard",
+      "kit": "gate",
+      "node": "*",
+      "position": [
+        0,
+        0,
+        20.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "rollershutter_window_01-211",
+      "sector": "dock",
+      "kit": "shutterWindow",
+      "node": "rollershutter_window_01",
+      "position": [
+        18.05,
+        1.4,
+        -3.2
+      ],
+      "rotationY": -1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "rollershutter_window_01-212",
+      "sector": "west",
+      "kit": "shutterWindow",
+      "node": "rollershutter_window_01",
+      "position": [
+        -21.05,
+        1.4,
+        3.2
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_pier_standard_01-213",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_pier_standard_01",
+      "position": [
+        -6.4,
+        0,
+        -2.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_pier_standard_01-214",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_pier_standard_01",
+      "position": [
+        -6.4,
+        3,
+        -2.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_pier_standard_01-215",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_pier_standard_01",
+      "position": [
+        -6.4,
+        6,
+        -2.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_pier_standard_01-216",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_pier_standard_01",
+      "position": [
+        6.4,
+        0,
+        -2.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_pier_standard_01-217",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_pier_standard_01",
+      "position": [
+        6.4,
+        3,
+        -2.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_pier_standard_01-218",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_pier_standard_01",
+      "position": [
+        6.4,
+        6,
+        -2.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_pier_standard_01-219",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_pier_standard_01",
+      "position": [
+        -6.4,
+        0,
+        3.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_pier_standard_01-220",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_pier_standard_01",
+      "position": [
+        -6.4,
+        3,
+        3.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_pier_standard_01-221",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_pier_standard_01",
+      "position": [
+        -6.4,
+        6,
+        3.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_pier_standard_01-222",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_pier_standard_01",
+      "position": [
+        6.4,
+        0,
+        3.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_pier_standard_01-223",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_pier_standard_01",
+      "position": [
+        6.4,
+        3,
+        3.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "wall_pier_standard_01-224",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "wall_pier_standard_01",
+      "position": [
+        6.4,
+        6,
+        3.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_airduct_rectangular_01_tripple_01-225",
+      "sector": "hall",
+      "kit": "duct",
+      "node": "modular_airduct_rectangular_01_tripple_01",
+      "position": [
+        -4.5,
+        8.35,
+        -5.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_airduct_rectangular_01_tripple_01-226",
+      "sector": "hall",
+      "kit": "duct",
+      "node": "modular_airduct_rectangular_01_tripple_01",
+      "position": [
+        4.5,
+        8.35,
+        -5.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_airduct_rectangular_01_tripple_01-227",
+      "sector": "hall",
+      "kit": "duct",
+      "node": "modular_airduct_rectangular_01_tripple_01",
+      "position": [
+        -4.5,
+        8.35,
+        -1.8000000000000003
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_airduct_rectangular_01_tripple_01-228",
+      "sector": "hall",
+      "kit": "duct",
+      "node": "modular_airduct_rectangular_01_tripple_01",
+      "position": [
+        4.5,
+        8.35,
+        -1.8000000000000003
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_airduct_rectangular_01_tripple_01-229",
+      "sector": "hall",
+      "kit": "duct",
+      "node": "modular_airduct_rectangular_01_tripple_01",
+      "position": [
+        -4.5,
+        8.35,
+        1.7999999999999998
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_airduct_rectangular_01_tripple_01-230",
+      "sector": "hall",
+      "kit": "duct",
+      "node": "modular_airduct_rectangular_01_tripple_01",
+      "position": [
+        4.5,
+        8.35,
+        1.7999999999999998
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_airduct_rectangular_01_tripple_01-231",
+      "sector": "hall",
+      "kit": "duct",
+      "node": "modular_airduct_rectangular_01_tripple_01",
+      "position": [
+        -4.5,
+        8.35,
+        5.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_airduct_rectangular_01_tripple_01-232",
+      "sector": "hall",
+      "kit": "duct",
+      "node": "modular_airduct_rectangular_01_tripple_01",
+      "position": [
+        4.5,
+        8.35,
+        5.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_airduct_circular_triple-233",
+      "sector": "hall",
+      "kit": "ductRound",
+      "node": "modular_airduct_circular_triple",
+      "position": [
+        -1.6,
+        8.05,
+        -6.2
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_airduct_circular_triple-234",
+      "sector": "hall",
+      "kit": "ductRound",
+      "node": "modular_airduct_circular_triple",
+      "position": [
+        1.6,
+        8.05,
+        -6.2
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_airduct_circular_triple-235",
+      "sector": "hall",
+      "kit": "ductRound",
+      "node": "modular_airduct_circular_triple",
+      "position": [
+        -1.6,
+        8.05,
+        -4
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_airduct_circular_triple-236",
+      "sector": "hall",
+      "kit": "ductRound",
+      "node": "modular_airduct_circular_triple",
+      "position": [
+        1.6,
+        8.05,
+        -4
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_airduct_circular_triple-237",
+      "sector": "hall",
+      "kit": "ductRound",
+      "node": "modular_airduct_circular_triple",
+      "position": [
+        -1.6,
+        8.05,
+        -1.7999999999999998
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_airduct_circular_triple-238",
+      "sector": "hall",
+      "kit": "ductRound",
+      "node": "modular_airduct_circular_triple",
+      "position": [
+        1.6,
+        8.05,
+        -1.7999999999999998
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_airduct_circular_triple-239",
+      "sector": "hall",
+      "kit": "ductRound",
+      "node": "modular_airduct_circular_triple",
+      "position": [
+        -1.6,
+        8.05,
+        0.40000000000000036
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_airduct_circular_triple-240",
+      "sector": "hall",
+      "kit": "ductRound",
+      "node": "modular_airduct_circular_triple",
+      "position": [
+        1.6,
+        8.05,
+        0.40000000000000036
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_airduct_circular_triple-241",
+      "sector": "hall",
+      "kit": "ductRound",
+      "node": "modular_airduct_circular_triple",
+      "position": [
+        -1.6,
+        8.05,
+        2.6000000000000005
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_airduct_circular_triple-242",
+      "sector": "hall",
+      "kit": "ductRound",
+      "node": "modular_airduct_circular_triple",
+      "position": [
+        1.6,
+        8.05,
+        2.6000000000000005
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_airduct_circular_triple-243",
+      "sector": "hall",
+      "kit": "ductRound",
+      "node": "modular_airduct_circular_triple",
+      "position": [
+        -1.6,
+        8.05,
+        4.800000000000001
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_airduct_circular_triple-244",
+      "sector": "hall",
+      "kit": "ductRound",
+      "node": "modular_airduct_circular_triple",
+      "position": [
+        1.6,
+        8.05,
+        4.800000000000001
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "pipe_thin_200cm_metal-245",
+      "sector": "hall",
+      "kit": "pipes",
+      "node": "pipe_thin_200cm_metal",
+      "position": [
+        -6,
+        8.55,
+        -8.55
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "pipe_200cm_metal-246",
+      "sector": "hall",
+      "kit": "pipes",
+      "node": "pipe_200cm_metal",
+      "position": [
+        -6,
+        2.2,
+        8.7
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "pipe_200cm_metal-247",
+      "sector": "hall",
+      "kit": "pipes",
+      "node": "pipe_200cm_metal",
+      "position": [
+        -6,
+        7.6,
+        -8.55
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "pipe_thin_200cm_metal-248",
+      "sector": "hall",
+      "kit": "pipes",
+      "node": "pipe_thin_200cm_metal",
+      "position": [
+        -2,
+        8.55,
+        -8.55
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "pipe_200cm_metal-249",
+      "sector": "hall",
+      "kit": "pipes",
+      "node": "pipe_200cm_metal",
+      "position": [
+        -2,
+        2.2,
+        8.7
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "pipe_200cm_metal-250",
+      "sector": "hall",
+      "kit": "pipes",
+      "node": "pipe_200cm_metal",
+      "position": [
+        -2,
+        7.6,
+        -8.55
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "pipe_thin_200cm_metal-251",
+      "sector": "hall",
+      "kit": "pipes",
+      "node": "pipe_thin_200cm_metal",
+      "position": [
+        2,
+        8.55,
+        -8.55
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "pipe_200cm_metal-252",
+      "sector": "hall",
+      "kit": "pipes",
+      "node": "pipe_200cm_metal",
+      "position": [
+        2,
+        2.2,
+        8.7
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "pipe_200cm_metal-253",
+      "sector": "hall",
+      "kit": "pipes",
+      "node": "pipe_200cm_metal",
+      "position": [
+        2,
+        7.6,
+        -8.55
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "pipe_thin_200cm_metal-254",
+      "sector": "hall",
+      "kit": "pipes",
+      "node": "pipe_thin_200cm_metal",
+      "position": [
+        6,
+        8.55,
+        -8.55
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "pipe_200cm_metal-255",
+      "sector": "hall",
+      "kit": "pipes",
+      "node": "pipe_200cm_metal",
+      "position": [
+        6,
+        2.2,
+        8.7
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "pipe_200cm_metal-256",
+      "sector": "hall",
+      "kit": "pipes",
+      "node": "pipe_200cm_metal",
+      "position": [
+        6,
+        7.6,
+        -8.55
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "mounted_fluorescent_lights_a-257",
+      "sector": "hall",
+      "kit": "fluorescent",
+      "node": "mounted_fluorescent_lights_a",
+      "position": [
+        -6,
+        8.95,
+        -3
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-258",
+      "sector": "hall",
+      "kit": "cageLamp",
+      "node": "*",
+      "position": [
+        -6,
+        8.05,
+        -1.85
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "mounted_fluorescent_lights_a-259",
+      "sector": "hall",
+      "kit": "fluorescent",
+      "node": "mounted_fluorescent_lights_a",
+      "position": [
+        0,
+        8.95,
+        -3
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-260",
+      "sector": "hall",
+      "kit": "cageLamp",
+      "node": "*",
+      "position": [
+        0,
+        8.05,
+        -1.85
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "mounted_fluorescent_lights_a-261",
+      "sector": "hall",
+      "kit": "fluorescent",
+      "node": "mounted_fluorescent_lights_a",
+      "position": [
+        6,
+        8.95,
+        -3
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-262",
+      "sector": "hall",
+      "kit": "cageLamp",
+      "node": "*",
+      "position": [
+        6,
+        8.05,
+        -1.85
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "mounted_fluorescent_lights_a-263",
+      "sector": "hall",
+      "kit": "fluorescent",
+      "node": "mounted_fluorescent_lights_a",
+      "position": [
+        -6,
+        8.95,
+        3
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-264",
+      "sector": "hall",
+      "kit": "cageLamp",
+      "node": "*",
+      "position": [
+        -6,
+        8.05,
+        4.15
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "mounted_fluorescent_lights_a-265",
+      "sector": "hall",
+      "kit": "fluorescent",
+      "node": "mounted_fluorescent_lights_a",
+      "position": [
+        0,
+        8.95,
+        3
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-266",
+      "sector": "hall",
+      "kit": "cageLamp",
+      "node": "*",
+      "position": [
+        0,
+        8.05,
+        4.15
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "mounted_fluorescent_lights_a-267",
+      "sector": "hall",
+      "kit": "fluorescent",
+      "node": "mounted_fluorescent_lights_a",
+      "position": [
+        6,
+        8.95,
+        3
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-268",
+      "sector": "hall",
+      "kit": "cageLamp",
+      "node": "*",
+      "position": [
+        6,
+        8.05,
+        4.15
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "mounted_fluorescent_lights_a-269",
+      "sector": "west",
+      "kit": "fluorescent",
+      "node": "mounted_fluorescent_lights_a",
+      "position": [
+        -16.5,
+        5.7,
+        -2.4
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "mounted_fluorescent_lights_a-270",
+      "sector": "west",
+      "kit": "fluorescent",
+      "node": "mounted_fluorescent_lights_a",
+      "position": [
+        -16.5,
+        5.7,
+        2.4
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "mounted_fluorescent_lights_a-271",
+      "sector": "dock",
+      "kit": "fluorescent",
+      "node": "mounted_fluorescent_lights_a",
+      "position": [
+        15.2,
+        5.7,
+        -2.2
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "mounted_fluorescent_lights_a-272",
+      "sector": "dock",
+      "kit": "fluorescent",
+      "node": "mounted_fluorescent_lights_a",
+      "position": [
+        15.2,
+        5.7,
+        2.2
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_metal_gutter-273",
+      "sector": "hall",
+      "kit": "gutter",
+      "node": "modular_metal_gutter",
+      "position": [
+        0,
+        9.05,
+        9.15
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "overhead_crane_rails-274",
+      "sector": "hall",
+      "kit": "crane",
+      "node": "overhead_crane_rails",
+      "position": [
+        0,
+        8.82,
+        -1.4
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "overhead_crane_rails-275",
+      "sector": "hall",
+      "kit": "crane",
+      "node": "overhead_crane_rails",
+      "position": [
+        0,
+        8.82,
+        2.6
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "overhead_crane_winch-276",
+      "sector": "hall",
+      "kit": "crane",
+      "node": "overhead_crane_winch",
+      "position": [
+        0.1,
+        8.35,
+        0.5
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "cable_box_4way-277",
+      "sector": "hall",
+      "kit": "cables",
+      "node": "cable_box_4way",
+      "position": [
+        -11.7,
+        3.4,
+        -6.2
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "cable_box_4way-278",
+      "sector": "hall",
+      "kit": "cables",
+      "node": "cable_box_4way",
+      "position": [
+        11.7,
+        3.4,
+        6.4
+      ],
+      "rotationY": -1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_airduct_rectangular_01_tripple_01-279",
+      "sector": "west",
+      "kit": "duct",
+      "node": "modular_airduct_rectangular_01_tripple_01",
+      "position": [
+        -16.4,
+        5.2,
+        0
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_airduct_rectangular_01_tripple_01-280",
+      "sector": "dock",
+      "kit": "duct",
+      "node": "modular_airduct_rectangular_01_tripple_01",
+      "position": [
+        15.1,
+        5.2,
+        0
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-281",
+      "sector": "hall",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        -7.4,
+        0,
+        4.6
+      ],
+      "rotationY": 0.3,
+      "rotationX": 0
+    },
+    {
+      "id": "*-282",
+      "sector": "hall",
+      "kit": "crateLong",
+      "node": "*",
+      "position": [
+        -6.2,
+        0,
+        5.5
+      ],
+      "rotationY": -0.2,
+      "rotationX": 0
+    },
+    {
+      "id": "*-283",
+      "sector": "hall",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        7.2,
+        0,
+        4.2
+      ],
+      "rotationY": 0.5,
+      "rotationX": 0
+    },
+    {
+      "id": "*-284",
+      "sector": "hall",
+      "kit": "crateLong",
+      "node": "*",
+      "position": [
+        6.1,
+        0,
+        5.3
+      ],
+      "rotationY": -0.4,
+      "rotationX": 0
+    },
+    {
+      "id": "*-285",
+      "sector": "hall",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        -2.4,
+        0,
+        -2.2
+      ],
+      "rotationY": 0.1,
+      "rotationX": 0
+    },
+    {
+      "id": "*-286",
+      "sector": "hall",
+      "kit": "crateLong",
+      "node": "*",
+      "position": [
+        2.6,
+        0,
+        1.8
+      ],
+      "rotationY": 1.2,
+      "rotationX": 0
+    },
+    {
+      "id": "*-287",
+      "sector": "hall",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        1.4,
+        0,
+        -3.4
+      ],
+      "rotationY": 0.7,
+      "rotationX": 0
+    },
+    {
+      "id": "*-288",
+      "sector": "hall",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        -8.6,
+        0,
+        -1.2
+      ],
+      "rotationY": 0.2,
+      "rotationX": 0
+    },
+    {
+      "id": "*-289",
+      "sector": "west",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        -16.4,
+        0,
+        -3.4
+      ],
+      "rotationY": 0.4,
+      "rotationX": 0
+    },
+    {
+      "id": "*-290",
+      "sector": "west",
+      "kit": "crateLong",
+      "node": "*",
+      "position": [
+        -17.2,
+        0,
+        2.8
+      ],
+      "rotationY": -0.3,
+      "rotationX": 0
+    },
+    {
+      "id": "*-291",
+      "sector": "dock",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        16.6,
+        1.05,
+        -4.6
+      ],
+      "rotationY": 0.2,
+      "rotationX": 0
+    },
+    {
+      "id": "*-292",
+      "sector": "dock",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        15.8,
+        1.05,
+        3.4
+      ],
+      "rotationY": -0.5,
+      "rotationX": 0
+    },
+    {
+      "id": "*-293",
+      "sector": "yard",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        -5.5,
+        0,
+        14.6
+      ],
+      "rotationY": 0.3,
+      "rotationX": 0
+    },
+    {
+      "id": "*-294",
+      "sector": "yard",
+      "kit": "crateLong",
+      "node": "*",
+      "position": [
+        6.2,
+        0,
+        15.1
+      ],
+      "rotationY": -0.2,
+      "rotationX": 0
+    },
+    {
+      "id": "*-295",
+      "sector": "hall",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        -4.8,
+        0,
+        2.4
+      ],
+      "rotationY": 0.2,
+      "rotationX": 0
+    },
+    {
+      "id": "*-296",
+      "sector": "hall",
+      "kit": "crateLong",
+      "node": "*",
+      "position": [
+        -3.6,
+        0,
+        3.1
+      ],
+      "rotationY": -0.5,
+      "rotationX": 0
+    },
+    {
+      "id": "*-297",
+      "sector": "hall",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        4.6,
+        0,
+        -1.6
+      ],
+      "rotationY": 0.4,
+      "rotationX": 0
+    },
+    {
+      "id": "*-298",
+      "sector": "hall",
+      "kit": "crateLong",
+      "node": "*",
+      "position": [
+        5.5,
+        0,
+        -0.6
+      ],
+      "rotationY": 1.1,
+      "rotationX": 0
+    },
+    {
+      "id": "*-299",
+      "sector": "hall",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        -1.6,
+        0,
+        -4.4
+      ],
+      "rotationY": 0.15,
+      "rotationX": 0
+    },
+    {
+      "id": "*-300",
+      "sector": "hall",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        2.2,
+        0,
+        4.6
+      ],
+      "rotationY": -0.3,
+      "rotationX": 0
+    },
+    {
+      "id": "*-301",
+      "sector": "hall",
+      "kit": "crateMilitary",
+      "node": "*",
+      "position": [
+        -6.6,
+        0,
+        -0.2
+      ],
+      "rotationY": 0.6,
+      "rotationX": 0
+    },
+    {
+      "id": "*-302",
+      "sector": "hall",
+      "kit": "crateOld",
+      "node": "*",
+      "position": [
+        6.8,
+        0,
+        2.6
+      ],
+      "rotationY": -0.2,
+      "rotationX": 0
+    },
+    {
+      "id": "*-303",
+      "sector": "west",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        -15.4,
+        0,
+        1.2
+      ],
+      "rotationY": 0.25,
+      "rotationX": 0
+    },
+    {
+      "id": "*-304",
+      "sector": "west",
+      "kit": "crateLong",
+      "node": "*",
+      "position": [
+        -18.6,
+        0,
+        -0.6
+      ],
+      "rotationY": 0.8,
+      "rotationX": 0
+    },
+    {
+      "id": "*-305",
+      "sector": "west",
+      "kit": "crateMilitary",
+      "node": "*",
+      "position": [
+        -14.2,
+        0,
+        3.6
+      ],
+      "rotationY": -0.4,
+      "rotationX": 0
+    },
+    {
+      "id": "*-306",
+      "sector": "west",
+      "kit": "crateOld",
+      "node": "*",
+      "position": [
+        -17.6,
+        0,
+        4.4
+      ],
+      "rotationY": 0.2,
+      "rotationX": 0
+    },
+    {
+      "id": "*-307",
+      "sector": "dock",
+      "kit": "barrel",
+      "node": "*",
+      "position": [
+        14.6,
+        1.05,
+        1.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-308",
+      "sector": "dock",
+      "kit": "barrelWorn",
+      "node": "*",
+      "position": [
+        16.4,
+        1.05,
+        -1.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-309",
+      "sector": "west",
+      "kit": "barrelWorn",
+      "node": "*",
+      "position": [
+        -14.8,
+        0,
+        -1.8
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-310",
+      "sector": "dock",
+      "kit": "crateMilitary",
+      "node": "*",
+      "position": [
+        14.2,
+        1.05,
+        4.2
+      ],
+      "rotationY": 0.3,
+      "rotationX": 0
+    },
+    {
+      "id": "*-311",
+      "sector": "hall",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        -10.6,
+        0,
+        -12.2
+      ],
+      "rotationY": 0.4,
+      "rotationX": 0
+    },
+    {
+      "id": "*-312",
+      "sector": "hall",
+      "kit": "crateLong",
+      "node": "*",
+      "position": [
+        6.8,
+        0,
+        -13.2
+      ],
+      "rotationY": -0.3,
+      "rotationX": 0
+    },
+    {
+      "id": "*-313",
+      "sector": "hall",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        -10.6,
+        0,
+        -4.5
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-314",
+      "sector": "hall",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        -10.6,
+        0,
+        4.4
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-315",
+      "sector": "west",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        -18.8,
+        0,
+        -3.2
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-316",
+      "sector": "west",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        -18.8,
+        0,
+        3.4
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-317",
+      "sector": "west",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        -13.4,
+        0,
+        -4.8
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-318",
+      "sector": "hall",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        10.5,
+        0,
+        -5.2
+      ],
+      "rotationY": -1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-319",
+      "sector": "dock",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        16.6,
+        1.05,
+        -4.6
+      ],
+      "rotationY": -1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-320",
+      "sector": "hall",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        -3.5,
+        4,
+        -7.4
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-321",
+      "sector": "west",
+      "kit": "rack",
+      "node": "*",
+      "position": [
+        -15.2,
+        0,
+        -4.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-322",
+      "sector": "west",
+      "kit": "shelfNarrow",
+      "node": "*",
+      "position": [
+        -13.5,
+        0,
+        4.7
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-323",
+      "sector": "alley",
+      "kit": "shelfNarrow",
+      "node": "*",
+      "position": [
+        3.4,
+        0,
+        -16.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-324",
+      "sector": "hall",
+      "kit": "rack",
+      "node": "*",
+      "position": [
+        8.4,
+        0,
+        -6.6
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-325",
+      "sector": "yard",
+      "kit": "cart",
+      "node": "*",
+      "position": [
+        -12.4,
+        0,
+        12.2
+      ],
+      "rotationY": 0.6,
+      "rotationX": 0
+    },
+    {
+      "id": "*-326",
+      "sector": "yard",
+      "kit": "barrel",
+      "node": "*",
+      "position": [
+        -1.6,
+        0,
+        11.2
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-327",
+      "sector": "yard",
+      "kit": "barrelWorn",
+      "node": "*",
+      "position": [
+        1.8,
+        0,
+        11.5
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-328",
+      "sector": "yard",
+      "kit": "barrel",
+      "node": "*",
+      "position": [
+        14.8,
+        0,
+        18.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-329",
+      "sector": "yard",
+      "kit": "trash",
+      "node": "*",
+      "position": [
+        -16.2,
+        0,
+        18.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-330",
+      "sector": "yard",
+      "kit": "cement",
+      "node": "*",
+      "position": [
+        2.2,
+        0,
+        15.6
+      ],
+      "rotationY": 0.3,
+      "rotationX": 0
+    },
+    {
+      "id": "*-331",
+      "sector": "yard",
+      "kit": "cardboard",
+      "node": "*",
+      "position": [
+        -4.8,
+        0,
+        15.2
+      ],
+      "rotationY": 0.2,
+      "rotationX": 0
+    },
+    {
+      "id": "*-332",
+      "sector": "yard",
+      "kit": "plastic",
+      "node": "*",
+      "position": [
+        5.1,
+        0,
+        14.4
+      ],
+      "rotationY": -0.3,
+      "rotationX": 0
+    },
+    {
+      "id": "*-333",
+      "sector": "yard",
+      "kit": "generator",
+      "node": "*",
+      "position": [
+        -9.6,
+        0,
+        17.4
+      ],
+      "rotationY": 0.4,
+      "rotationX": 0
+    },
+    {
+      "id": "*-334",
+      "sector": "yard",
+      "kit": "barrier",
+      "node": "*",
+      "position": [
+        9.4,
+        0,
+        13.6
+      ],
+      "rotationY": 0.1,
+      "rotationX": 0
+    },
+    {
+      "id": "*-335",
+      "sector": "yard",
+      "kit": "barrierWorn",
+      "node": "*",
+      "position": [
+        -3.2,
+        0,
+        18.2
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-336",
+      "sector": "yard",
+      "kit": "crateMilitary",
+      "node": "*",
+      "position": [
+        11.6,
+        0,
+        16.8
+      ],
+      "rotationY": -0.4,
+      "rotationX": 0
+    },
+    {
+      "id": "*-337",
+      "sector": "yard",
+      "kit": "handTruck",
+      "node": "*",
+      "position": [
+        13.4,
+        0,
+        12.6
+      ],
+      "rotationY": 1.1,
+      "rotationX": 0
+    },
+    {
+      "id": "*-338",
+      "sector": "hall",
+      "kit": "ammo",
+      "node": "*",
+      "position": [
+        -1.2,
+        0,
+        3.4
+      ],
+      "rotationY": 0.2,
+      "rotationX": 0
+    },
+    {
+      "id": "*-339",
+      "sector": "hall",
+      "kit": "utility",
+      "node": "*",
+      "position": [
+        -11.7,
+        1.2,
+        -7.4
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-340",
+      "sector": "hall",
+      "kit": "power",
+      "node": "*",
+      "position": [
+        11.7,
+        1.1,
+        7.2
+      ],
+      "rotationY": -1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-341",
+      "sector": "hall",
+      "kit": "alarm",
+      "node": "*",
+      "position": [
+        -11.75,
+        1.6,
+        2.4
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-342",
+      "sector": "hall",
+      "kit": "camera",
+      "node": "*",
+      "position": [
+        11.6,
+        4.6,
+        -8.4
+      ],
+      "rotationY": -1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-343",
+      "sector": "hall",
+      "kit": "wallLamp",
+      "node": "*",
+      "position": [
+        -11.75,
+        2.4,
+        4.5
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-344",
+      "sector": "west",
+      "kit": "utilityWorn",
+      "node": "*",
+      "position": [
+        -20.7,
+        1.2,
+        -4.4
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_industrial_pipes_01_pipe01-345",
+      "sector": "alley",
+      "kit": "industrialPipes",
+      "node": "modular_industrial_pipes_01_pipe01",
+      "position": [
+        -6,
+        0,
+        -12.5
+      ],
+      "rotationY": 0.2,
+      "rotationX": 0
+    },
+    {
+      "id": "ladder_section_01-346",
+      "sector": "alley",
+      "kit": "ladder",
+      "node": "ladder_section_01",
+      "position": [
+        10.5,
+        0,
+        -10.2
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-347",
+      "sector": "yard",
+      "kit": "securityLight",
+      "node": "*",
+      "position": [
+        -17.4,
+        2.6,
+        20.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-348",
+      "sector": "yard",
+      "kit": "securityLight",
+      "node": "*",
+      "position": [
+        17.4,
+        2.6,
+        20.4
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "*-349",
+      "sector": "hall",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        -8.7,
+        0,
+        -5.6
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-350",
+      "sector": "hall",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        -8.7,
+        0,
+        -4.2
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-351",
+      "sector": "hall",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        -8.7,
+        0,
+        4.8
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-352",
+      "sector": "hall",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        -8.7,
+        0,
+        6.2
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-353",
+      "sector": "hall",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        8.7,
+        0,
+        -5.8
+      ],
+      "rotationY": -1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-354",
+      "sector": "hall",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        8.7,
+        0,
+        -4.4
+      ],
+      "rotationY": -1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-355",
+      "sector": "hall",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        8.7,
+        0,
+        5
+      ],
+      "rotationY": -1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-356",
+      "sector": "hall",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        8.7,
+        0,
+        6.4
+      ],
+      "rotationY": -1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-357",
+      "sector": "hall",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        -3.8,
+        0,
+        -6.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-358",
+      "sector": "hall",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        -2.6,
+        0,
+        -6.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-359",
+      "sector": "hall",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        3.6,
+        0,
+        6.8
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "*-360",
+      "sector": "hall",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        2.4,
+        0,
+        6.8
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "*-361",
+      "sector": "hall",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        -3.4,
+        0,
+        1.8
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-362",
+      "sector": "hall",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        -3.4,
+        0,
+        3
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-363",
+      "sector": "hall",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        3.4,
+        0,
+        -1.8
+      ],
+      "rotationY": -1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-364",
+      "sector": "hall",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        3.4,
+        0,
+        -3
+      ],
+      "rotationY": -1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-365",
+      "sector": "hall",
+      "kit": "crateMilitary",
+      "node": "*",
+      "position": [
+        -2.2,
+        0,
+        0.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-366",
+      "sector": "hall",
+      "kit": "crateMilitary",
+      "node": "*",
+      "position": [
+        -2.2,
+        0.42,
+        0.4
+      ],
+      "rotationY": 0.08,
+      "rotationX": 0
+    },
+    {
+      "id": "*-367",
+      "sector": "hall",
+      "kit": "crateMilitary",
+      "node": "*",
+      "position": [
+        -2.2,
+        0.84,
+        0.4
+      ],
+      "rotationY": 0.16,
+      "rotationX": 0
+    },
+    {
+      "id": "*-368",
+      "sector": "hall",
+      "kit": "crateLong",
+      "node": "*",
+      "position": [
+        2.1,
+        0,
+        0.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-369",
+      "sector": "hall",
+      "kit": "crateLong",
+      "node": "*",
+      "position": [
+        2.1,
+        0.47,
+        0.6
+      ],
+      "rotationY": 0.08,
+      "rotationX": 0
+    },
+    {
+      "id": "*-370",
+      "sector": "hall",
+      "kit": "crateOld",
+      "node": "*",
+      "position": [
+        -5.4,
+        0,
+        -1.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-371",
+      "sector": "hall",
+      "kit": "crateOld",
+      "node": "*",
+      "position": [
+        -5.4,
+        0.42,
+        -1.6
+      ],
+      "rotationY": 0.08,
+      "rotationX": 0
+    },
+    {
+      "id": "*-372",
+      "sector": "hall",
+      "kit": "crateOld",
+      "node": "*",
+      "position": [
+        -5.4,
+        0.84,
+        -1.6
+      ],
+      "rotationY": 0.16,
+      "rotationX": 0
+    },
+    {
+      "id": "*-373",
+      "sector": "hall",
+      "kit": "crateMilitary",
+      "node": "*",
+      "position": [
+        5.2,
+        0,
+        1.8
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-374",
+      "sector": "hall",
+      "kit": "crateMilitary",
+      "node": "*",
+      "position": [
+        5.2,
+        0.42,
+        1.8
+      ],
+      "rotationY": 0.08,
+      "rotationX": 0
+    },
+    {
+      "id": "*-375",
+      "sector": "hall",
+      "kit": "crateMilitary",
+      "node": "*",
+      "position": [
+        5.2,
+        0.84,
+        1.8
+      ],
+      "rotationY": 0.16,
+      "rotationX": 0
+    },
+    {
+      "id": "*-376",
+      "sector": "hall",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        -1.1,
+        0,
+        -3.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-377",
+      "sector": "hall",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        -1.1,
+        0.35,
+        -3.6
+      ],
+      "rotationY": 0.08,
+      "rotationX": 0
+    },
+    {
+      "id": "*-378",
+      "sector": "hall",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        -1.1,
+        0.7,
+        -3.6
+      ],
+      "rotationY": 0.16,
+      "rotationX": 0
+    },
+    {
+      "id": "*-379",
+      "sector": "hall",
+      "kit": "crateLong",
+      "node": "*",
+      "position": [
+        1,
+        0,
+        3.8
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-380",
+      "sector": "hall",
+      "kit": "crateLong",
+      "node": "*",
+      "position": [
+        1,
+        0.47,
+        3.8
+      ],
+      "rotationY": 0.08,
+      "rotationX": 0
+    },
+    {
+      "id": "*-381",
+      "sector": "hall",
+      "kit": "crateMilitary",
+      "node": "*",
+      "position": [
+        -6.8,
+        0,
+        2.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-382",
+      "sector": "hall",
+      "kit": "crateMilitary",
+      "node": "*",
+      "position": [
+        -6.8,
+        0.42,
+        2.4
+      ],
+      "rotationY": 0.08,
+      "rotationX": 0
+    },
+    {
+      "id": "*-383",
+      "sector": "hall",
+      "kit": "crateMilitary",
+      "node": "*",
+      "position": [
+        -6.8,
+        0.84,
+        2.4
+      ],
+      "rotationY": 0.16,
+      "rotationX": 0
+    },
+    {
+      "id": "*-384",
+      "sector": "hall",
+      "kit": "crateOld",
+      "node": "*",
+      "position": [
+        6.6,
+        0,
+        -2.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-385",
+      "sector": "hall",
+      "kit": "crateOld",
+      "node": "*",
+      "position": [
+        6.6,
+        0.42,
+        -2.6
+      ],
+      "rotationY": 0.08,
+      "rotationX": 0
+    },
+    {
+      "id": "*-386",
+      "sector": "hall",
+      "kit": "crateOld",
+      "node": "*",
+      "position": [
+        6.6,
+        0.84,
+        -2.6
+      ],
+      "rotationY": 0.16,
+      "rotationX": 0
+    },
+    {
+      "id": "*-387",
+      "sector": "west",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        -16.6,
+        0,
+        -2.2
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-388",
+      "sector": "west",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        -16.6,
+        0.35,
+        -2.2
+      ],
+      "rotationY": 0.08,
+      "rotationX": 0
+    },
+    {
+      "id": "*-389",
+      "sector": "west",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        -16.6,
+        0.7,
+        -2.2
+      ],
+      "rotationY": 0.16,
+      "rotationX": 0
+    },
+    {
+      "id": "*-390",
+      "sector": "west",
+      "kit": "crateMilitary",
+      "node": "*",
+      "position": [
+        -17.4,
+        0,
+        2.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-391",
+      "sector": "west",
+      "kit": "crateMilitary",
+      "node": "*",
+      "position": [
+        -17.4,
+        0.42,
+        2.4
+      ],
+      "rotationY": 0.08,
+      "rotationX": 0
+    },
+    {
+      "id": "*-392",
+      "sector": "west",
+      "kit": "crateMilitary",
+      "node": "*",
+      "position": [
+        -17.4,
+        0.84,
+        2.4
+      ],
+      "rotationY": 0.16,
+      "rotationX": 0
+    },
+    {
+      "id": "*-393",
+      "sector": "west",
+      "kit": "crateLong",
+      "node": "*",
+      "position": [
+        -15.2,
+        0,
+        3.8
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-394",
+      "sector": "west",
+      "kit": "crateLong",
+      "node": "*",
+      "position": [
+        -15.2,
+        0.47,
+        3.8
+      ],
+      "rotationY": 0.08,
+      "rotationX": 0
+    },
+    {
+      "id": "*-395",
+      "sector": "dock",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        16.4,
+        1.05,
+        -3.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-396",
+      "sector": "dock",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        16.4,
+        1.4,
+        -3.6
+      ],
+      "rotationY": 0.08,
+      "rotationX": 0
+    },
+    {
+      "id": "*-397",
+      "sector": "dock",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        16.4,
+        1.75,
+        -3.6
+      ],
+      "rotationY": 0.16,
+      "rotationX": 0
+    },
+    {
+      "id": "*-398",
+      "sector": "dock",
+      "kit": "crateMilitary",
+      "node": "*",
+      "position": [
+        16.2,
+        1.05,
+        3.2
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-399",
+      "sector": "dock",
+      "kit": "crateMilitary",
+      "node": "*",
+      "position": [
+        16.2,
+        1.47,
+        3.2
+      ],
+      "rotationY": 0.08,
+      "rotationX": 0
+    },
+    {
+      "id": "*-400",
+      "sector": "dock",
+      "kit": "crateMilitary",
+      "node": "*",
+      "position": [
+        16.2,
+        1.8900000000000001,
+        3.2
+      ],
+      "rotationY": 0.16,
+      "rotationX": 0
+    },
+    {
+      "id": "*-401",
+      "sector": "dock",
+      "kit": "crateLong",
+      "node": "*",
+      "position": [
+        14.6,
+        1.05,
+        -1.8
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-402",
+      "sector": "dock",
+      "kit": "crateLong",
+      "node": "*",
+      "position": [
+        14.6,
+        1.52,
+        -1.8
+      ],
+      "rotationY": 0.08,
+      "rotationX": 0
+    },
+    {
+      "id": "*-403",
+      "sector": "alley",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        -6.4,
+        0,
+        -12.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-404",
+      "sector": "alley",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        -6.4,
+        0.35,
+        -12.6
+      ],
+      "rotationY": 0.08,
+      "rotationX": 0
+    },
+    {
+      "id": "*-405",
+      "sector": "alley",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        -6.4,
+        0.7,
+        -12.6
+      ],
+      "rotationY": 0.16,
+      "rotationX": 0
+    },
+    {
+      "id": "*-406",
+      "sector": "alley",
+      "kit": "crateMilitary",
+      "node": "*",
+      "position": [
+        5.2,
+        0,
+        -12.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-407",
+      "sector": "alley",
+      "kit": "crateMilitary",
+      "node": "*",
+      "position": [
+        5.2,
+        0.42,
+        -12.4
+      ],
+      "rotationY": 0.08,
+      "rotationX": 0
+    },
+    {
+      "id": "*-408",
+      "sector": "alley",
+      "kit": "crateMilitary",
+      "node": "*",
+      "position": [
+        5.2,
+        0.84,
+        -12.4
+      ],
+      "rotationY": 0.16,
+      "rotationX": 0
+    },
+    {
+      "id": "*-409",
+      "sector": "yard",
+      "kit": "crateLong",
+      "node": "*",
+      "position": [
+        -3.2,
+        0,
+        13.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-410",
+      "sector": "yard",
+      "kit": "crateLong",
+      "node": "*",
+      "position": [
+        -3.2,
+        0.47,
+        13.6
+      ],
+      "rotationY": 0.08,
+      "rotationX": 0
+    },
+    {
+      "id": "*-411",
+      "sector": "yard",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        9.4,
+        0,
+        14.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-412",
+      "sector": "yard",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        9.4,
+        0.35,
+        14.6
+      ],
+      "rotationY": 0.08,
+      "rotationX": 0
+    },
+    {
+      "id": "*-413",
+      "sector": "yard",
+      "kit": "crate",
+      "node": "*",
+      "position": [
+        9.4,
+        0.7,
+        14.6
+      ],
+      "rotationY": 0.16,
+      "rotationX": 0
+    },
+    {
+      "id": "*-414",
+      "sector": "hall",
+      "kit": "crateMilitary",
+      "node": "*",
+      "position": [
+        -5.4,
+        4,
+        -7.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-415",
+      "sector": "hall",
+      "kit": "crateMilitary",
+      "node": "*",
+      "position": [
+        -5.4,
+        4.42,
+        -7.4
+      ],
+      "rotationY": 0.08,
+      "rotationX": 0
+    },
+    {
+      "id": "*-416",
+      "sector": "hall",
+      "kit": "crateMilitary",
+      "node": "*",
+      "position": [
+        -5.4,
+        4.84,
+        -7.4
+      ],
+      "rotationY": 0.16,
+      "rotationX": 0
+    },
+    {
+      "id": "*-417",
+      "sector": "hall",
+      "kit": "crateLong",
+      "node": "*",
+      "position": [
+        1.6,
+        4,
+        -7.2
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-418",
+      "sector": "hall",
+      "kit": "crateLong",
+      "node": "*",
+      "position": [
+        1.6,
+        4.47,
+        -7.2
+      ],
+      "rotationY": 0.08,
+      "rotationX": 0
+    },
+    {
+      "id": "*-419",
+      "sector": "hall",
+      "kit": "barrel",
+      "node": "*",
+      "position": [
+        -5.2,
+        0,
+        0.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-420",
+      "sector": "hall",
+      "kit": "barrelWorn",
+      "node": "*",
+      "position": [
+        5.6,
+        0,
+        -4.2
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-421",
+      "sector": "hall",
+      "kit": "barrel",
+      "node": "*",
+      "position": [
+        -9.6,
+        0,
+        1.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-422",
+      "sector": "hall",
+      "kit": "barrelWorn",
+      "node": "*",
+      "position": [
+        9.8,
+        0,
+        -0.8
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-423",
+      "sector": "west",
+      "kit": "barrel",
+      "node": "*",
+      "position": [
+        -18.8,
+        0,
+        -0.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-424",
+      "sector": "dock",
+      "kit": "barrelWorn",
+      "node": "*",
+      "position": [
+        15.4,
+        1.05,
+        1.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-425",
+      "sector": "alley",
+      "kit": "barrel",
+      "node": "*",
+      "position": [
+        2.2,
+        0,
+        -11.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-426",
+      "sector": "yard",
+      "kit": "barrelWorn",
+      "node": "*",
+      "position": [
+        -11.2,
+        0,
+        12.8
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-427",
+      "sector": "hall",
+      "kit": "rack",
+      "node": "*",
+      "position": [
+        -9.4,
+        0,
+        -7.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-428",
+      "sector": "hall",
+      "kit": "rack",
+      "node": "*",
+      "position": [
+        9.4,
+        0,
+        7.3
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "*-429",
+      "sector": "hall",
+      "kit": "cart",
+      "node": "*",
+      "position": [
+        -7.4,
+        0,
+        -2.8
+      ],
+      "rotationY": 0.4,
+      "rotationX": 0
+    },
+    {
+      "id": "*-430",
+      "sector": "hall",
+      "kit": "cardboard",
+      "node": "*",
+      "position": [
+        -8.2,
+        0,
+        3.6
+      ],
+      "rotationY": 0.3,
+      "rotationX": 0
+    },
+    {
+      "id": "*-431",
+      "sector": "hall",
+      "kit": "plastic",
+      "node": "*",
+      "position": [
+        7.6,
+        0,
+        3.8
+      ],
+      "rotationY": -0.2,
+      "rotationX": 0
+    },
+    {
+      "id": "*-432",
+      "sector": "hall",
+      "kit": "cement",
+      "node": "*",
+      "position": [
+        7.2,
+        0,
+        -7.2
+      ],
+      "rotationY": 0.2,
+      "rotationX": 0
+    },
+    {
+      "id": "*-433",
+      "sector": "west",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        -19.4,
+        0,
+        -4.4
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-434",
+      "sector": "west",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        -19.4,
+        0,
+        -3.2
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-435",
+      "sector": "west",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        -19.4,
+        0,
+        3.2
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-436",
+      "sector": "west",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        -19.4,
+        0,
+        4.4
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-437",
+      "sector": "west",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        -13.2,
+        0,
+        -4.6
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-438",
+      "sector": "west",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        -13.2,
+        0,
+        4.6
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-439",
+      "sector": "west",
+      "kit": "rack",
+      "node": "*",
+      "position": [
+        -18.6,
+        0,
+        4.9
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-440",
+      "sector": "west",
+      "kit": "cart",
+      "node": "*",
+      "position": [
+        -16.8,
+        0,
+        -4.8
+      ],
+      "rotationY": 1.2,
+      "rotationX": 0
+    },
+    {
+      "id": "*-441",
+      "sector": "dock",
+      "kit": "shelfNarrow",
+      "node": "*",
+      "position": [
+        16.8,
+        1.05,
+        -1.6
+      ],
+      "rotationY": -1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-442",
+      "sector": "dock",
+      "kit": "shelf",
+      "node": "*",
+      "position": [
+        17.1,
+        1.05,
+        4.4
+      ],
+      "rotationY": -1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "*-443",
+      "sector": "dock",
+      "kit": "handTruck",
+      "node": "*",
+      "position": [
+        14.2,
+        1.05,
+        4.6
+      ],
+      "rotationY": 0.4,
+      "rotationX": 0
+    },
+    {
+      "id": "*-444",
+      "sector": "yard",
+      "kit": "barrierWorn",
+      "node": "*",
+      "position": [
+        -6.4,
+        0,
+        12.6
+      ],
+      "rotationY": 0.1,
+      "rotationX": 0
+    },
+    {
+      "id": "*-445",
+      "sector": "yard",
+      "kit": "barrier",
+      "node": "*",
+      "position": [
+        6.8,
+        0,
+        12.4
+      ],
+      "rotationY": -0.1,
+      "rotationX": 0
+    },
+    {
+      "id": "*-446",
+      "sector": "yard",
+      "kit": "generator",
+      "node": "*",
+      "position": [
+        -10.8,
+        0,
+        18.6
+      ],
+      "rotationY": 0.3,
+      "rotationX": 0
+    },
+    {
+      "id": "*-447",
+      "sector": "yard",
+      "kit": "aircon",
+      "node": "*",
+      "position": [
+        -11.7,
+        2.4,
+        8.4
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "*-448",
+      "sector": "yard",
+      "kit": "aircon",
+      "node": "*",
+      "position": [
+        11.7,
+        2.4,
+        8.4
+      ],
+      "rotationY": 3.141592653589793,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_chainlink_fence_double-449",
+      "sector": "yard",
+      "kit": "fence",
+      "node": "modular_chainlink_fence_double",
+      "position": [
+        -16,
+        0,
+        20.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_chainlink_fence_double-450",
+      "sector": "yard",
+      "kit": "fence",
+      "node": "modular_chainlink_fence_double",
+      "position": [
+        -14,
+        0,
+        20.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_chainlink_fence_double-451",
+      "sector": "yard",
+      "kit": "fence",
+      "node": "modular_chainlink_fence_double",
+      "position": [
+        -12,
+        0,
+        20.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_chainlink_fence_double-452",
+      "sector": "yard",
+      "kit": "fence",
+      "node": "modular_chainlink_fence_double",
+      "position": [
+        -10,
+        0,
+        20.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_chainlink_fence_double-453",
+      "sector": "yard",
+      "kit": "fence",
+      "node": "modular_chainlink_fence_double",
+      "position": [
+        -8,
+        0,
+        20.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_chainlink_fence_double-454",
+      "sector": "yard",
+      "kit": "fence",
+      "node": "modular_chainlink_fence_double",
+      "position": [
+        -6,
+        0,
+        20.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_chainlink_fence_double-455",
+      "sector": "yard",
+      "kit": "fence",
+      "node": "modular_chainlink_fence_double",
+      "position": [
+        -4,
+        0,
+        20.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_chainlink_fence_double-456",
+      "sector": "yard",
+      "kit": "fence",
+      "node": "modular_chainlink_fence_double",
+      "position": [
+        4,
+        0,
+        20.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_chainlink_fence_double-457",
+      "sector": "yard",
+      "kit": "fence",
+      "node": "modular_chainlink_fence_double",
+      "position": [
+        6,
+        0,
+        20.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_chainlink_fence_double-458",
+      "sector": "yard",
+      "kit": "fence",
+      "node": "modular_chainlink_fence_double",
+      "position": [
+        8,
+        0,
+        20.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_chainlink_fence_double-459",
+      "sector": "yard",
+      "kit": "fence",
+      "node": "modular_chainlink_fence_double",
+      "position": [
+        10,
+        0,
+        20.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_chainlink_fence_double-460",
+      "sector": "yard",
+      "kit": "fence",
+      "node": "modular_chainlink_fence_double",
+      "position": [
+        12,
+        0,
+        20.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_chainlink_fence_double-461",
+      "sector": "yard",
+      "kit": "fence",
+      "node": "modular_chainlink_fence_double",
+      "position": [
+        14,
+        0,
+        20.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_chainlink_fence_double-462",
+      "sector": "yard",
+      "kit": "fence",
+      "node": "modular_chainlink_fence_double",
+      "position": [
+        16,
+        0,
+        20.6
+      ],
+      "rotationY": 0,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_chainlink_fence_double-463",
+      "sector": "yard",
+      "kit": "fence",
+      "node": "modular_chainlink_fence_double",
+      "position": [
+        -17.6,
+        0,
+        10
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_chainlink_fence_double-464",
+      "sector": "yard",
+      "kit": "fence",
+      "node": "modular_chainlink_fence_double",
+      "position": [
+        17.6,
+        0,
+        10
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_chainlink_fence_double-465",
+      "sector": "yard",
+      "kit": "fence",
+      "node": "modular_chainlink_fence_double",
+      "position": [
+        -17.6,
+        0,
+        12
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_chainlink_fence_double-466",
+      "sector": "yard",
+      "kit": "fence",
+      "node": "modular_chainlink_fence_double",
+      "position": [
+        17.6,
+        0,
+        12
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_chainlink_fence_double-467",
+      "sector": "yard",
+      "kit": "fence",
+      "node": "modular_chainlink_fence_double",
+      "position": [
+        -17.6,
+        0,
+        14
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_chainlink_fence_double-468",
+      "sector": "yard",
+      "kit": "fence",
+      "node": "modular_chainlink_fence_double",
+      "position": [
+        17.6,
+        0,
+        14
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_chainlink_fence_double-469",
+      "sector": "yard",
+      "kit": "fence",
+      "node": "modular_chainlink_fence_double",
+      "position": [
+        -17.6,
+        0,
+        16
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_chainlink_fence_double-470",
+      "sector": "yard",
+      "kit": "fence",
+      "node": "modular_chainlink_fence_double",
+      "position": [
+        17.6,
+        0,
+        16
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_chainlink_fence_double-471",
+      "sector": "yard",
+      "kit": "fence",
+      "node": "modular_chainlink_fence_double",
+      "position": [
+        -17.6,
+        0,
+        18
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_chainlink_fence_double-472",
+      "sector": "yard",
+      "kit": "fence",
+      "node": "modular_chainlink_fence_double",
+      "position": [
+        17.6,
+        0,
+        18
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_chainlink_fence_double-473",
+      "sector": "yard",
+      "kit": "fence",
+      "node": "modular_chainlink_fence_double",
+      "position": [
+        -17.6,
+        0,
+        20
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "modular_chainlink_fence_double-474",
+      "sector": "yard",
+      "kit": "fence",
+      "node": "modular_chainlink_fence_double",
+      "position": [
+        17.6,
+        0,
+        20
+      ],
+      "rotationY": 1.5707963267948966,
+      "rotationX": 0
+    },
+    {
+      "id": "window_centered_large_01-475",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        -4.5,
+        9.22,
+        -2
+      ],
+      "rotationY": 0,
+      "rotationX": -1.5707963267948966
+    },
+    {
+      "id": "window_centered_large_01-476",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        1.5,
+        9.22,
+        -2
+      ],
+      "rotationY": 0,
+      "rotationX": -1.5707963267948966
+    },
+    {
+      "id": "window_centered_large_01-477",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        7.5,
+        9.22,
+        -2
+      ],
+      "rotationY": 0,
+      "rotationX": -1.5707963267948966
+    },
+    {
+      "id": "window_centered_large_01-478",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        -4.5,
+        9.22,
+        3.5
+      ],
+      "rotationY": 0,
+      "rotationX": -1.5707963267948966
+    },
+    {
+      "id": "window_centered_large_01-479",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        1.5,
+        9.22,
+        3.5
+      ],
+      "rotationY": 0,
+      "rotationX": -1.5707963267948966
+    },
+    {
+      "id": "window_centered_large_01-480",
+      "sector": "hall",
+      "kit": "facade",
+      "node": "window_centered_large_01",
+      "position": [
+        7.5,
+        9.22,
+        3.5
+      ],
+      "rotationY": 0,
+      "rotationX": -1.5707963267948966
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "hall-floor",
+      "sector": "hall",
+      "material": "floor",
+      "min": [
+        -12,
+        -0.08,
+        -9
+      ],
+      "max": [
+        12,
+        0,
+        9
+      ],
+      "uvMeters": 1.35
+    },
+    {
+      "id": "west-floor",
+      "sector": "west",
+      "material": "floor",
+      "min": [
+        -21,
+        -0.08,
+        -6
+      ],
+      "max": [
+        -12,
+        0,
+        6
+      ],
+      "uvMeters": 1.35
+    },
+    {
+      "id": "dock-floor",
+      "sector": "dock",
+      "material": "dock",
+      "min": [
+        12,
+        0.97,
+        -6
+      ],
+      "max": [
+        18,
+        1.05,
+        6
+      ],
+      "uvMeters": 2
+    },
+    {
+      "id": "dock-base",
+      "sector": "dock",
+      "material": "concrete",
+      "min": [
+        12,
+        -0.08,
+        -6
+      ],
+      "max": [
+        18,
+        0.97,
+        6
+      ],
+      "uvMeters": 2
+    },
+    {
+      "id": "yard-floor",
+      "sector": "yard",
+      "material": "yard",
+      "min": [
+        -18,
+        -0.08,
+        9
+      ],
+      "max": [
+        18,
+        0,
+        21
+      ],
+      "uvMeters": 2.5
+    },
+    {
+      "id": "alley-floor",
+      "sector": "alley",
+      "material": "yard",
+      "min": [
+        -21,
+        -0.08,
+        -18
+      ],
+      "max": [
+        18,
+        0,
+        -9
+      ],
+      "uvMeters": 2.5
+    },
+    {
+      "id": "mezz-deck",
+      "sector": "hall",
+      "material": "walkway",
+      "min": [
+        -8,
+        3.88,
+        -8.7
+      ],
+      "max": [
+        4.2,
+        4,
+        -5.5
+      ],
+      "uvMeters": 1.2
+    },
+    {
+      "id": "roof-0",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        -12.3,
+        9.15,
+        -9.3
+      ],
+      "max": [
+        -6.2,
+        9.28,
+        -3
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-1",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        -12.3,
+        9.15,
+        -3
+      ],
+      "max": [
+        -6.2,
+        9.28,
+        -1
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-2",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        -12.3,
+        9.15,
+        -1
+      ],
+      "max": [
+        -6.2,
+        9.28,
+        2.5
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-3",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        -12.3,
+        9.15,
+        2.5
+      ],
+      "max": [
+        -6.2,
+        9.28,
+        4.5
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-4",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        -12.3,
+        9.15,
+        4.5
+      ],
+      "max": [
+        -6.2,
+        9.28,
+        9.3
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-5",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        -6.2,
+        9.15,
+        -9.3
+      ],
+      "max": [
+        -3.6,
+        9.28,
+        -3
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-6",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        -6.2,
+        9.15,
+        -1
+      ],
+      "max": [
+        -3.6,
+        9.28,
+        2.5
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-7",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        -6.2,
+        9.15,
+        4.5
+      ],
+      "max": [
+        -3.6,
+        9.28,
+        9.3
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-8",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        -3.6,
+        9.15,
+        -9.3
+      ],
+      "max": [
+        -0.2,
+        9.28,
+        -3
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-9",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        -3.6,
+        9.15,
+        -3
+      ],
+      "max": [
+        -0.2,
+        9.28,
+        -1
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-10",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        -3.6,
+        9.15,
+        -1
+      ],
+      "max": [
+        -0.2,
+        9.28,
+        2.5
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-11",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        -3.6,
+        9.15,
+        2.5
+      ],
+      "max": [
+        -0.2,
+        9.28,
+        4.5
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-12",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        -3.6,
+        9.15,
+        4.5
+      ],
+      "max": [
+        -0.2,
+        9.28,
+        9.3
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-13",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        -0.2,
+        9.15,
+        -9.3
+      ],
+      "max": [
+        2.4,
+        9.28,
+        -3
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-14",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        -0.2,
+        9.15,
+        -1
+      ],
+      "max": [
+        2.4,
+        9.28,
+        2.5
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-15",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        -0.2,
+        9.15,
+        4.5
+      ],
+      "max": [
+        2.4,
+        9.28,
+        9.3
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-16",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        2.4,
+        9.15,
+        -9.3
+      ],
+      "max": [
+        5.8,
+        9.28,
+        -3
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-17",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        2.4,
+        9.15,
+        -3
+      ],
+      "max": [
+        5.8,
+        9.28,
+        -1
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-18",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        2.4,
+        9.15,
+        -1
+      ],
+      "max": [
+        5.8,
+        9.28,
+        2.5
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-19",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        2.4,
+        9.15,
+        2.5
+      ],
+      "max": [
+        5.8,
+        9.28,
+        4.5
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-20",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        2.4,
+        9.15,
+        4.5
+      ],
+      "max": [
+        5.8,
+        9.28,
+        9.3
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-21",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        5.8,
+        9.15,
+        -9.3
+      ],
+      "max": [
+        8.4,
+        9.28,
+        -3
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-22",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        5.8,
+        9.15,
+        -1
+      ],
+      "max": [
+        8.4,
+        9.28,
+        2.5
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-23",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        5.8,
+        9.15,
+        4.5
+      ],
+      "max": [
+        8.4,
+        9.28,
+        9.3
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-24",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        8.4,
+        9.15,
+        -9.3
+      ],
+      "max": [
+        12.3,
+        9.28,
+        -3
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-25",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        8.4,
+        9.15,
+        -3
+      ],
+      "max": [
+        12.3,
+        9.28,
+        -1
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-26",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        8.4,
+        9.15,
+        -1
+      ],
+      "max": [
+        12.3,
+        9.28,
+        2.5
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-27",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        8.4,
+        9.15,
+        2.5
+      ],
+      "max": [
+        12.3,
+        9.28,
+        4.5
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "roof-28",
+      "sector": "hall",
+      "material": "roof",
+      "min": [
+        8.4,
+        9.15,
+        4.5
+      ],
+      "max": [
+        12.3,
+        9.28,
+        9.3
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "west-roof",
+      "sector": "west",
+      "material": "roof",
+      "min": [
+        -21.3,
+        6.15,
+        -6.3
+      ],
+      "max": [
+        -11.8,
+        6.28,
+        6.3
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "dock-roof",
+      "sector": "dock",
+      "material": "roof",
+      "min": [
+        11.8,
+        6.15,
+        -6.3
+      ],
+      "max": [
+        18.3,
+        6.28,
+        6.3
+      ],
+      "uvMeters": 1.6
+    },
+    {
+      "id": "dock-hall-step-0",
+      "sector": "hall",
+      "material": "concrete",
+      "min": [
+        10.82,
+        0,
+        -1.3
+      ],
+      "max": [
+        11.22,
+        0.35,
+        1.3
+      ],
+      "uvMeters": 1.2
+    },
+    {
+      "id": "dock-hall-step-1",
+      "sector": "hall",
+      "material": "concrete",
+      "min": [
+        11.22,
+        0.35,
+        -1.3
+      ],
+      "max": [
+        11.620000000000001,
+        0.7,
+        1.3
+      ],
+      "uvMeters": 1.2
+    },
+    {
+      "id": "dock-hall-step-2",
+      "sector": "hall",
+      "material": "concrete",
+      "min": [
+        11.620000000000001,
+        0.6999999999999998,
+        -1.3
+      ],
+      "max": [
+        12.020000000000001,
+        1.0499999999999998,
+        1.3
+      ],
+      "uvMeters": 1.2
+    },
+    {
+      "id": "dock-step-0",
+      "sector": "yard",
+      "material": "concrete",
+      "min": [
+        13.7,
+        0,
+        6.05
+      ],
+      "max": [
+        16.3,
+        0.35,
+        6.43
+      ],
+      "uvMeters": 1.2
+    },
+    {
+      "id": "dock-step-1",
+      "sector": "yard",
+      "material": "concrete",
+      "min": [
+        13.7,
+        0.35,
+        6.43
+      ],
+      "max": [
+        16.3,
+        0.7,
+        6.81
+      ],
+      "uvMeters": 1.2
+    },
+    {
+      "id": "dock-step-2",
+      "sector": "yard",
+      "material": "concrete",
+      "min": [
+        13.7,
+        0.6999999999999998,
+        6.81
+      ],
+      "max": [
+        16.3,
+        1.0499999999999998,
+        7.1899999999999995
+      ],
+      "uvMeters": 1.2
+    }
+  ],
+  "colliders": [
+    {
+      "id": "hall-floor",
+      "min": [
+        -12.2,
+        -0.4,
+        -9.2
+      ],
+      "max": [
+        12.2,
+        0,
+        9.2
+      ]
+    },
+    {
+      "id": "west-floor",
+      "min": [
+        -21.2,
+        -0.4,
+        -6.2
+      ],
+      "max": [
+        -11.8,
+        0,
+        6.2
+      ]
+    },
+    {
+      "id": "dock-floor",
+      "min": [
+        11.8,
+        -0.4,
+        -6.2
+      ],
+      "max": [
+        18.2,
+        1.05,
+        6.2
+      ]
+    },
+    {
+      "id": "yard-floor",
+      "min": [
+        -18.2,
+        -0.4,
+        8.8
+      ],
+      "max": [
+        18.2,
+        0,
+        21.2
+      ]
+    },
+    {
+      "id": "alley-floor",
+      "min": [
+        -21.2,
+        -0.4,
+        -18.2
+      ],
+      "max": [
+        18.2,
+        0,
+        -8.8
+      ]
+    },
+    {
+      "id": "mezz-deck",
+      "min": [
+        -8,
+        3.82,
+        -8.7
+      ],
+      "max": [
+        4.2,
+        4,
+        -5.5
+      ]
+    },
+    {
+      "id": "bound-s",
+      "min": [
+        -18.4,
+        0,
+        21
+      ],
+      "max": [
+        18.4,
+        3.2,
+        21.4
+      ]
+    },
+    {
+      "id": "bound-n",
+      "min": [
+        -21.4,
+        0,
+        -18.4
+      ],
+      "max": [
+        18.4,
+        3.2,
+        -18
+      ]
+    },
+    {
+      "id": "bound-w",
+      "min": [
+        -21.4,
+        0,
+        -18.2
+      ],
+      "max": [
+        -21,
+        3.2,
+        21.2
+      ]
+    },
+    {
+      "id": "bound-e",
+      "min": [
+        18,
+        0,
+        -18.2
+      ],
+      "max": [
+        18.4,
+        3.2,
+        21.2
+      ]
+    },
+    {
+      "id": "hall-s-0",
+      "min": [
+        -12,
+        0,
+        8.82
+      ],
+      "max": [
+        -3,
+        9.2,
+        9.18
+      ]
+    },
+    {
+      "id": "hall-s-2",
+      "min": [
+        3,
+        0,
+        8.82
+      ],
+      "max": [
+        6.2,
+        9.2,
+        9.18
+      ]
+    },
+    {
+      "id": "hall-s-4",
+      "min": [
+        8.8,
+        0,
+        8.82
+      ],
+      "max": [
+        12,
+        9.2,
+        9.18
+      ]
+    },
+    {
+      "id": "hall-n-0",
+      "min": [
+        -12,
+        0,
+        -9.18
+      ],
+      "max": [
+        -2.8,
+        9.2,
+        -8.82
+      ]
+    },
+    {
+      "id": "hall-n-2",
+      "min": [
+        -0.2,
+        0,
+        -9.18
+      ],
+      "max": [
+        12,
+        9.2,
+        -8.82
+      ]
+    },
+    {
+      "id": "hall-w-0",
+      "min": [
+        -12.18,
+        0,
+        -9
+      ],
+      "max": [
+        -11.82,
+        9.2,
+        0.2
+      ]
+    },
+    {
+      "id": "hall-w-2",
+      "min": [
+        -12.18,
+        0,
+        2.8
+      ],
+      "max": [
+        -11.82,
+        9.2,
+        9
+      ]
+    },
+    {
+      "id": "hall-e-0",
+      "min": [
+        11.82,
+        0,
+        -9
+      ],
+      "max": [
+        12.18,
+        9.2,
+        -2.8
+      ]
+    },
+    {
+      "id": "hall-e-2",
+      "min": [
+        11.82,
+        0,
+        2.8
+      ],
+      "max": [
+        12.18,
+        9.2,
+        9
+      ]
+    },
+    {
+      "id": "west-w-0",
+      "min": [
+        -21.18,
+        0,
+        -6
+      ],
+      "max": [
+        -20.82,
+        6.2,
+        0.2
+      ]
+    },
+    {
+      "id": "west-w-2",
+      "min": [
+        -21.18,
+        0,
+        2.8
+      ],
+      "max": [
+        -20.82,
+        6.2,
+        6
+      ]
+    },
+    {
+      "id": "west-n-0",
+      "min": [
+        -21,
+        0,
+        -6.18
+      ],
+      "max": [
+        -12,
+        6.2,
+        -5.82
+      ]
+    },
+    {
+      "id": "west-s-0",
+      "min": [
+        -21,
+        0,
+        5.82
+      ],
+      "max": [
+        -12,
+        6.2,
+        6.18
+      ]
+    },
+    {
+      "id": "dock-e-0",
+      "min": [
+        17.82,
+        0,
+        -6
+      ],
+      "max": [
+        18.18,
+        6.2,
+        0.2
+      ]
+    },
+    {
+      "id": "dock-e-2",
+      "min": [
+        17.82,
+        0,
+        2.8
+      ],
+      "max": [
+        18.18,
+        6.2,
+        6
+      ]
+    },
+    {
+      "id": "dock-n-0",
+      "min": [
+        12,
+        0,
+        -6.18
+      ],
+      "max": [
+        18,
+        6.2,
+        -5.82
+      ]
+    },
+    {
+      "id": "dock-s-0",
+      "min": [
+        12,
+        1.05,
+        5.82
+      ],
+      "max": [
+        12.2,
+        6.2,
+        6.18
+      ]
+    },
+    {
+      "id": "dock-s-2",
+      "min": [
+        17.8,
+        1.05,
+        5.82
+      ],
+      "max": [
+        18,
+        6.2,
+        6.18
+      ]
+    },
+    {
+      "id": "stair-0",
+      "min": [
+        7.833333333333333,
+        0,
+        -7.75
+      ],
+      "max": [
+        8,
+        0.16666666666666666,
+        -6.45
+      ]
+    },
+    {
+      "id": "stair-1",
+      "min": [
+        7.666666666666666,
+        0,
+        -7.75
+      ],
+      "max": [
+        7.833333333333333,
+        0.3333333333333333,
+        -6.45
+      ]
+    },
+    {
+      "id": "stair-2",
+      "min": [
+        7.5,
+        0,
+        -7.75
+      ],
+      "max": [
+        7.666666666666667,
+        0.5,
+        -6.45
+      ]
+    },
+    {
+      "id": "stair-3",
+      "min": [
+        7.333333333333333,
+        0,
+        -7.75
+      ],
+      "max": [
+        7.5,
+        0.6666666666666666,
+        -6.45
+      ]
+    },
+    {
+      "id": "stair-4",
+      "min": [
+        7.166666666666666,
+        0,
+        -7.75
+      ],
+      "max": [
+        7.333333333333333,
+        0.8333333333333333,
+        -6.45
+      ]
+    },
+    {
+      "id": "stair-5",
+      "min": [
+        7,
+        0,
+        -7.75
+      ],
+      "max": [
+        7.166666666666667,
+        1,
+        -6.45
+      ]
+    },
+    {
+      "id": "stair-6",
+      "min": [
+        6.833333333333333,
+        0,
+        -7.75
+      ],
+      "max": [
+        7,
+        1.1666666666666665,
+        -6.45
+      ]
+    },
+    {
+      "id": "stair-7",
+      "min": [
+        6.666666666666667,
+        0,
+        -7.75
+      ],
+      "max": [
+        6.833333333333334,
+        1.3333333333333333,
+        -6.45
+      ]
+    },
+    {
+      "id": "stair-8",
+      "min": [
+        6.5,
+        0,
+        -7.75
+      ],
+      "max": [
+        6.666666666666667,
+        1.5,
+        -6.45
+      ]
+    },
+    {
+      "id": "stair-9",
+      "min": [
+        6.333333333333333,
+        0,
+        -7.75
+      ],
+      "max": [
+        6.5,
+        1.6666666666666665,
+        -6.45
+      ]
+    },
+    {
+      "id": "stair-10",
+      "min": [
+        6.166666666666667,
+        0,
+        -7.75
+      ],
+      "max": [
+        6.333333333333334,
+        1.8333333333333333,
+        -6.45
+      ]
+    },
+    {
+      "id": "stair-11",
+      "min": [
+        6,
+        0,
+        -7.75
+      ],
+      "max": [
+        6.166666666666667,
+        2,
+        -6.45
+      ]
+    },
+    {
+      "id": "stair-12",
+      "min": [
+        5.833333333333333,
+        0,
+        -7.75
+      ],
+      "max": [
+        6,
+        2.1666666666666665,
+        -6.45
+      ]
+    },
+    {
+      "id": "stair-13",
+      "min": [
+        5.666666666666667,
+        0,
+        -7.75
+      ],
+      "max": [
+        5.833333333333334,
+        2.333333333333333,
+        -6.45
+      ]
+    },
+    {
+      "id": "stair-14",
+      "min": [
+        5.5,
+        0,
+        -7.75
+      ],
+      "max": [
+        5.666666666666667,
+        2.5,
+        -6.45
+      ]
+    },
+    {
+      "id": "stair-15",
+      "min": [
+        5.333333333333333,
+        0,
+        -7.75
+      ],
+      "max": [
+        5.5,
+        2.6666666666666665,
+        -6.45
+      ]
+    },
+    {
+      "id": "stair-16",
+      "min": [
+        5.166666666666667,
+        0,
+        -7.75
+      ],
+      "max": [
+        5.333333333333334,
+        2.833333333333333,
+        -6.45
+      ]
+    },
+    {
+      "id": "stair-17",
+      "min": [
+        5,
+        0,
+        -7.75
+      ],
+      "max": [
+        5.166666666666667,
+        3,
+        -6.45
+      ]
+    },
+    {
+      "id": "stair-18",
+      "min": [
+        4.833333333333333,
+        0,
+        -7.75
+      ],
+      "max": [
+        5,
+        3.1666666666666665,
+        -6.45
+      ]
+    },
+    {
+      "id": "stair-19",
+      "min": [
+        4.666666666666667,
+        0,
+        -7.75
+      ],
+      "max": [
+        4.833333333333334,
+        3.333333333333333,
+        -6.45
+      ]
+    },
+    {
+      "id": "stair-20",
+      "min": [
+        4.5,
+        0,
+        -7.75
+      ],
+      "max": [
+        4.666666666666667,
+        3.5,
+        -6.45
+      ]
+    },
+    {
+      "id": "stair-21",
+      "min": [
+        4.333333333333333,
+        0,
+        -7.75
+      ],
+      "max": [
+        4.5,
+        3.6666666666666665,
+        -6.45
+      ]
+    },
+    {
+      "id": "stair-22",
+      "min": [
+        4.166666666666667,
+        0,
+        -7.75
+      ],
+      "max": [
+        4.333333333333334,
+        3.833333333333333,
+        -6.45
+      ]
+    },
+    {
+      "id": "stair-23",
+      "min": [
+        4,
+        0,
+        -7.75
+      ],
+      "max": [
+        4.166666666666667,
+        4,
+        -6.45
+      ]
+    },
+    {
+      "id": "mezz-rail-s",
+      "min": [
+        -8,
+        4,
+        -5.62
+      ],
+      "max": [
+        3.4,
+        5.05,
+        -5.46
+      ]
+    },
+    {
+      "id": "mezz-rail-w",
+      "min": [
+        -8.12,
+        4,
+        -8.7
+      ],
+      "max": [
+        -7.96,
+        5.05,
+        -5.5
+      ]
+    },
+    {
+      "id": "dock-hall-step-0",
+      "min": [
+        10.82,
+        0,
+        -1.3
+      ],
+      "max": [
+        11.22,
+        0.35,
+        1.3
+      ]
+    },
+    {
+      "id": "dock-hall-step-1",
+      "min": [
+        11.22,
+        0,
+        -1.3
+      ],
+      "max": [
+        11.620000000000001,
+        0.7,
+        1.3
+      ]
+    },
+    {
+      "id": "dock-hall-step-2",
+      "min": [
+        11.620000000000001,
+        0,
+        -1.3
+      ],
+      "max": [
+        12.020000000000001,
+        1.0499999999999998,
+        1.3
+      ]
+    },
+    {
+      "id": "dock-step-0",
+      "min": [
+        13.7,
+        0,
+        6.05
+      ],
+      "max": [
+        16.3,
+        0.35,
+        6.43
+      ]
+    },
+    {
+      "id": "dock-step-1",
+      "min": [
+        13.7,
+        0,
+        6.43
+      ],
+      "max": [
+        16.3,
+        0.7,
+        6.81
+      ]
+    },
+    {
+      "id": "dock-step-2",
+      "min": [
+        13.7,
+        0,
+        6.81
+      ],
+      "max": [
+        16.3,
+        1.0499999999999998,
+        7.1899999999999995
+      ]
+    },
+    {
+      "id": "column-0",
+      "min": [
+        -6.640000000000001,
+        0,
+        -2.48
+      ],
+      "max": [
+        -6.16,
+        9.15,
+        -2.1999999999999997
+      ]
+    },
+    {
+      "id": "column-1",
+      "min": [
+        6.16,
+        0,
+        -2.48
+      ],
+      "max": [
+        6.640000000000001,
+        9.15,
+        -2.1999999999999997
+      ]
+    },
+    {
+      "id": "column-2",
+      "min": [
+        -6.640000000000001,
+        0,
+        3.32
+      ],
+      "max": [
+        -6.16,
+        9.15,
+        3.6
+      ]
+    },
+    {
+      "id": "column-3",
+      "min": [
+        6.16,
+        0,
+        3.32
+      ],
+      "max": [
+        6.640000000000001,
+        9.15,
+        3.6
+      ]
+    },
+    {
+      "id": "crate-0",
+      "min": [
+        -7.8500000000000005,
+        0,
+        4.1499999999999995
+      ],
+      "max": [
+        -6.95,
+        0.7,
+        5.05
+      ]
+    },
+    {
+      "id": "crate-1",
+      "min": [
+        -6.65,
+        0,
+        5.05
+      ],
+      "max": [
+        -5.75,
+        0.7,
+        5.95
+      ]
+    },
+    {
+      "id": "crate-2",
+      "min": [
+        6.75,
+        0,
+        3.75
+      ],
+      "max": [
+        7.65,
+        0.7,
+        4.65
+      ]
+    },
+    {
+      "id": "crate-3",
+      "min": [
+        5.6499999999999995,
+        0,
+        4.85
+      ],
+      "max": [
+        6.55,
+        0.7,
+        5.75
+      ]
+    },
+    {
+      "id": "crate-4",
+      "min": [
+        -2.85,
+        0,
+        -2.6500000000000004
+      ],
+      "max": [
+        -1.95,
+        0.7,
+        -1.7500000000000002
+      ]
+    },
+    {
+      "id": "crate-5",
+      "min": [
+        2.15,
+        0,
+        1.35
+      ],
+      "max": [
+        3.0500000000000003,
+        0.7,
+        2.25
+      ]
+    },
+    {
+      "id": "crate-6",
+      "min": [
+        0.95,
+        0,
+        -3.85
+      ],
+      "max": [
+        1.8499999999999999,
+        0.7,
+        -2.9499999999999997
+      ]
+    },
+    {
+      "id": "crate-7",
+      "min": [
+        -9.049999999999999,
+        0,
+        -1.65
+      ],
+      "max": [
+        -8.15,
+        0.7,
+        -0.75
+      ]
+    },
+    {
+      "id": "crate-8",
+      "min": [
+        -16.849999999999998,
+        0,
+        -3.85
+      ],
+      "max": [
+        -15.95,
+        0.7,
+        -2.9499999999999997
+      ]
+    },
+    {
+      "id": "crate-9",
+      "min": [
+        -17.65,
+        0,
+        2.3499999999999996
+      ],
+      "max": [
+        -16.75,
+        0.7,
+        3.25
+      ]
+    },
+    {
+      "id": "crate-10",
+      "min": [
+        16.150000000000002,
+        1.05,
+        -5.05
+      ],
+      "max": [
+        17.05,
+        1.75,
+        -4.1499999999999995
+      ]
+    },
+    {
+      "id": "crate-11",
+      "min": [
+        15.350000000000001,
+        1.05,
+        2.9499999999999997
+      ],
+      "max": [
+        16.25,
+        1.75,
+        3.85
+      ]
+    },
+    {
+      "id": "crate-12",
+      "min": [
+        -5.95,
+        0,
+        14.15
+      ],
+      "max": [
+        -5.05,
+        0.7,
+        15.049999999999999
+      ]
+    },
+    {
+      "id": "crate-13",
+      "min": [
+        5.75,
+        0,
+        14.65
+      ],
+      "max": [
+        6.65,
+        0.7,
+        15.549999999999999
+      ]
+    },
+    {
+      "id": "crate-14",
+      "min": [
+        -5.25,
+        0,
+        1.95
+      ],
+      "max": [
+        -4.35,
+        0.7,
+        2.85
+      ]
+    },
+    {
+      "id": "crate-15",
+      "min": [
+        -4.05,
+        0,
+        2.65
+      ],
+      "max": [
+        -3.15,
+        0.7,
+        3.5500000000000003
+      ]
+    },
+    {
+      "id": "crate-16",
+      "min": [
+        4.1499999999999995,
+        0,
+        -2.0500000000000003
+      ],
+      "max": [
+        5.05,
+        0.7,
+        -1.1500000000000001
+      ]
+    },
+    {
+      "id": "crate-17",
+      "min": [
+        5.05,
+        0,
+        -1.05
+      ],
+      "max": [
+        5.95,
+        0.7,
+        -0.14999999999999997
+      ]
+    },
+    {
+      "id": "crate-18",
+      "min": [
+        -2.0500000000000003,
+        0,
+        -4.8500000000000005
+      ],
+      "max": [
+        -1.1500000000000001,
+        0.7,
+        -3.95
+      ]
+    },
+    {
+      "id": "crate-19",
+      "min": [
+        1.7500000000000002,
+        0,
+        4.1499999999999995
+      ],
+      "max": [
+        2.6500000000000004,
+        0.7,
+        5.05
+      ]
+    },
+    {
+      "id": "crate-20",
+      "min": [
+        -7.05,
+        0,
+        -0.65
+      ],
+      "max": [
+        -6.1499999999999995,
+        0.7,
+        0.25
+      ]
+    },
+    {
+      "id": "crate-21",
+      "min": [
+        6.35,
+        0,
+        2.15
+      ],
+      "max": [
+        7.25,
+        0.7,
+        3.0500000000000003
+      ]
+    },
+    {
+      "id": "crate-22",
+      "min": [
+        -15.85,
+        0,
+        0.75
+      ],
+      "max": [
+        -14.950000000000001,
+        0.7,
+        1.65
+      ]
+    },
+    {
+      "id": "crate-23",
+      "min": [
+        -19.05,
+        0,
+        -1.05
+      ],
+      "max": [
+        -18.150000000000002,
+        0.7,
+        -0.14999999999999997
+      ]
+    },
+    {
+      "id": "crate-24",
+      "min": [
+        -14.649999999999999,
+        0,
+        3.15
+      ],
+      "max": [
+        -13.75,
+        0.7,
+        4.05
+      ]
+    },
+    {
+      "id": "crate-25",
+      "min": [
+        -18.05,
+        0,
+        3.95
+      ],
+      "max": [
+        -17.150000000000002,
+        0.7,
+        4.8500000000000005
+      ]
+    },
+    {
+      "id": "crate-26",
+      "min": [
+        14.15,
+        1.05,
+        1.1500000000000001
+      ],
+      "max": [
+        15.049999999999999,
+        1.9500000000000002,
+        2.0500000000000003
+      ]
+    },
+    {
+      "id": "crate-27",
+      "min": [
+        15.95,
+        1.05,
+        -1.8499999999999999
+      ],
+      "max": [
+        16.849999999999998,
+        1.9500000000000002,
+        -0.95
+      ]
+    },
+    {
+      "id": "crate-28",
+      "min": [
+        -15.25,
+        0,
+        -2.25
+      ],
+      "max": [
+        -14.350000000000001,
+        0.9,
+        -1.35
+      ]
+    },
+    {
+      "id": "crate-29",
+      "min": [
+        13.75,
+        1.05,
+        3.75
+      ],
+      "max": [
+        14.649999999999999,
+        1.75,
+        4.65
+      ]
+    },
+    {
+      "id": "crate-30",
+      "min": [
+        -11.049999999999999,
+        0,
+        -12.649999999999999
+      ],
+      "max": [
+        -10.15,
+        0.7,
+        -11.75
+      ]
+    },
+    {
+      "id": "crate-31",
+      "min": [
+        6.35,
+        0,
+        -13.649999999999999
+      ],
+      "max": [
+        7.25,
+        0.7,
+        -12.75
+      ]
+    },
+    {
+      "id": "shelf-0",
+      "min": [
+        -10.95,
+        0,
+        -5.1
+      ],
+      "max": [
+        -10.25,
+        2.1,
+        -3.9
+      ]
+    },
+    {
+      "id": "shelf-1",
+      "min": [
+        -10.95,
+        0,
+        3.8000000000000003
+      ],
+      "max": [
+        -10.25,
+        2.1,
+        5
+      ]
+    },
+    {
+      "id": "shelf-2",
+      "min": [
+        -19.150000000000002,
+        0,
+        -3.8000000000000003
+      ],
+      "max": [
+        -18.45,
+        2.1,
+        -2.6
+      ]
+    },
+    {
+      "id": "shelf-3",
+      "min": [
+        -19.150000000000002,
+        0,
+        2.8
+      ],
+      "max": [
+        -18.45,
+        2.1,
+        4
+      ]
+    },
+    {
+      "id": "shelf-4",
+      "min": [
+        -13.75,
+        0,
+        -5.3999999999999995
+      ],
+      "max": [
+        -13.05,
+        2.1,
+        -4.2
+      ]
+    },
+    {
+      "id": "shelf-5",
+      "min": [
+        10.15,
+        0,
+        -5.8
+      ],
+      "max": [
+        10.85,
+        2.1,
+        -4.6000000000000005
+      ]
+    },
+    {
+      "id": "shelf-6",
+      "min": [
+        16.25,
+        1.05,
+        -5.199999999999999
+      ],
+      "max": [
+        16.950000000000003,
+        3.1500000000000004,
+        -3.9999999999999996
+      ]
+    },
+    {
+      "id": "shelf-7",
+      "min": [
+        -3.85,
+        4,
+        -8
+      ],
+      "max": [
+        -3.15,
+        6.1,
+        -6.800000000000001
+      ]
+    },
+    {
+      "id": "rack-west",
+      "min": [
+        -15.7,
+        0,
+        -4.95
+      ],
+      "max": [
+        -14.7,
+        1.9,
+        -4.25
+      ]
+    },
+    {
+      "id": "shelf-west-narrow",
+      "min": [
+        -13.9,
+        0,
+        4.15
+      ],
+      "max": [
+        -13.1,
+        2,
+        5.25
+      ]
+    },
+    {
+      "id": "shelf-alley-narrow",
+      "min": [
+        2.8,
+        0,
+        -17
+      ],
+      "max": [
+        4,
+        2,
+        -16.2
+      ]
+    },
+    {
+      "id": "rack-hall",
+      "min": [
+        8.05,
+        0,
+        -7.1
+      ],
+      "max": [
+        8.75,
+        1.9,
+        -6.1
+      ]
+    },
+    {
+      "id": "yard-prop-0",
+      "min": [
+        -12.950000000000001,
+        0,
+        11.799999999999999
+      ],
+      "max": [
+        -11.85,
+        0.9,
+        12.6
+      ]
+    },
+    {
+      "id": "yard-prop-1",
+      "min": [
+        -2.1500000000000004,
+        0,
+        10.799999999999999
+      ],
+      "max": [
+        -1.05,
+        0.9,
+        11.6
+      ]
+    },
+    {
+      "id": "yard-prop-2",
+      "min": [
+        1.25,
+        0,
+        11.1
+      ],
+      "max": [
+        2.35,
+        0.9,
+        11.9
+      ]
+    },
+    {
+      "id": "yard-prop-3",
+      "min": [
+        14.25,
+        0,
+        18
+      ],
+      "max": [
+        15.350000000000001,
+        0.9,
+        18.799999999999997
+      ]
+    },
+    {
+      "id": "yard-prop-4",
+      "min": [
+        -16.75,
+        0,
+        18.200000000000003
+      ],
+      "max": [
+        -15.649999999999999,
+        0.9,
+        19
+      ]
+    },
+    {
+      "id": "yard-prop-5",
+      "min": [
+        1.6500000000000001,
+        0,
+        15.2
+      ],
+      "max": [
+        2.75,
+        0.9,
+        16
+      ]
+    },
+    {
+      "id": "yard-prop-6",
+      "min": [
+        -5.35,
+        0,
+        14.799999999999999
+      ],
+      "max": [
+        -4.25,
+        0.9,
+        15.6
+      ]
+    },
+    {
+      "id": "yard-prop-7",
+      "min": [
+        4.55,
+        0,
+        14
+      ],
+      "max": [
+        5.6499999999999995,
+        0.9,
+        14.8
+      ]
+    },
+    {
+      "id": "yard-prop-8",
+      "min": [
+        -10.15,
+        0,
+        17
+      ],
+      "max": [
+        -9.049999999999999,
+        0.9,
+        17.799999999999997
+      ]
+    },
+    {
+      "id": "yard-prop-9",
+      "min": [
+        8.85,
+        0,
+        13.2
+      ],
+      "max": [
+        9.950000000000001,
+        0.9,
+        14
+      ]
+    },
+    {
+      "id": "yard-prop-10",
+      "min": [
+        -3.75,
+        0,
+        17.8
+      ],
+      "max": [
+        -2.6500000000000004,
+        0.9,
+        18.599999999999998
+      ]
+    },
+    {
+      "id": "yard-prop-11",
+      "min": [
+        11.049999999999999,
+        0,
+        16.400000000000002
+      ],
+      "max": [
+        12.15,
+        0.9,
+        17.2
+      ]
+    },
+    {
+      "id": "yard-prop-12",
+      "min": [
+        12.85,
+        0,
+        12.2
+      ],
+      "max": [
+        13.950000000000001,
+        0.9,
+        13
+      ]
+    },
+    {
+      "id": "hall-shelf-0",
+      "min": [
+        -9.02,
+        0,
+        -6.22
+      ],
+      "max": [
+        -8.379999999999999,
+        2.15,
+        -4.9799999999999995
+      ]
+    },
+    {
+      "id": "hall-shelf-1",
+      "min": [
+        -9.02,
+        0,
+        -4.82
+      ],
+      "max": [
+        -8.379999999999999,
+        2.15,
+        -3.58
+      ]
+    },
+    {
+      "id": "hall-shelf-2",
+      "min": [
+        -9.02,
+        0,
+        4.18
+      ],
+      "max": [
+        -8.379999999999999,
+        2.15,
+        5.42
+      ]
+    },
+    {
+      "id": "hall-shelf-3",
+      "min": [
+        -9.02,
+        0,
+        5.58
+      ],
+      "max": [
+        -8.379999999999999,
+        2.15,
+        6.82
+      ]
+    },
+    {
+      "id": "hall-shelf-4",
+      "min": [
+        8.379999999999999,
+        0,
+        -6.42
+      ],
+      "max": [
+        9.02,
+        2.15,
+        -5.18
+      ]
+    },
+    {
+      "id": "hall-shelf-5",
+      "min": [
+        8.379999999999999,
+        0,
+        -5.0200000000000005
+      ],
+      "max": [
+        9.02,
+        2.15,
+        -3.7800000000000002
+      ]
+    },
+    {
+      "id": "hall-shelf-6",
+      "min": [
+        8.379999999999999,
+        0,
+        4.38
+      ],
+      "max": [
+        9.02,
+        2.15,
+        5.62
+      ]
+    },
+    {
+      "id": "hall-shelf-7",
+      "min": [
+        8.379999999999999,
+        0,
+        5.78
+      ],
+      "max": [
+        9.02,
+        2.15,
+        7.0200000000000005
+      ]
+    },
+    {
+      "id": "hall-shelf-8",
+      "min": [
+        -4.42,
+        0,
+        -6.92
+      ],
+      "max": [
+        -3.1799999999999997,
+        2.15,
+        -6.279999999999999
+      ]
+    },
+    {
+      "id": "hall-shelf-9",
+      "min": [
+        -3.22,
+        0,
+        -6.92
+      ],
+      "max": [
+        -1.98,
+        2.15,
+        -6.279999999999999
+      ]
+    },
+    {
+      "id": "hall-shelf-10",
+      "min": [
+        2.98,
+        0,
+        6.4799999999999995
+      ],
+      "max": [
+        4.22,
+        2.15,
+        7.12
+      ]
+    },
+    {
+      "id": "hall-shelf-11",
+      "min": [
+        1.7799999999999998,
+        0,
+        6.4799999999999995
+      ],
+      "max": [
+        3.02,
+        2.15,
+        7.12
+      ]
+    },
+    {
+      "id": "hall-shelf-12",
+      "min": [
+        -3.7199999999999998,
+        0,
+        1.1800000000000002
+      ],
+      "max": [
+        -3.08,
+        2.15,
+        2.42
+      ]
+    },
+    {
+      "id": "hall-shelf-13",
+      "min": [
+        -3.7199999999999998,
+        0,
+        2.38
+      ],
+      "max": [
+        -3.08,
+        2.15,
+        3.62
+      ]
+    },
+    {
+      "id": "hall-shelf-14",
+      "min": [
+        3.08,
+        0,
+        -2.42
+      ],
+      "max": [
+        3.7199999999999998,
+        2.15,
+        -1.1800000000000002
+      ]
+    },
+    {
+      "id": "hall-shelf-15",
+      "min": [
+        3.08,
+        0,
+        -3.62
+      ],
+      "max": [
+        3.7199999999999998,
+        2.15,
+        -2.38
+      ]
+    },
+    {
+      "id": "stack-0",
+      "min": [
+        -2.9000000000000004,
+        0,
+        -0.29999999999999993
+      ],
+      "max": [
+        -1.5000000000000002,
+        1.26,
+        1.1
+      ]
+    },
+    {
+      "id": "stack-1",
+      "min": [
+        1.48,
+        0,
+        -0.020000000000000018
+      ],
+      "max": [
+        2.72,
+        0.94,
+        1.22
+      ]
+    },
+    {
+      "id": "stack-2",
+      "min": [
+        -6.1000000000000005,
+        0,
+        -2.3
+      ],
+      "max": [
+        -4.7,
+        1.26,
+        -0.9000000000000001
+      ]
+    },
+    {
+      "id": "stack-3",
+      "min": [
+        4.5,
+        0,
+        1.1
+      ],
+      "max": [
+        5.9,
+        1.26,
+        2.5
+      ]
+    },
+    {
+      "id": "stack-4",
+      "min": [
+        -1.58,
+        0,
+        -4.08
+      ],
+      "max": [
+        -0.6200000000000001,
+        1.0499999999999998,
+        -3.12
+      ]
+    },
+    {
+      "id": "stack-5",
+      "min": [
+        0.38,
+        0,
+        3.1799999999999997
+      ],
+      "max": [
+        1.62,
+        0.94,
+        4.42
+      ]
+    },
+    {
+      "id": "stack-6",
+      "min": [
+        -7.5,
+        0,
+        1.7
+      ],
+      "max": [
+        -6.1,
+        1.26,
+        3.0999999999999996
+      ]
+    },
+    {
+      "id": "stack-7",
+      "min": [
+        5.8999999999999995,
+        0,
+        -3.3
+      ],
+      "max": [
+        7.3,
+        1.26,
+        -1.9000000000000001
+      ]
+    },
+    {
+      "id": "stack-8",
+      "min": [
+        -17.080000000000002,
+        0,
+        -2.68
+      ],
+      "max": [
+        -16.12,
+        1.0499999999999998,
+        -1.7200000000000002
+      ]
+    },
+    {
+      "id": "stack-9",
+      "min": [
+        -18.099999999999998,
+        0,
+        1.7
+      ],
+      "max": [
+        -16.7,
+        1.26,
+        3.0999999999999996
+      ]
+    },
+    {
+      "id": "stack-10",
+      "min": [
+        -15.819999999999999,
+        0,
+        3.1799999999999997
+      ],
+      "max": [
+        -14.58,
+        0.94,
+        4.42
+      ]
+    },
+    {
+      "id": "stack-11",
+      "min": [
+        15.919999999999998,
+        1.05,
+        -4.08
+      ],
+      "max": [
+        16.88,
+        2.0999999999999996,
+        -3.12
+      ]
+    },
+    {
+      "id": "stack-12",
+      "min": [
+        15.5,
+        1.05,
+        2.5
+      ],
+      "max": [
+        16.9,
+        2.31,
+        3.9000000000000004
+      ]
+    },
+    {
+      "id": "stack-13",
+      "min": [
+        13.98,
+        1.05,
+        -2.42
+      ],
+      "max": [
+        15.219999999999999,
+        1.99,
+        -1.1800000000000002
+      ]
+    },
+    {
+      "id": "stack-14",
+      "min": [
+        -6.880000000000001,
+        0,
+        -13.08
+      ],
+      "max": [
+        -5.92,
+        1.0499999999999998,
+        -12.12
+      ]
+    },
+    {
+      "id": "stack-15",
+      "min": [
+        4.5,
+        0,
+        -13.1
+      ],
+      "max": [
+        5.9,
+        1.26,
+        -11.700000000000001
+      ]
+    },
+    {
+      "id": "stack-16",
+      "min": [
+        -3.8200000000000003,
+        0,
+        12.98
+      ],
+      "max": [
+        -2.58,
+        0.94,
+        14.219999999999999
+      ]
+    },
+    {
+      "id": "stack-17",
+      "min": [
+        8.92,
+        0,
+        14.12
+      ],
+      "max": [
+        9.88,
+        1.0499999999999998,
+        15.08
+      ]
+    },
+    {
+      "id": "stack-18",
+      "min": [
+        -6.1000000000000005,
+        4,
+        -8.1
+      ],
+      "max": [
+        -4.7,
+        5.26,
+        -6.7
+      ]
+    },
+    {
+      "id": "stack-19",
+      "min": [
+        0.9800000000000001,
+        4,
+        -7.82
+      ],
+      "max": [
+        2.22,
+        4.9399999999999995,
+        -6.58
+      ]
+    },
+    {
+      "id": "barrel-cover-0",
+      "min": [
+        -5.5200000000000005,
+        0,
+        0.27999999999999997
+      ],
+      "max": [
+        -4.88,
+        0.9,
+        0.9199999999999999
+      ]
+    },
+    {
+      "id": "barrel-cover-1",
+      "min": [
+        5.279999999999999,
+        0,
+        -4.5200000000000005
+      ],
+      "max": [
+        5.92,
+        0.9,
+        -3.8800000000000003
+      ]
+    },
+    {
+      "id": "barrel-cover-2",
+      "min": [
+        -9.92,
+        0,
+        1.28
+      ],
+      "max": [
+        -9.28,
+        0.9,
+        1.9200000000000002
+      ]
+    },
+    {
+      "id": "barrel-cover-3",
+      "min": [
+        9.48,
+        0,
+        -1.12
+      ],
+      "max": [
+        10.120000000000001,
+        0.9,
+        -0.48000000000000004
+      ]
+    },
+    {
+      "id": "barrel-cover-4",
+      "min": [
+        -19.12,
+        0,
+        -0.72
+      ],
+      "max": [
+        -18.48,
+        0.9,
+        -0.08000000000000002
+      ]
+    },
+    {
+      "id": "barrel-cover-5",
+      "min": [
+        15.08,
+        1.05,
+        1.0799999999999998
+      ],
+      "max": [
+        15.72,
+        1.9500000000000002,
+        1.72
+      ]
+    },
+    {
+      "id": "barrel-cover-6",
+      "min": [
+        1.8800000000000001,
+        0,
+        -11.72
+      ],
+      "max": [
+        2.52,
+        0.9,
+        -11.08
+      ]
+    },
+    {
+      "id": "barrel-cover-7",
+      "min": [
+        -11.52,
+        0,
+        12.48
+      ],
+      "max": [
+        -10.879999999999999,
+        0.9,
+        13.120000000000001
+      ]
+    },
+    {
+      "id": "rack-hall-west",
+      "min": [
+        -9.9,
+        0,
+        -7.75
+      ],
+      "max": [
+        -8.9,
+        1.9,
+        -7.05
+      ]
+    },
+    {
+      "id": "rack-hall-east",
+      "min": [
+        8.9,
+        0,
+        6.95
+      ],
+      "max": [
+        9.9,
+        1.9,
+        7.65
+      ]
+    },
+    {
+      "id": "cart-hall",
+      "min": [
+        -8.1,
+        0,
+        -3.4
+      ],
+      "max": [
+        -6.7,
+        1.4,
+        -2.2
+      ]
+    },
+    {
+      "id": "cardboard-hall",
+      "min": [
+        -8.55,
+        0,
+        3.3
+      ],
+      "max": [
+        -7.85,
+        0.45,
+        3.9
+      ]
+    },
+    {
+      "id": "plastic-hall",
+      "min": [
+        7.25,
+        0,
+        3.5
+      ],
+      "max": [
+        7.95,
+        0.4,
+        4.1
+      ]
+    },
+    {
+      "id": "cement-hall",
+      "min": [
+        6.9,
+        0,
+        -7.5
+      ],
+      "max": [
+        7.5,
+        0.35,
+        -6.9
+      ]
+    },
+    {
+      "id": "west-aisle-0",
+      "min": [
+        -19.72,
+        0,
+        -5.0200000000000005
+      ],
+      "max": [
+        -19.08,
+        2.15,
+        -3.7800000000000002
+      ]
+    },
+    {
+      "id": "west-aisle-1",
+      "min": [
+        -19.72,
+        0,
+        -3.8200000000000003
+      ],
+      "max": [
+        -19.08,
+        2.15,
+        -2.58
+      ]
+    },
+    {
+      "id": "west-aisle-2",
+      "min": [
+        -19.72,
+        0,
+        2.58
+      ],
+      "max": [
+        -19.08,
+        2.15,
+        3.8200000000000003
+      ]
+    },
+    {
+      "id": "west-aisle-3",
+      "min": [
+        -19.72,
+        0,
+        3.7800000000000002
+      ],
+      "max": [
+        -19.08,
+        2.15,
+        5.0200000000000005
+      ]
+    },
+    {
+      "id": "west-aisle-4",
+      "min": [
+        -13.52,
+        0,
+        -5.22
+      ],
+      "max": [
+        -12.879999999999999,
+        2.15,
+        -3.9799999999999995
+      ]
+    },
+    {
+      "id": "west-aisle-5",
+      "min": [
+        -13.52,
+        0,
+        3.9799999999999995
+      ],
+      "max": [
+        -12.879999999999999,
+        2.15,
+        5.22
+      ]
+    },
+    {
+      "id": "rack-west-south",
+      "min": [
+        -18.95,
+        0,
+        4.4
+      ],
+      "max": [
+        -18.25,
+        1.9,
+        5.4
+      ]
+    },
+    {
+      "id": "cart-west",
+      "min": [
+        -17.5,
+        0,
+        -5.4
+      ],
+      "max": [
+        -16.1,
+        1.4,
+        -4.2
+      ]
+    },
+    {
+      "id": "shelf-dock-narrow",
+      "min": [
+        16.45,
+        1.05,
+        -2.15
+      ],
+      "max": [
+        17.15,
+        3.1,
+        -1.05
+      ]
+    },
+    {
+      "id": "shelf-dock-north",
+      "min": [
+        16.78,
+        1.05,
+        3.78
+      ],
+      "max": [
+        17.42,
+        3.2,
+        5.02
+      ]
+    },
+    {
+      "id": "handtruck-dock",
+      "min": [
+        13.85,
+        1.05,
+        4.25
+      ],
+      "max": [
+        14.55,
+        2.45,
+        4.95
+      ]
+    },
+    {
+      "id": "yard-barrier-w",
+      "min": [
+        -7.2,
+        0,
+        12.25
+      ],
+      "max": [
+        -5.6,
+        0.85,
+        12.95
+      ]
+    },
+    {
+      "id": "yard-barrier-e",
+      "min": [
+        6,
+        0,
+        12.05
+      ],
+      "max": [
+        7.6,
+        0.85,
+        12.75
+      ]
+    },
+    {
+      "id": "yard-generator-b",
+      "min": [
+        -11.3,
+        0,
+        18.2
+      ],
+      "max": [
+        -10.3,
+        0.7,
+        19
+      ]
+    },
+    {
+      "id": "fence-s-w",
+      "min": [
+        -17.8,
+        0,
+        20.45
+      ],
+      "max": [
+        -2.1,
+        2.4,
+        20.75
+      ]
+    },
+    {
+      "id": "fence-s-e",
+      "min": [
+        2.1,
+        0,
+        20.45
+      ],
+      "max": [
+        17.8,
+        2.4,
+        20.75
+      ]
+    },
+    {
+      "id": "fence-w",
+      "min": [
+        -17.85,
+        0,
+        9.2
+      ],
+      "max": [
+        -17.5,
+        2.4,
+        20.6
+      ]
+    },
+    {
+      "id": "fence-e",
+      "min": [
+        17.5,
+        0,
+        9.2
+      ],
+      "max": [
+        17.85,
+        2.4,
+        20.6
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "view-yard",
+      "team": "range",
+      "position": [
+        -2.2,
+        0.05,
+        18.4
+      ],
+      "yaw": -0.08
+    },
+    {
+      "id": "view-hall",
+      "team": "range",
+      "position": [
+        -0.6,
+        0.05,
+        7.1
+      ],
+      "yaw": 0.02
+    },
+    {
+      "id": "view-west",
+      "team": "range",
+      "position": [
+        -17.6,
+        0.05,
+        0.8
+      ],
+      "yaw": 0.28
+    },
+    {
+      "id": "view-dock",
+      "team": "range",
+      "position": [
+        16.6,
+        1.1,
+        0.4
+      ],
+      "yaw": 0.18
+    },
+    {
+      "id": "view-mezz",
+      "team": "range",
+      "position": [
+        3.1,
+        4.05,
+        -7
+      ],
+      "yaw": -1.42
+    }
+  ]
+}

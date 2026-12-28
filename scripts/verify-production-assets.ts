@@ -14,7 +14,12 @@ const required = [
   "assets/props/concrete_road_barrier_02.glb",
   "assets/environments/rollershutter_door.glb",
   "assets/environments/modular_factory_facade.glb",
+  "assets/environments/foundry_facade_kit.glb",
+  "assets/environments/modular_fire_escape.glb",
   "assets/textures/Concrete034_Color.jpg",
+  "assets/textures/Concrete015_Color.jpg",
+  "assets/textures/MetalWalkway013_Color.jpg",
+  "public/maps/foundry/foundry.json",
 ];
 
 for (const file of required) {

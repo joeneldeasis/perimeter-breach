@@ -2,11 +2,11 @@
 
 ## Current phase
 
-**Phase 8.3 — Production Asset Acquisition and Integration** is the latest completed work. Phase 8 remains the latest gameplay phase. The development roadmap is **paused**. Do not start Phase 9 or any later gameplay phase until it is explicitly requested.
+**Phase 8.4 — Production Deathmatch Map** is the latest completed work. Phase 8 remains the latest gameplay phase. The development roadmap is **paused**. Do not start Phase 9 or any later gameplay phase until it is explicitly requested.
 
 See `PERFORMANCE.md` for the recorded benchmark results. The 60 FPS / 1080p target was not met on the Cloud Agent VM, which has no GPU and ran Chrome on SwiftShader.
 
-Phase 8.3 replaced the procedural pistol, hands, and character placeholders with licensed production assets under `assets/`. Maps still use the existing layouts, now dressed with production props and photographed textures. See `VISUAL_RECONSTRUCTION.md` and `assets/manifest.json`.
+Phase 8.4 added Foundry, an abandoned industrial warehouse and the default deathmatch map. Movement Range stays a development and physics testing map and is not offered in match setup. See `VISUAL_RECONSTRUCTION.md` and `assets/manifest.json`.
 
 Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-person movement and adds a dedicated Movement Range. Phase 3 adds the data-driven map pipeline and the Sirocco desert compound. Phase 4 adds a modular hitscan weapon framework and two original pistols. Phase 5 adds health, armor, hitboxes, death, and practice targets. Phase 6 adds the Vesper and Aegis character models and animation. Phase 7 adds offline AI opponents. Phase 8 adds offline free-for-all and team deathmatch.
 
@@ -118,14 +118,24 @@ Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-p
 - Kill/death tracking, scoreboard, match results, and winner determination
 - Restart match, pause menu, and return to main menu without refreshing the browser
 
+## Completed in Phase 8.4
+
+- Foundry, an original abandoned industrial warehouse for fast-paced deathmatch
+- Foundry is the default deathmatch map
+- Movement Range stays a development and physics testing map and is not offered in match setup
+- Modular brick, steel, crate, shelf, pipe, duct, crane, and loading-yard assets with PBR surfaces
+- Separate simplified collision, twelve spawns, and a navmesh that reaches the mezzanine
+- Static instancing for repeated modular pieces
+
 Objective rounds, multiplayer, and the Howler mix are still inactive.
 
 ## Known issues
 
 - The roadmap is paused pending a requested visual reconstruction.
-- Movement Range is a development brush gym. It is not the deathmatch default (`dev-yard`), but match setup still offers it as a deathmatch map.
+- Movement Range remains a development and physics testing map. It is not offered as a deathmatch map.
 - Relay and the Movement Range still use brush collision. Movement Range now receives photographed textures and production dressing.
-- Dev Yard is the deathmatch default and is a textured development yard, not a production competitive map.
+- Foundry is the default deathmatch map. Its visible architecture is modular production assets, with separate simplified collision and a navmesh built from that collision.
+- Dev Yard remains a textured development yard for collision and material checks.
 - Sirocco is a playable architectural blockout compiled from boxes, dressed with production props, and not a final art pass.
 - Bombsites are marked in map data. Round rules and planting are not in this phase.
 - Vesper, Aegis, first-person arms, and the service pistol are licensed production GLBs under `assets/`.
@@ -163,4 +173,4 @@ npm test
 npm run build
 ```
 
-Then play a deathmatch: open match setup, start a short Dev Yard match, wait through the countdown, fight bots, hold Tab for the scoreboard, finish on the timer or kill limit, restart, and return to the menu without refreshing. Rebuild map collision assets with `npm run maps`. Verify production art with `npm run characters`.
+Then play a deathmatch: open match setup, start a short Foundry match, wait through the countdown, fight bots, hold Tab for the scoreboard, finish on the timer or kill limit, restart, and return to the menu without refreshing. Rebuild map collision assets with `npm run maps`. Verify production art with `npm run characters`.

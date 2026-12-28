@@ -52,10 +52,10 @@ export interface MatchHudState {
 }
 
 export const MATCH_MAPS = [
+  { id: "foundry", name: "Foundry" },
   { id: "sirocco", name: "Sirocco" },
   { id: "dev-yard", name: "Dev Yard" },
   { id: "relay", name: "Relay" },
-  { id: "movement-range", name: "Movement Range" },
 ] as const;
 
 export const MATCH_WEAPONS = [
@@ -64,7 +64,7 @@ export const MATCH_WEAPONS = [
 ] as const;
 
 export const DEFAULT_MATCH_CONFIG: MatchConfig = {
-  mapId: "dev-yard",
+  mapId: "foundry",
   kind: "tdm",
   botCount: 10,
   botDifficulty: "normal",

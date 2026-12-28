@@ -75,8 +75,9 @@ Simulation is intentionally separate from rendering so the same movement, hitsca
 - Pixel ratio is capped at 1.5.
 - Legacy ranges still use original box brushes. Those brushes are development content.
 - Sirocco and Dev Yard are authored as map documents, compiled from boxes to GLB, and loaded at runtime. They are textured blockouts, not production environment kits.
+- Foundry is the production deathmatch map. The runtime instances modular GLB architecture and props, builds separate box collision, and generates the bot navmesh from that collision.
 - Materials are physically based: albedo, normal maps, metalness, and roughness. Runtime map surfaces use photographed ambientCG sets from `assets/textures`.
-- Production visual rules require game-ready assets. See `VISUAL_RECONSTRUCTION.md`. The roadmap is paused. Map architecture is still a development blockout until a later production map pass.
+- Production visual rules require game-ready assets. See `VISUAL_RECONSTRUCTION.md`. The roadmap is paused. Foundry is the production deathmatch map; Sirocco and Dev Yard remain textured blockouts.
 - Each frame, sector portals hide occluded rooms and Three.js frustum culling drops meshes outside the camera frustum.
 - Map lighting sets sky, fog, sun direction, and a shadow camera fitted to the map bounds.
 - The first-person weapon uses a separate scene and camera so world FOV and depth do not clip the gun.
