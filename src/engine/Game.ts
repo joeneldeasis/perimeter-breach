@@ -1,6 +1,11 @@
 import { PLAYER } from "../shared/constants";
+import {
+  BENCHMARK_SCENARIO_DEFS,
+  type BenchmarkSample,
+  type BenchmarkScenario,
+} from "../shared/benchmark";
 import { pickSpawn, sanitizeMatchConfig, type MatchConfig } from "../shared/match";
-import type { FootstepEvent, GameSettings, HudState, RendererBackend } from "../shared/types";
+import type { FootstepEvent, GameSettings, HudState, PlayerSnapshot, RendererBackend } from "../shared/types";
 import { AiRuntime } from "./ai/AiRuntime";
 import { AssetManager } from "./assets/AssetManager";
 import { AudioEngine } from "./audio/AudioEngine";
@@ -8,7 +13,8 @@ import { ENGINE_CONFIG } from "./config/EngineConfig";
 import { ErrorHandler } from "./core/ErrorHandler";
 import { RenderLoop } from "./core/RenderLoop";
 import { SimulationLoop } from "./core/SimulationLoop";
-import { PerfMonitor } from "./debug/PerfMonitor";
+import { average, FrameProfiler, percentile } from "./debug/FrameProfiler";
+import { detectGpuTimer, GpuTimer } from "./debug/GpuTimer";
 import { InputManager } from "./input/InputManager";
 import { loadMap, type LoadedMap } from "./maps/MapLoader";
 import { DeathmatchMode } from "./modes/DeathmatchMode";
@@ -36,11 +42,30 @@ export interface GameCallbacks {
   onFootstep?: (event: FootstepEvent) => void;
 }
 
+export interface GameBootOptions {
+  benchmark?: BenchmarkScenario;
+  shadows?: boolean;
+}
+
 const EMPTY_WEAPON_INTENT = {
   fireHeld: false,
   firePressed: false,
   reloadPressed: false,
   slot: null,
+};
+
+const EMPTY_SNAPSHOT: PlayerSnapshot = {
+  position: { x: 0, y: 0, z: 0 },
+  velocity: { x: 0, y: 0, z: 0 },
+  yaw: 0,
+  pitch: 0,
+  grounded: true,
+  stance: "stand",
+  eyeHeight: PLAYER.standEye,
+  speed: 0,
+  bobX: 0,
+  bobY: 0,
+  footsteps: 0,
 };
 
 export class Game {
@@ -63,7 +88,8 @@ export class Game {
   private readonly input = new InputManager();
   private readonly simulation = new SimulationLoop();
   private readonly renderLoop = new RenderLoop();
-  private readonly perf = new PerfMonitor();
+  private readonly perf = new FrameProfiler();
+  private gpuTimer = new GpuTimer();
   private readonly weapons = new WeaponSystem();
   private readonly audio = new AudioEngine();
   private readonly network = new NetworkRuntime();
@@ -84,16 +110,27 @@ export class Game {
   private lookDy = 0;
   private shownWeaponId: string | null = null;
   private backend: RendererBackend = "unknown";
+  private fallbackReason: string | null = null;
+  private readonly bootOptions: GameBootOptions;
+  private readonly scenario: BenchmarkScenario | null;
+  private losRaysTotal = 0;
+  private pathfindsTotal = 0;
+  private renderLoopStarts = 0;
+  private simulationStarts = 0;
+  private renderedFrames = 0;
 
   private constructor(
     canvas: HTMLCanvasElement,
     settings: GameSettings,
     callbacks: GameCallbacks,
     matchConfig: MatchConfig,
+    bootOptions: GameBootOptions,
   ) {
     this.canvas = canvas;
     this.settings = settings;
     this.callbacks = callbacks;
+    this.bootOptions = bootOptions;
+    this.scenario = bootOptions.benchmark ?? null;
     this.matchConfig = sanitizeMatchConfig(matchConfig);
     this.mode = new DeathmatchMode(this.matchConfig);
     this.errors = new ErrorHandler((message) => {
@@ -106,8 +143,9 @@ export class Game {
     settings: GameSettings,
     callbacks: GameCallbacks,
     matchConfig: MatchConfig,
+    bootOptions: GameBootOptions = {},
   ): Promise<Game> {
-    const game = new Game(canvas, settings, callbacks, matchConfig);
+    const game = new Game(canvas, settings, callbacks, matchConfig, bootOptions);
     await game.boot();
     return game;
   }
@@ -149,6 +187,10 @@ export class Game {
     return this.backend;
   }
 
+  getFallbackReason(): string | null {
+    return this.fallbackReason;
+  }
+
   applySettings(settings: GameSettings): void {
     this.settings = settings;
     this.fpCamera?.setFov(settings.fov);
@@ -165,10 +207,14 @@ export class Game {
     this.paused = false;
     this.errors.install();
     this.network.startOfflineSession();
-    this.mode.start();
+    this.mode.start(Boolean(this.scenario));
     this.simulation.start(this.simulate);
+    this.simulationStarts += 1;
     this.renderLoop.start(this.rendererHandle.renderer, this.frame);
-    this.input.requestLock();
+    this.renderLoopStarts += 1;
+    if (!this.scenario) {
+      this.input.requestLock();
+    }
     void this.audio.unlock().catch((cause: unknown) => {
       this.errors.report(cause);
     });
@@ -186,7 +232,9 @@ export class Game {
     }
     this.paused = false;
     this.simulation.resume();
-    this.input.requestLock();
+    if (!this.scenario) {
+      this.input.requestLock();
+    }
     void this.audio.unlock().catch((cause: unknown) => {
       this.errors.report(cause);
     });
@@ -218,6 +266,50 @@ export class Game {
     this.mode.dispose();
   }
 
+  async collectBenchmarkSample(seconds: number): Promise<BenchmarkSample> {
+    await wait(800);
+    const startTick = this.simulation.tick;
+    const startFrames = this.renderedFrames;
+    this.losRaysTotal = 0;
+    this.pathfindsTotal = 0;
+    this.perf.startCapture();
+    const started = performance.now();
+    await wait(seconds * 1000);
+    const captured = this.perf.stopCapture();
+    const elapsed = (performance.now() - started) / 1000;
+    const rendered = Math.max(0, this.renderedFrames - startFrames);
+    const fps = elapsed > 0 ? rendered / elapsed : 0;
+    return {
+      scenario: this.scenario?.id ?? "bots10",
+      backendRequested: this.settings.rendererBackend,
+      backend: this.backend,
+      shadows: this.shadowsEnabled(),
+      width: this.canvas.width,
+      height: this.canvas.height,
+      pixelRatio: this.rendererHandle?.renderer.getPixelRatio() ?? 1,
+      frames: rendered,
+      seconds: elapsed,
+      fps,
+      frameMsAvg: average(captured.frames),
+      frameMsP95: percentile(captured.frames, 95),
+      cpuFrameMsAvg: average(captured.cpu),
+      cpuSimMsAvg: average(captured.sim),
+      cpuRenderMsAvg: average(captured.render),
+      gpuMsAvg: null,
+      gpuTimer: this.gpuTimer.kind,
+      drawCalls: this.perf.drawCalls,
+      triangles: this.perf.triangles,
+      simTicks: this.simulation.tick - startTick,
+      losRays: this.losRaysTotal,
+      pathfinds: this.pathfindsTotal,
+      fallbackReason: this.fallbackReason,
+    };
+  }
+
+  loopStarts(): { render: number; simulation: number } {
+    return { render: this.renderLoopStarts, simulation: this.simulationStarts };
+  }
+
   private chooseMatchSpawn(): { position: { x: number; y: number; z: number }; yaw: number } {
     const spawns = this.builtMap?.spawns ?? [];
     const occupied = (this.combat?.combatants() ?? [])
@@ -230,133 +322,183 @@ export class Game {
     };
   }
 
+  private shadowsEnabled(): boolean {
+    if (this.bootOptions.shadows !== undefined) {
+      return this.bootOptions.shadows;
+    }
+    return this.settings.shadows && this.settings.quality !== "low";
+  }
+
   private async boot(): Promise<void> {
-    this.capabilities = detectGraphicsCapabilities(this.settings.forceWebGL);
+    this.capabilities = detectGraphicsCapabilities(this.settings.rendererBackend === "webgl2");
     const handle = await createRenderer(
       this.canvas,
       this.settings.quality,
-      this.settings.forceWebGL,
+      this.settings.rendererBackend,
       this.capabilities,
+      this.shadowsEnabled(),
     );
     this.rendererHandle = handle;
     this.backend = handle.backend;
+    this.fallbackReason = handle.fallbackReason;
+    this.capabilities = handle.capabilities;
+    this.gpuTimer = detectGpuTimer(handle.renderer);
 
-    const physics = await PhysicsWorld.create();
-    this.physics = physics;
+    const wantMap = this.scenario ? this.scenario.mapId : this.matchConfig.mapId;
+    const wantPlayer = this.scenario ? this.scenario.player : true;
+    const wantViewmodel = this.scenario ? this.scenario.viewmodel : true;
+    const botCount = this.scenario ? this.scenario.bots : this.matchConfig.botCount;
 
-    this.builtMap = await loadMap(this.matchConfig.mapId, physics, this.assets);
-    const lighting = this.builtMap.document
-      ? {
-          ...this.builtMap.document.lighting,
-          shadowExtent: Math.max(
-            Math.abs(this.builtMap.document.bounds.min[0]),
-            Math.abs(this.builtMap.document.bounds.max[0]),
-            Math.abs(this.builtMap.document.bounds.min[2]),
-            Math.abs(this.builtMap.document.bounds.max[2]),
-          ),
+    let lighting:
+      | {
+          sky: number;
+          fog: number;
+          fogNear: number;
+          fogFar: number;
+          sunColor: number;
+          sunIntensity: number;
+          sunPosition: [number, number, number];
+          hemiSky: number;
+          hemiGround: number;
+          shadowExtent?: number;
         }
-      : undefined;
-    this.scenes = new SceneManager(this.settings.quality, lighting);
-    this.scenes.add(this.builtMap.group);
-    this.effects = new WeaponEffects(this.scenes.scene);
-    this.characters = new CharacterSystem();
-    await this.characters.load(this.assets);
-    this.hitboxes = new HitboxDebug();
-    this.scenes.add(this.characters.group);
-    this.scenes.add(this.hitboxes.group);
+      | undefined;
 
-    const spawn = this.chooseMatchSpawn();
+    if (wantMap) {
+      const physics = await PhysicsWorld.create();
+      this.physics = physics;
+      this.builtMap = await loadMap(wantMap, physics, this.assets);
+      lighting = this.builtMap.document
+        ? {
+            ...this.builtMap.document.lighting,
+            shadowExtent: Math.max(
+              Math.abs(this.builtMap.document.bounds.min[0]),
+              Math.abs(this.builtMap.document.bounds.max[0]),
+              Math.abs(this.builtMap.document.bounds.min[2]),
+              Math.abs(this.builtMap.document.bounds.max[2]),
+            ),
+          }
+        : undefined;
+    }
+
+    this.scenes = new SceneManager(this.settings.quality, lighting, this.shadowsEnabled());
+    if (this.builtMap) {
+      this.scenes.add(this.builtMap.group);
+    }
+    this.effects = new WeaponEffects(this.scenes.scene);
+
+    if (wantPlayer || botCount > 0) {
+      this.characters = new CharacterSystem();
+      await this.characters.load(this.assets);
+      this.hitboxes = new HitboxDebug();
+      this.scenes.add(this.characters.group);
+      this.scenes.add(this.hitboxes.group);
+    }
+
+    const spawn = this.builtMap
+      ? this.chooseMatchSpawn()
+      : { position: { x: 0, y: 0, z: 8 }, yaw: 0 };
     this.spawnPose = spawn;
-    this.combat = new CombatSystem(this.spawnPose, "bots");
-    this.combat.setFriendlyFire(this.settings.friendlyFire);
-    this.combat.setFreeForAll(this.matchConfig.kind === "ffa");
-    this.combat.setCombatEnabled(false);
-    this.combat.onKillEvent((event) => {
-      this.mode.recordKill(event);
-    });
-    this.combat.onDamageEvent((event) => {
-      if (event.victimId === "local" && event.healthDamage > 0) {
-        this.audio.playCombat("hurt");
-      }
-      if (event.attackerId === "local" && event.healthDamage > 0) {
-        this.audio.playCombat(event.killed ? "kill" : event.headshot ? "headshot" : "hit");
-      }
-    });
-    this.player = new PlayerController(physics, spawn.position);
-    this.player.setHeadBobEnabled(this.settings.headBob);
-    this.unsubscribeFootsteps = this.player.onFootstep((event) => {
-      this.callbacks.onFootstep?.(event);
-    });
+
+    if (wantPlayer && this.physics) {
+      this.combat = new CombatSystem(this.spawnPose, "bots");
+      this.combat.setFriendlyFire(this.settings.friendlyFire);
+      this.combat.setFreeForAll(this.matchConfig.kind === "ffa");
+      this.combat.setCombatEnabled(false);
+      this.combat.onKillEvent((event) => {
+        this.mode.recordKill(event);
+      });
+      this.combat.onDamageEvent((event) => {
+        if (event.victimId === "local" && event.healthDamage > 0) {
+          this.audio.playCombat("hurt");
+        }
+        if (event.attackerId === "local" && event.healthDamage > 0) {
+          this.audio.playCombat(event.killed ? "kill" : event.headshot ? "headshot" : "hit");
+        }
+      });
+      this.player = new PlayerController(this.physics, spawn.position);
+      this.player.setHeadBobEnabled(this.settings.headBob);
+      this.unsubscribeFootsteps = this.player.onFootstep((event) => {
+        this.callbacks.onFootstep?.(event);
+      });
+    }
 
     const aspect = Math.max(1, this.canvas.clientWidth) / Math.max(1, this.canvas.clientHeight);
     this.fpCamera = new FirstPersonCamera(aspect, this.settings.fov);
     this.fpCamera.yaw = spawn.yaw;
     this.fpCamera.sync(spawn.position, PLAYER.standEye);
-    this.viewmodel = new Viewmodel(aspect);
-    const hands = this.characters.handsAsset();
-    if (hands) {
-      this.viewmodel.attachHands(hands);
-    }
 
-    const definitions = await loadWeapons(this.assets, this.matchConfig.weaponIds);
-    this.weaponDefinitions = definitions;
-    this.weapons.load(definitions);
-    this.combat.setWeapons(definitions);
-    this.characters.setWeapon(definitions[0] ?? null);
-    if (this.builtMap.navmesh && this.physics) {
-      this.ai.start({
-        combat: this.combat,
-        physics: this.physics,
-        navmesh: this.builtMap.navmesh,
-        spawns: this.builtMap.spawns,
-        weapons: definitions,
-        difficulty: this.matchConfig.botDifficulty,
-        count: this.matchConfig.botCount,
-        kind: this.matchConfig.kind,
-      });
-    }
-    this.mode.seed(this.combat.combatants());
-    this.ai.setFrozen(true);
-    this.weapons.onSound((kind) => {
-      this.audio.playWeapon(kind);
-    });
-    this.weapons.onShot((event) => {
-      this.viewmodel?.notifyFire();
-      this.characters?.notifyLocalWeapon(true, false);
-      const camera = this.fpCamera?.camera;
-      if (!camera || !this.effects) {
-        return;
+    if (wantViewmodel) {
+      this.viewmodel = new Viewmodel(aspect);
+      const hands = this.characters?.handsAsset();
+      if (hands) {
+        this.viewmodel.attachHands(hands);
       }
-      const combatHit = this.combat?.resolvePlayerShot(event);
-      const direction = lookDirection(this.fpCamera?.yaw ?? 0, this.fpCamera?.pitch ?? 0);
-      this.effects.onShot(
-        combatHit?.hitPoint
-          ? {
-              ...event,
-              hit: {
-                point: combatHit.hitPoint,
-                normal: { x: -event.direction.x, y: -event.direction.y, z: -event.direction.z },
-                distance: Math.hypot(
-                  combatHit.hitPoint.x - event.origin.x,
-                  combatHit.hitPoint.y - event.origin.y,
-                  combatHit.hitPoint.z - event.origin.z,
-                ),
-                collider: null,
-              },
-            }
-          : event,
-        {
-          x: camera.position.x + direction.x * 0.42,
-          y: camera.position.y + direction.y * 0.42 - 0.08,
-          z: camera.position.z + direction.z * 0.42,
-        },
-      );
-    });
-    this.syncViewmodelWeapon();
+    }
 
-    this.rendererHandle.renderer.render(this.scenes.scene, this.fpCamera.camera);
+    if (wantPlayer) {
+      const definitions = await loadWeapons(this.assets, this.matchConfig.weaponIds);
+      this.weaponDefinitions = definitions;
+      this.weapons.load(definitions);
+      this.combat?.setWeapons(definitions);
+      this.characters?.setWeapon(definitions[0] ?? null);
+      if (this.builtMap?.navmesh && this.physics && this.combat && botCount > 0) {
+        this.ai.start({
+          combat: this.combat,
+          physics: this.physics,
+          navmesh: this.builtMap.navmesh,
+          spawns: this.builtMap.spawns,
+          weapons: definitions,
+          difficulty: this.matchConfig.botDifficulty,
+          count: botCount,
+          kind: this.matchConfig.kind,
+        });
+      }
+      this.mode.seed(this.combat?.combatants() ?? []);
+      this.ai.setFrozen(!this.scenario);
+      this.weapons.onSound((kind) => {
+        this.audio.playWeapon(kind);
+      });
+      this.weapons.onShot((event) => {
+        this.viewmodel?.notifyFire();
+        this.characters?.notifyLocalWeapon(true, false);
+        const camera = this.fpCamera?.camera;
+        if (!camera || !this.effects) {
+          return;
+        }
+        const combatHit = this.combat?.resolvePlayerShot(event);
+        const direction = lookDirection(this.fpCamera?.yaw ?? 0, this.fpCamera?.pitch ?? 0);
+        this.effects.onShot(
+          combatHit?.hitPoint
+            ? {
+                ...event,
+                hit: {
+                  point: combatHit.hitPoint,
+                  normal: { x: -event.direction.x, y: -event.direction.y, z: -event.direction.z },
+                  distance: Math.hypot(
+                    combatHit.hitPoint.x - event.origin.x,
+                    combatHit.hitPoint.y - event.origin.y,
+                    combatHit.hitPoint.z - event.origin.z,
+                  ),
+                  collider: null,
+                },
+              }
+            : event,
+          {
+            x: camera.position.x + direction.x * 0.42,
+            y: camera.position.y + direction.y * 0.42 - 0.08,
+            z: camera.position.z + direction.z * 0.42,
+          },
+        );
+      });
+      this.syncViewmodelWeapon();
+    }
 
-    this.physics.step();
+    if (this.scenes && this.fpCamera) {
+      this.rendererHandle.renderer.render(this.scenes.scene, this.fpCamera.camera);
+    }
+
+    this.physics?.step();
     this.input.attach(this.canvas);
     window.addEventListener("resize", this.onResize);
     window.addEventListener("keydown", this.onGlobalKey);
@@ -364,10 +506,13 @@ export class Game {
   }
 
   private readonly simulate = (): void => {
+    const started = performance.now();
     if (!this.player || !this.physics || !this.fpCamera) {
+      this.physics?.step();
+      this.perf.addSimMs(performance.now() - started);
       return;
     }
-    const locked = this.input.pointerLocked;
+    const locked = this.input.pointerLocked || Boolean(this.scenario);
     const live = this.mode.live;
     const playing = locked && !this.paused && live;
     this.combat?.setCombatEnabled(live);
@@ -420,24 +565,20 @@ export class Game {
     );
     this.syncViewmodelWeapon();
     this.ai.update(tickDt);
+    this.losRaysTotal += this.ai.losRays;
+    this.pathfindsTotal += this.ai.pathfinds;
     this.mode.update(tickDt);
     this.physics.step();
+    this.perf.addSimMs(performance.now() - started);
   };
 
   private readonly frame = (): void => {
-    if (
-      !this.running ||
-      this.disposed ||
-      !this.rendererHandle ||
-      !this.scenes ||
-      !this.fpCamera ||
-      !this.player ||
-      !this.viewmodel
-    ) {
+    if (!this.running || this.disposed || !this.rendererHandle || !this.scenes || !this.fpCamera) {
       return;
     }
 
     const dt = this.perf.beginFrame();
+    this.renderedFrames += 1;
     const locked = this.input.pointerLocked;
     if (locked !== this.lastLocked) {
       this.lastLocked = locked;
@@ -460,11 +601,17 @@ export class Game {
       this.lookDy = 0;
     }
 
-    const snapshot = this.player.snapshot(
-      this.fpCamera.yaw,
-      this.fpCamera.pitch,
-      this.paused ? 1 : this.simulation.alpha(),
-    );
+    const snapshot = this.player
+      ? this.player.snapshot(
+          this.fpCamera.yaw,
+          this.fpCamera.pitch,
+          this.paused ? 1 : this.simulation.alpha(),
+        )
+      : {
+          ...EMPTY_SNAPSHOT,
+          position: this.spawnPose?.position ?? EMPTY_SNAPSHOT.position,
+          yaw: this.fpCamera.yaw,
+        };
     const view = this.weapons.viewState();
     const death = this.combat?.deathView();
     if (death) {
@@ -478,7 +625,7 @@ export class Game {
         view.recoilPitch,
         view.recoilYaw,
       );
-      this.viewmodel.update(dt, this.lookDx, this.lookDy, view);
+      this.viewmodel?.update(dt, this.lookDx, this.lookDy, view);
     }
     const weaponView = this.weapons.viewState();
     this.characters?.notifyLocalWeapon(weaponView.fire > 0.02, weaponView.reload > 0);
@@ -506,23 +653,43 @@ export class Game {
     this.builtMap?.culling?.update(this.fpCamera.camera, snapshot.position);
 
     const renderer = this.rendererHandle.renderer;
+    this.gpuTimer.begin();
+    this.perf.beginRender();
+    renderer.info.autoReset = false;
+    renderer.info.reset();
     void renderer.render(this.scenes.scene, this.fpCamera.camera);
-    if (!death) {
+    if (!death && this.viewmodel) {
       renderer.autoClear = false;
       renderer.clearDepth();
       void renderer.render(this.viewmodel.scene, this.viewmodel.camera);
       renderer.autoClear = true;
     }
+    const info = renderer.info?.render;
+    this.perf.endRender(info?.calls ?? 0, info?.triangles ?? 0);
+    renderer.info.autoReset = true;
+    this.gpuTimer.end();
+    this.perf.setGpuMs(this.gpuTimer.lastMs);
+    this.perf.setAiCounters(this.ai.losRays, this.ai.pathfinds);
+    this.perf.endFrame();
 
     this.hudAccum += dt;
     if (this.hudAccum >= 1 / ENGINE_CONFIG.hudHz) {
       this.hudAccum = 0;
+      const profile = this.perf.snapshot();
       this.callbacks.onHud({
-        fps: this.perf.fps,
-        frameMs: this.perf.frameMs,
+        fps: profile.fps,
+        frameMs: profile.frameMs,
+        cpuFrameMs: profile.cpuFrameMs,
+        cpuSimMs: profile.cpuSimMs,
+        cpuRenderMs: profile.cpuRenderMs,
+        gpuMs: profile.gpuMs,
+        drawCalls: profile.drawCalls,
+        triangles: profile.triangles,
+        pixelRatio: renderer.getPixelRatio(),
         backend: this.backend,
+        fallbackReason: this.fallbackReason,
         snapshot,
-        mapName: this.builtMap?.name ?? this.matchConfig.mapId,
+        mapName: this.builtMap?.name ?? this.scenario?.label ?? this.matchConfig.mapId,
         tick: this.simulation.tick,
         webgpu: this.capabilities?.webgpu ?? false,
         webgl2: this.capabilities?.webgl2 ?? false,
@@ -575,3 +742,11 @@ export class Game {
     }
   }
 }
+
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, ms);
+  });
+}
+
+export { BENCHMARK_SCENARIO_DEFS };

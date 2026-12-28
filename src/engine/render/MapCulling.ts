@@ -6,6 +6,7 @@ export class MapCulling {
   private readonly neighbors = new Map<string, Set<string>>();
   private readonly frustum = new THREE.Frustum();
   private readonly matrix = new THREE.Matrix4();
+  private readonly worldSphere = new THREE.Sphere();
   private readonly doc: MapDocument;
 
   constructor(doc: MapDocument, root: THREE.Object3D) {
@@ -73,7 +74,7 @@ export class MapCulling {
     if (!sphere) {
       return true;
     }
-    const world = sphere.clone().applyMatrix4(object.matrixWorld);
-    return this.frustum.intersectsSphere(world);
+    this.worldSphere.copy(sphere).applyMatrix4(object.matrixWorld);
+    return this.frustum.intersectsSphere(this.worldSphere);
   }
 }

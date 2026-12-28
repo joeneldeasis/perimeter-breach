@@ -24,5 +24,6 @@ describe("graphics capability detection", () => {
     expect(caps.maxTextureSize).toBe(8192);
     expect(caps.preferredBackend).toBe("webgl2");
     expect(caps.hardwareConcurrency).toBe(8);
+    expect(caps.softwareRenderer).toBe(false);
   });
 });

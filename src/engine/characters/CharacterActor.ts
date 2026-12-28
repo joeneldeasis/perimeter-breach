@@ -73,7 +73,8 @@ export class CharacterActor {
     const step = this.mixerAccum;
     this.mixerAccum = 0;
 
-    for (const lod of this.lods) {
+    const lod = this.lods[this.lodIndex];
+    if (lod) {
       this.applyPose(lod, this.pose, step);
       lod.mixer.update(step);
     }

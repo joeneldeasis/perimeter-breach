@@ -156,21 +156,22 @@ export function findNavPath(
     return [navWorldCenter(mesh, goal)];
   }
 
-  const cameFrom = new Int32Array(mesh.walkable.length).fill(-1);
-  const gScore = new Float32Array(mesh.walkable.length).fill(Infinity);
-  const fScore = new Float32Array(mesh.walkable.length).fill(Infinity);
-  const heap = new MinHeap(fScore);
-  const closed = new Uint8Array(mesh.walkable.length);
+  const scratch = pathScratch(mesh.walkable.length);
+  const searchId = scratch.nextSearch();
+  const closedId = (searchId + 0x80000000) >>> 0;
+  const { cameFrom, gScore, fScore, heap, stamp } = scratch;
   gScore[start] = 0;
   fScore[start] = heuristic(mesh, start, goal);
+  stamp[start] = searchId;
+  heap.reset();
   heap.push(start);
 
   while (heap.size > 0) {
     const current = heap.pop();
-    if (closed[current]) {
+    if (stamp[current] === closedId) {
       continue;
     }
-    closed[current] = 1;
+    stamp[current] = closedId;
     if (current === goal) {
       break;
     }
@@ -192,7 +193,7 @@ export function findNavPath(
         continue;
       }
       const next = nz * mesh.width + nx;
-      if (!mesh.walkable[next] || closed[next]) {
+      if (!mesh.walkable[next] || stamp[next] === closedId) {
         continue;
       }
       if (Math.abs(mesh.heights[next] - mesh.heights[current]) > 0.5) {
@@ -207,9 +208,11 @@ export function findNavPath(
       }
       const step = dx !== 0 && dz !== 0 ? 1.414 : 1;
       const tentative = gScore[current] + step;
-      if (tentative >= gScore[next]) {
+      const seen = stamp[next] === searchId;
+      if (seen && tentative >= gScore[next]) {
         continue;
       }
+      stamp[next] = searchId;
       cameFrom[next] = current;
       gScore[next] = tentative;
       fScore[next] = tentative + heuristic(mesh, next, goal);
@@ -217,7 +220,7 @@ export function findNavPath(
     }
   }
 
-  if (cameFrom[goal] < 0 && start !== goal) {
+  if (stamp[goal] !== searchId && stamp[goal] !== closedId) {
     return [];
   }
   const path: Array<{ x: number; y: number; z: number }> = [];
@@ -350,11 +353,50 @@ function heuristic(mesh: NavMesh, index: number, goal: number): number {
   return Math.hypot(a.x - b.x, a.z - b.z);
 }
 
+interface PathScratch {
+  cameFrom: Int32Array;
+  gScore: Float32Array;
+  fScore: Float32Array;
+  stamp: Uint32Array;
+  heap: MinHeap;
+  search: number;
+  nextSearch(): number;
+}
+
+let scratch: PathScratch | null = null;
+
+function pathScratch(length: number): PathScratch {
+  if (!scratch || scratch.cameFrom.length !== length) {
+    const fScore = new Float32Array(length);
+    scratch = {
+      cameFrom: new Int32Array(length),
+      gScore: new Float32Array(length),
+      fScore,
+      stamp: new Uint32Array(length),
+      heap: new MinHeap(fScore),
+      search: 1,
+      nextSearch() {
+        this.search += 1;
+        if (this.search >= 0x70000000) {
+          this.stamp.fill(0);
+          this.search = 1;
+        }
+        return this.search;
+      },
+    };
+  }
+  return scratch;
+}
+
 class MinHeap {
   size = 0;
   private readonly items: number[] = [];
 
   constructor(private readonly scores: Float32Array) {}
+
+  reset(): void {
+    this.size = 0;
+  }
 
   push(index: number): void {
     this.items[this.size] = index;

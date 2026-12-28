@@ -1,30 +1,64 @@
 import { RENDER } from "../../shared/constants";
-import type { QualityLevel, RendererBackend } from "../../shared/types";
+import type { QualityLevel, RendererBackend, RendererPreference } from "../../shared/types";
 import { EngineError } from "../core/EngineError";
 import * as THREE from "three/webgpu";
-import type { GraphicsCapabilities } from "./GraphicsCapabilities";
+import {
+  detectGraphicsCapabilities,
+  probeWebGpuAdapter,
+  resolveRendererPreference,
+  type GraphicsCapabilities,
+} from "./GraphicsCapabilities";
 
 export interface RendererHandle {
   renderer: InstanceType<typeof THREE.WebGPURenderer>;
   backend: RendererBackend;
+  fallbackReason: string | null;
+  capabilities: GraphicsCapabilities;
 }
 
 export async function createRenderer(
   canvas: HTMLCanvasElement,
   quality: QualityLevel,
-  forceWebGL: boolean,
+  preference: RendererPreference | boolean,
   capabilities?: GraphicsCapabilities,
+  shadows = true,
 ): Promise<RendererHandle> {
-  if (capabilities && !capabilities.webgpu && !capabilities.webgl2) {
+  const rendererPreference: RendererPreference =
+    typeof preference === "boolean" ? (preference ? "webgl2" : "auto") : preference;
+  const caps = capabilities ?? detectGraphicsCapabilities(rendererPreference === "webgl2");
+  if (!caps.webgpu && !caps.webgl2) {
     throw new EngineError("capability", "This browser supports neither WebGPU nor WebGL 2.");
   }
 
+  if (rendererPreference !== "webgl2") {
+    const probe = await probeWebGpuAdapter();
+    caps.webgpu = probe.available;
+    caps.adapterFallback = probe.fallback;
+    caps.adapterReason = probe.reason;
+  }
+
+  const resolved = resolveRendererPreference(rendererPreference, caps);
+  caps.preferredBackend = resolved.forceWebGL ? "webgl2" : "webgpu";
+
   try {
-    return await initRenderer(canvas, quality, forceWebGL || capabilities?.webgpu === false);
+    const handle = await initRenderer(canvas, quality, resolved.forceWebGL, shadows);
+    return {
+      ...handle,
+      fallbackReason:
+        handle.backend === "webgl2" && rendererPreference !== "webgl2"
+          ? resolved.reason ?? "Renderer initialized on WebGL 2"
+          : resolved.reason,
+      capabilities: caps,
+    };
   } catch (cause) {
-    if (!forceWebGL) {
+    if (!resolved.forceWebGL) {
       try {
-        return await initRenderer(canvas, quality, true);
+        const handle = await initRenderer(canvas, quality, true, shadows);
+        return {
+          ...handle,
+          fallbackReason: "WebGPU initialization failed; fell back to WebGL 2",
+          capabilities: caps,
+        };
       } catch (fallbackCause) {
         throw new EngineError(
           "renderer_init",
@@ -41,7 +75,8 @@ async function initRenderer(
   canvas: HTMLCanvasElement,
   quality: QualityLevel,
   forceWebGL: boolean,
-): Promise<RendererHandle> {
+  shadows: boolean,
+): Promise<Omit<RendererHandle, "fallbackReason" | "capabilities">> {
   const renderer = new THREE.WebGPURenderer({
     canvas,
     antialias: quality !== "low",
@@ -54,7 +89,7 @@ async function initRenderer(
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, RENDER.maxPixelRatio));
   renderer.setSize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight, false);
-  renderer.shadowMap.enabled = quality !== "low";
+  renderer.shadowMap.enabled = shadows && quality !== "low";
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 

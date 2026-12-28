@@ -116,6 +116,16 @@ export function Hud({ hud, settings, locked, paused }: HudProps) {
           <div>
             caps webgpu {hud.webgpu ? "yes" : "no"} · webgl2 {hud.webgl2 ? "yes" : "no"}
           </div>
+          <div>
+            cpu {hud.cpuFrameMs.toFixed(1)} ms · sim {hud.cpuSimMs.toFixed(1)} · draw {hud.cpuRenderMs.toFixed(1)}
+          </div>
+          <div>
+            calls {hud.drawCalls} · tris {hud.triangles} · pr {hud.pixelRatio.toFixed(2)}
+          </div>
+          <div>
+            gpu {hud.gpuMs === null ? "n/a" : `${hud.gpuMs.toFixed(1)} ms`}
+            {hud.fallbackReason ? ` · ${hud.fallbackReason}` : ""}
+          </div>
           <div>footsteps {hud.snapshot.footsteps}</div>
         </div>
       ) : null}

@@ -5,12 +5,24 @@ import * as THREE from "three/webgpu";
 export class SceneManager {
   readonly scene: THREE.Scene;
   private readonly lighting: THREE.Group;
+  private readonly sun: THREE.DirectionalLight | null;
 
-  constructor(quality: QualityLevel, lighting?: MapLightingConfig) {
+  constructor(quality: QualityLevel, lighting?: MapLightingConfig, shadows = true) {
     this.scene = new THREE.Scene();
     applyMapAtmosphere(this.scene, lighting);
     this.lighting = createLighting(quality, lighting);
     this.scene.add(this.lighting);
+    this.sun =
+      (this.lighting.children.find((child) => child instanceof THREE.DirectionalLight && child.castShadow) as
+        | THREE.DirectionalLight
+        | undefined) ?? null;
+    this.setShadows(shadows && quality !== "low");
+  }
+
+  setShadows(enabled: boolean): void {
+    if (this.sun) {
+      this.sun.castShadow = enabled;
+    }
   }
 
   add(object: THREE.Object3D): void {

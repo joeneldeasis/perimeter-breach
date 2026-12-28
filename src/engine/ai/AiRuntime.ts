@@ -20,6 +20,7 @@ import { hasLineOfSight } from "./LineOfSight";
 
 export const BOT_COUNT = 10;
 export const THINK_BUDGET = 3;
+export const PATH_BUDGET = 1;
 const MOVE_SPEED = 3.6;
 const RESPAWN_SECONDS = 3.2;
 const EYE = 1.55;
@@ -28,6 +29,8 @@ const REPATH_DISTANCE = 1.6;
 export class AiRuntime {
   agentCount = 0;
   lastThinkCount = 0;
+  losRays = 0;
+  pathfinds = 0;
   private bots: BotState[] = [];
   private combat: CombatSystem | null = null;
   private physics: PhysicsWorld | null = null;
@@ -39,6 +42,7 @@ export class AiRuntime {
   private firing = new Set<string>();
   private reloading = new Set<string>();
   private frozen = false;
+  private pathBudget = PATH_BUDGET;
   private freeForAll = false;
   private matchKind: MatchKind = "tdm";
   private spawns: MapSpawn[] = [];
@@ -148,6 +152,9 @@ export class AiRuntime {
 
   update(dt: number): void {
     this.lastThinkCount = 0;
+    this.losRays = 0;
+    this.pathfinds = 0;
+    this.pathBudget = PATH_BUDGET;
     if (!this.combat || !this.physics || !this.navmesh || this.bots.length === 0) {
       return;
     }
@@ -201,7 +208,7 @@ export class AiRuntime {
         continue;
       }
       if (!this.frozen) {
-        this.act(bot, dt);
+        this.act(bot, dt, combatants);
       }
       this.combat.setCombatantPose(bot.id, bot.position, bot.yaw, "stand");
     }
@@ -211,6 +218,8 @@ export class AiRuntime {
     this.bots = [];
     this.agentCount = 0;
     this.lastThinkCount = 0;
+    this.losRays = 0;
+    this.pathfinds = 0;
     this.combat = null;
     this.physics = null;
     this.navmesh = null;
@@ -231,7 +240,7 @@ export class AiRuntime {
         combatant.alive &&
         combatant.id !== bot.id &&
         inFov &&
-        hasLineOfSight(this.physics!, eye, targetEye, profile.viewDistance);
+        (this.losRays += 1, hasLineOfSight(this.physics!, eye, targetEye, profile.viewDistance));
       return {
         id: combatant.id,
         team: combatant.team,
@@ -292,7 +301,7 @@ export class AiRuntime {
     }
   }
 
-  private act(bot: BotState, dt: number): void {
+  private act(bot: BotState, dt: number, combatants: CombatantState[]): void {
     if (!this.combat || !this.physics) {
       return;
     }
@@ -303,7 +312,7 @@ export class AiRuntime {
       bot.behavior = "reload";
     }
 
-    const target = bot.targetId ? this.combat.combatants().find((entry) => entry.id === bot.targetId) : null;
+    const target = bot.targetId ? combatants.find((entry) => entry.id === bot.targetId) : null;
     if (target?.alive && (bot.behavior === "engage" || bot.behavior === "cover" || bot.behavior === "pursue")) {
       const dx = target.pose.position.x - bot.position.x;
       const dz = target.pose.position.z - bot.position.z;
@@ -330,6 +339,7 @@ export class AiRuntime {
     ) {
       const origin = eyeOf(bot.position);
       const aim = eyeOf(target.pose.position);
+      this.losRays += 1;
       if (!hasLineOfSight(this.physics, origin, aim, Math.min(profile.viewDistance, bot.range))) {
         return;
       }
@@ -415,6 +425,12 @@ export class AiRuntime {
     if (!this.navmesh) {
       return;
     }
+    if (this.pathBudget <= 0) {
+      bot.goal = null;
+      return;
+    }
+    this.pathBudget -= 1;
+    this.pathfinds += 1;
     bot.goal = { ...goal };
     bot.path = findNavPath(this.navmesh, bot.position, goal);
     bot.pathIndex = 0;
@@ -437,6 +453,7 @@ export class AiRuntime {
         y: bot.position.y,
         z: bot.position.z + Math.sin(angle) * 3.4,
       });
+      this.losRays += 1;
       const hidden = !hasLineOfSight(this.physics, eyeOf(sample), eyeOf(threat), 40);
       const score =
         (hidden ? 12 : 0) -

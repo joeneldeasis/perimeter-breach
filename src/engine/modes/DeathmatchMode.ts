@@ -30,9 +30,9 @@ export class DeathmatchMode implements GameMode {
     this.timeLeft = config.durationSeconds;
   }
 
-  start(): void {
-    this.phase = "countdown";
-    this.countdown = COUNTDOWN_SECONDS;
+  start(immediate = false): void {
+    this.phase = immediate ? "live" : "countdown";
+    this.countdown = immediate ? 0 : COUNTDOWN_SECONDS;
     this.timeLeft = this.config.durationSeconds;
     this.result = null;
   }

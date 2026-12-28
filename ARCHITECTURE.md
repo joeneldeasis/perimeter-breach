@@ -56,8 +56,10 @@ Simulation is intentionally separate from rendering so the same movement, hitsca
 
 - Import path: `three/webgpu`.
 - Graphics capability detection records WebGPU, WebGL 2, and max texture size before boot.
-- `WebGPURenderer` selects WebGPU when available and falls back to WebGL 2.
-- If WebGPU initialization fails, the renderer retries with the WebGL 2 backend.
+- Settings choose Auto, WebGPU, or WebGL 2.
+- Auto uses WebGL 2 when WebGPU is missing, the adapter is a fallback adapter, or the WebGL renderer string is a software rasterizer.
+- If WebGPU initialization fails, the renderer retries with the WebGL 2 backend and records the fallback reason.
+- Benchmark URLs can boot empty, environment, player, five-bot, and ten-bot Movement Range scenes.
 - Quality presets change antialiasing, shadows, and shadow map size for integrated GPUs.
 - Pixel ratio is capped at 1.5.
 - Legacy ranges still use original box brushes. Those brushes are development content.

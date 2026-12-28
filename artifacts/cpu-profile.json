@@ -1,0 +1,33 @@
+{
+  "recordedAt": "2026-12-28T01:32:40.215Z",
+  "host": "Cloud Agent VM CPU microbenchmark; not the Ryzen 7 7735HS target",
+  "navBuildMs": 61.51690299999996,
+  "walkableCells": 25529,
+  "navCells": 25600,
+  "measurements": [
+    {
+      "label": "rapier movement-range step",
+      "iterations": 640,
+      "totalMs": 240.211364,
+      "perCallMs": 0.37533025625
+    },
+    {
+      "label": "movement-range A* pathfind",
+      "iterations": 200,
+      "totalMs": 1891.6584590000002,
+      "perCallMs": 9.458292295000001
+    },
+    {
+      "label": "rapier line-of-sight ray",
+      "iterations": 2000,
+      "totalMs": 56.26496700000007,
+      "perCallMs": 0.028132483500000034
+    },
+    {
+      "label": "combatant-array allocation",
+      "iterations": 10000,
+      "totalMs": 58.43928800000003,
+      "perCallMs": 0.005843928800000004
+    }
+  ]
+}

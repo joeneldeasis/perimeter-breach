@@ -2,7 +2,9 @@
 
 ## Current phase
 
-**Phase 8 — Deathmatch Game Mode** is the latest completed phase. The development roadmap is **paused**. Do not start Phase 9 or any later gameplay phase until it is explicitly requested.
+**Phase 8.2 — Rendering Performance Investigation** is the latest completed work. Phase 8 remains the latest gameplay phase. The development roadmap is **paused**. Do not start Phase 9 or any later gameplay phase until it is explicitly requested.
+
+See `PERFORMANCE.md` for the recorded benchmark results. The 60 FPS / 1080p target was not met on the Cloud Agent VM, which has no GPU and ran Chrome on SwiftShader.
 
 The current visual presentation is below the production target. See `VISUAL_RECONSTRUCTION.md` for the audit, the mandatory production rules, and the reconstruction plan. Visual reconstruction itself must not start until it is explicitly requested.
 
@@ -96,6 +98,16 @@ Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-p
 - Easy, Normal, Hard, and Expert difficulty
 - Ten active bots in live sessions
 - Round-robin thinking so expensive perception and pathing stay within a per-tick budget
+
+## Completed in Phase 8.2
+
+- Benchmark scenarios for empty, environment, player, five bots, and ten bots
+- Shadow on/off and WebGPU versus WebGL 2 comparisons
+- Renderer selection setting: Auto, WebGPU, or WebGL 2
+- Auto refuses software WebGPU paths such as SwiftShader
+- CPU frame, simulation, and render-submit timing on the performance overlay
+- Recorded suite results in `PERFORMANCE.md` and `artifacts/benchmark-results.json`
+- Navigation search budget, active-LOD mixer updates, and culling allocation cleanup
 
 ## Completed in Phase 8
 

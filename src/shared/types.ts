@@ -5,13 +5,16 @@ export type QualityLevel = "low" | "medium" | "high";
 export type BotDifficulty = "easy" | "normal" | "hard" | "expert";
 export type Stance = "stand" | "crouch";
 export type RendererBackend = "webgpu" | "webgl2" | "unknown";
+export type RendererPreference = "auto" | "webgpu" | "webgl2";
 
 export interface GameSettings {
   sensitivity: number;
   invertY: boolean;
   fov: number;
   quality: QualityLevel;
+  rendererBackend: RendererPreference;
   forceWebGL: boolean;
+  shadows: boolean;
   showPerf: boolean;
   headBob: boolean;
   friendlyFire: boolean;
@@ -76,7 +79,15 @@ export interface BotHudState {
 export interface HudState {
   fps: number;
   frameMs: number;
+  cpuFrameMs: number;
+  cpuSimMs: number;
+  cpuRenderMs: number;
+  gpuMs: number | null;
+  drawCalls: number;
+  triangles: number;
+  pixelRatio: number;
   backend: RendererBackend;
+  fallbackReason: string | null;
   snapshot: PlayerSnapshot;
   mapName: string;
   tick: number;
@@ -94,7 +105,9 @@ export const DEFAULT_SETTINGS: GameSettings = {
   invertY: false,
   fov: 90,
   quality: "medium",
+  rendererBackend: "auto",
   forceWebGL: false,
+  shadows: true,
   showPerf: true,
   headBob: true,
   friendlyFire: false,

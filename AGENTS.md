@@ -13,7 +13,7 @@ Breachline is an original browser tactical FPS inspired by classic Counter-Strik
 - Preserve working features from earlier phases.
 - Do not rewrite working modules without a clear reason.
 
-Current completed phase: **Phase 8 — Deathmatch Game Mode**. The development roadmap is **paused**. Do not start Phase 9 or any later gameplay phase until it is explicitly requested. See `DEVELOPMENT.md` and `VISUAL_RECONSTRUCTION.md`.
+Current completed phase: **Phase 8 — Deathmatch Game Mode**. Latest completed work: **Phase 8.2 — Rendering Performance Investigation**. The development roadmap is **paused**. Do not start Phase 9 or any later gameplay phase until it is explicitly requested. See `DEVELOPMENT.md`, `VISUAL_RECONSTRUCTION.md`, and `PERFORMANCE.md`.
 
 ## Production visual rules
 

@@ -1,18 +1,31 @@
-import { DEFAULT_SETTINGS, type GameSettings } from "../../shared/types";
+import { DEFAULT_SETTINGS, type GameSettings, type RendererPreference } from "../../shared/types";
 import { CAMERA } from "../../shared/constants";
 import { clamp } from "../../shared/math";
 import { parseDifficulty } from "../../shared/ai";
 
 const STORAGE_KEY = "breachline.settings.v1";
 
+export function parseRendererPreference(value: unknown, forceWebGL = false): RendererPreference {
+  if (value === "webgpu" || value === "webgl2" || value === "auto") {
+    return value;
+  }
+  return forceWebGL ? "webgl2" : "auto";
+}
+
 export function sanitizeSettings(input: Partial<GameSettings> | null | undefined): GameSettings {
   const merged = { ...DEFAULT_SETTINGS, ...input };
+  const rendererBackend = parseRendererPreference(
+    input?.rendererBackend ?? (input?.forceWebGL ? "webgl2" : merged.rendererBackend),
+    Boolean(input?.forceWebGL),
+  );
   return {
     sensitivity: clamp(Number(merged.sensitivity) || DEFAULT_SETTINGS.sensitivity, 0.1, 8),
     invertY: Boolean(merged.invertY),
     fov: clamp(Number(merged.fov) || DEFAULT_SETTINGS.fov, CAMERA.minFov, CAMERA.maxFov),
     quality: merged.quality === "low" || merged.quality === "high" ? merged.quality : "medium",
-    forceWebGL: Boolean(merged.forceWebGL),
+    rendererBackend,
+    forceWebGL: rendererBackend === "webgl2",
+    shadows: merged.shadows !== false,
     showPerf: merged.showPerf !== false,
     headBob: merged.headBob !== false,
     friendlyFire: Boolean(merged.friendlyFire),

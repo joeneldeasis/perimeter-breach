@@ -1,4 +1,4 @@
-import type { BotDifficulty, GameSettings, QualityLevel } from "../shared/types";
+import type { BotDifficulty, GameSettings, QualityLevel, RendererPreference } from "../shared/types";
 
 interface SettingsPanelProps {
   settings: GameSettings;
@@ -73,13 +73,28 @@ export function SettingsPanel({ settings, onChange, onClose }: SettingsPanelProp
           </select>
         </label>
 
+        <label className="mb-4 block text-sm text-slate-300">
+          Renderer
+          <select
+            className="mt-2 w-full rounded border border-white/15 bg-[#0f1319] px-3 py-2"
+            value={settings.rendererBackend}
+            onChange={(event) =>
+              onChange({ ...settings, rendererBackend: event.target.value as RendererPreference })
+            }
+          >
+            <option value="auto">Auto — prefer stable hardware backend</option>
+            <option value="webgpu">WebGPU</option>
+            <option value="webgl2">WebGL 2</option>
+          </select>
+        </label>
+
         <label className="mb-4 flex items-center gap-2 text-sm text-slate-300">
           <input
             type="checkbox"
-            checked={settings.forceWebGL}
-            onChange={(event) => onChange({ ...settings, forceWebGL: event.target.checked })}
+            checked={settings.shadows}
+            onChange={(event) => onChange({ ...settings, shadows: event.target.checked })}
           />
-          Force WebGL 2 fallback
+          Shadows
         </label>
 
         <label className="mb-4 flex items-center gap-2 text-sm text-slate-300">

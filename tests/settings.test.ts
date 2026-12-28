@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sanitizeSettings } from "../src/engine/settings/GameSettings";
+import { parseRendererPreference, sanitizeSettings } from "../src/engine/settings/GameSettings";
 
 describe("settings", () => {
   it("clamps sensitivity and fov into playable ranges", () => {
@@ -11,6 +11,8 @@ describe("settings", () => {
     expect(settings.friendlyFire).toBe(false);
     expect(settings.developmentMode).toBe(false);
     expect(settings.botDifficulty).toBe("normal");
+    expect(settings.rendererBackend).toBe("auto");
+    expect(settings.shadows).toBe(true);
   });
 
   it("accepts the four bot difficulty levels", () => {
@@ -18,5 +20,12 @@ describe("settings", () => {
     expect(sanitizeSettings({ botDifficulty: "hard" }).botDifficulty).toBe("hard");
     expect(sanitizeSettings({ botDifficulty: "expert" }).botDifficulty).toBe("expert");
     expect(sanitizeSettings({ botDifficulty: "nightmare" as never }).botDifficulty).toBe("normal");
+  });
+
+  it("migrates the old force WebGL flag into the renderer selection setting", () => {
+    expect(parseRendererPreference(undefined, true)).toBe("webgl2");
+    expect(sanitizeSettings({ forceWebGL: true }).rendererBackend).toBe("webgl2");
+    expect(sanitizeSettings({ rendererBackend: "webgpu", forceWebGL: true }).rendererBackend).toBe("webgpu");
+    expect(sanitizeSettings({ rendererBackend: "webgl2" }).forceWebGL).toBe(true);
   });
 });

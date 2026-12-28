@@ -8,6 +8,8 @@ import type { WeaponDefinition } from "../weapons/WeaponDefinition";
 import { CharacterActor } from "./CharacterActor";
 import { TEAMS, teamForCombat, type TeamModelId } from "./CharacterCatalog";
 
+const EMPTY_IDS = new Set<string>();
+
 interface LoadedTeam {
   lods: GLTF[];
 }
@@ -62,8 +64,8 @@ export class CharacterSystem {
     camera: THREE.Camera,
     showLocalBody: boolean,
     walking: boolean,
-    firingIds: Set<string> = new Set(),
-    reloadingIds: Set<string> = new Set(),
+    firingIds: ReadonlySet<string> = EMPTY_IDS,
+    reloadingIds: ReadonlySet<string> = EMPTY_IDS,
   ): CombatantState[] {
     const seen = new Set<string>();
     const synced: CombatantState[] = [];
