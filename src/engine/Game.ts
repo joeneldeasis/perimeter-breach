@@ -654,6 +654,7 @@ export class Game {
       this.walking,
       this.ai.firingIds(),
       this.ai.reloadingIds(),
+      this.ai.aimingIds(),
     ) ?? this.combat?.combatants() ?? [];
     for (const combatant of synced) {
       this.combat?.applyAnimation(

@@ -95,6 +95,7 @@ export class CharacterSystem {
     walking: boolean,
     firingIds: ReadonlySet<string> = EMPTY_IDS,
     reloadingIds: ReadonlySet<string> = EMPTY_IDS,
+    aimingIds: ReadonlySet<string> = EMPTY_IDS,
   ): CombatantState[] {
     const seen = new Set<string>();
     const synced: CombatantState[] = [];
@@ -127,6 +128,9 @@ export class CharacterSystem {
             ? this.localFiring
             : combatant.alive && (combatant.id === "dummy-sentry" || firingIds.has(combatant.id)),
           reloading: isLocal ? this.localReloading : reloadingIds.has(combatant.id),
+          aiming: isLocal
+            ? this.localFiring
+            : combatant.alive && (aimingIds.has(combatant.id) || firingIds.has(combatant.id)),
           localForward: move.forward,
           localStrafe: move.strafe,
         },

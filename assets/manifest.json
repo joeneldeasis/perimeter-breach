@@ -40,7 +40,7 @@
       "license": "MIT",
       "attribution": "Microsoft Rocketbox Avatar Library, MIT License.",
       "textureResolution": "512",
-      "triangleCount": 8003
+      "triangleCount": 3840
     },
     {
       "id": "character.vesper",
@@ -70,7 +70,7 @@
       "license": "MIT",
       "attribution": "Microsoft Rocketbox Avatar Library, MIT License.",
       "textureResolution": "512",
-      "triangleCount": 10803
+      "triangleCount": 5184
     },
     {
       "id": "environment.large_iron_gate",

@@ -1,6 +1,6 @@
 # Breachline
 
-Breachline is an original browser-based tactical first-person shooter. The long-term target is Counter-Strike-like round play: precise movement, readable maps, authoritative multiplayer, and responsive gunplay. This repository currently contains **Phase 8: Deathmatch Game Mode** and **Phase 8.4: Production Deathmatch Map**. The development roadmap is paused. See [VISUAL_RECONSTRUCTION.md](VISUAL_RECONSTRUCTION.md) and [PERFORMANCE.md](PERFORMANCE.md).
+Breachline is an original browser-based tactical first-person shooter. The long-term target is Counter-Strike-like round play: precise movement, readable maps, authoritative multiplayer, and responsive gunplay. This repository currently contains **Phase 8: Deathmatch Game Mode**, **Phase 8.4: Production Deathmatch Map**, and **Phase 8.6: Production Character Models**. The development roadmap is paused. See [VISUAL_RECONSTRUCTION.md](VISUAL_RECONSTRUCTION.md) and [PERFORMANCE.md](PERFORMANCE.md).
 
 No Counter-Strike or other commercial game assets are used. Production models, textures, and the HDRI are licensed third-party assets listed in `assets/manifest.json`. Gameplay code, maps, UI, and weapon definitions remain original.
 
@@ -20,7 +20,7 @@ No Counter-Strike or other commercial game assets are used. Production models, t
 - First-person Kestrel heavy pistol and Needle sidearm, using the production service pistol model and licensed weapon definitions
 - Hitscan shooting, recoil, spread, reload, weapon switching, muzzle flash, shell ejection, and impact marks
 - Health, armor, hitboxes, damage falloff, death, respawn, spawn protection, hit confirmation, and a kill feed
-- Rigged Vesper and Aegis operators from the Microsoft Rocketbox library, with locomotion and combat clips, plus first-person tactical arms
+- Rigged Vesper and Aegis operators from the Microsoft Rocketbox library, with distinct tactical kits, locomotion and combat clips, character LODs, plus first-person tactical arms
 - Ten AI operators with navmesh pathing, patrol, cover, pursuit, retreat, and imperfect combat
 - Easy, Normal, Hard, and Expert bot difficulty
 - Offline free-for-all and team deathmatch with countdown, scoreboard, kill/time limits, results, and restart

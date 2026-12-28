@@ -43,8 +43,12 @@ export const REQUIRED_CHARACTER_CLIPS = [
   "jump",
   "death",
   "hold",
+  "aim",
   "shoot",
   "reload",
+  "aim_full",
+  "shoot_full",
+  "reload_full",
 ] as const;
 
 export interface DressingPlacement {

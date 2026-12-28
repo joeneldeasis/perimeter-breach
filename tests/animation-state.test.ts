@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   chooseLocomotion,
+  chooseUpper,
   createAnimationPose,
   directionSuffix,
   stepAnimation,
@@ -19,6 +20,7 @@ describe("animation state machine", () => {
         alive: true,
         firing: false,
         reloading: false,
+        aiming: false,
         localForward: 0,
         localStrafe: 0,
       }),
@@ -33,6 +35,7 @@ describe("animation state machine", () => {
         alive: true,
         firing: false,
         reloading: false,
+        aiming: false,
         localForward: 4,
         localStrafe: 0.2,
       }),
@@ -46,6 +49,7 @@ describe("animation state machine", () => {
         alive: true,
         firing: false,
         reloading: false,
+        aiming: false,
         localForward: 1,
         localStrafe: 0,
       }),
@@ -59,6 +63,7 @@ describe("animation state machine", () => {
         alive: true,
         firing: false,
         reloading: false,
+        aiming: false,
         localForward: 2,
         localStrafe: 0,
       }),
@@ -72,10 +77,28 @@ describe("animation state machine", () => {
         alive: false,
         firing: false,
         reloading: false,
+        aiming: false,
         localForward: 0,
         localStrafe: 0,
       }),
     ).toBe("death");
+  });
+
+  it("raises the weapon when a character is aiming", () => {
+    expect(
+      chooseUpper({
+        speed: 0,
+        walking: false,
+        grounded: true,
+        crouching: false,
+        alive: true,
+        firing: false,
+        reloading: false,
+        aiming: true,
+        localForward: 0,
+        localStrafe: 0,
+      }),
+    ).toBe("aim");
   });
 
   it("blends toward the next locomotion instead of snapping", () => {
@@ -90,6 +113,7 @@ describe("animation state machine", () => {
         alive: true,
         firing: true,
         reloading: false,
+        aiming: false,
         localForward: 5,
         localStrafe: 0,
       },
@@ -141,12 +165,25 @@ describe("character assets", () => {
     }
     const animBytes = readFileSync("assets/animations/rocketbox-combat.glb");
     const animJson = JSON.parse(animBytes.subarray(20, 20 + animBytes.readUInt32LE(12)).toString()) as {
-      animations?: Array<{ name: string }>;
+      animations?: Array<{
+        name: string;
+        channels?: Array<{ sampler: number; target: { path: string } }>;
+        samplers?: Array<{ input: number }>;
+      }>;
+      accessors?: Array<{ count: number }>;
     };
     const names = new Set((animJson.animations ?? []).map((clip) => clip.name));
-    for (const clip of ["idle", "walk_fwd", "run_fwd", "walk_left", "crouch_idle", "jump", "hold", "shoot", "reload", "death"]) {
+    for (const clip of ["idle", "walk_fwd", "run_fwd", "walk_left", "crouch_idle", "jump", "hold", "aim", "shoot", "reload", "death", "aim_full", "shoot_full", "reload_full"]) {
       expect(names.has(clip)).toBe(true);
     }
+    expect(rotationKeyCount(animJson, "walk_fwd")).toBeGreaterThan(20);
+    expect(rotationKeyCount(animJson, "run_fwd")).toBeGreaterThan(16);
+    expect(rotationKeyCount(animJson, "crouch_walk")).toBeGreaterThan(20);
+    expect(rotationKeyCount(animJson, "jump")).toBeGreaterThan(20);
+    const lod1 = triangleCount("assets/characters/vesper-lod1.glb");
+    const lod2 = triangleCount("assets/characters/vesper-lod2.glb");
+    expect(lod2).toBeLessThan(lod1 * 0.7);
+    expect(triangleCount("assets/characters/aegis-lod2.glb")).toBeLessThan(triangleCount("assets/characters/aegis-lod1.glb") * 0.7);
     const armBytes = readFileSync("assets/viewmodels/tactical_arms.glb");
     const armJson = JSON.parse(armBytes.subarray(20, 20 + armBytes.readUInt32LE(12)).toString()) as {
       animations?: Array<{ name: string }>;
@@ -157,3 +194,43 @@ describe("character assets", () => {
     expect(armClips.has("reload")).toBe(true);
   });
 });
+
+function rotationKeyCount(
+  json: {
+    animations?: Array<{
+      name: string;
+      channels?: Array<{ sampler: number; target: { path: string } }>;
+      samplers?: Array<{ input: number }>;
+    }>;
+    accessors?: Array<{ count: number }>;
+  },
+  clip: string,
+): number {
+  const animation = json.animations?.find((entry) => entry.name === clip);
+  let keys = 0;
+  for (const channel of animation?.channels ?? []) {
+    if (channel.target.path !== "rotation") {
+      continue;
+    }
+    const sampler = animation?.samplers?.[channel.sampler];
+    keys = Math.max(keys, json.accessors?.[sampler?.input ?? -1]?.count ?? 0);
+  }
+  return keys;
+}
+
+function triangleCount(file: string): number {
+  const bytes = readFileSync(file);
+  const jsonLength = bytes.readUInt32LE(12);
+  const json = JSON.parse(bytes.subarray(20, 20 + jsonLength).toString()) as {
+    meshes?: Array<{ primitives?: Array<{ indices?: number; attributes: { POSITION: number } }> }>;
+    accessors?: Array<{ count: number }>;
+  };
+  let triangles = 0;
+  for (const mesh of json.meshes ?? []) {
+    for (const primitive of mesh.primitives ?? []) {
+      const accessor = json.accessors?.[primitive.indices ?? primitive.attributes.POSITION];
+      triangles += (accessor?.count ?? 0) / 3;
+    }
+  }
+  return triangles;
+}

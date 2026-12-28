@@ -1,6 +1,6 @@
 # Visual reconstruction plan
 
-The Phase 1–8 gameplay roadmap is paused. Phase 8.4 added Foundry, the production deathmatch map. Foundry is the default deathmatch map. Movement Range stays a development and physics testing map and is not offered in match setup. Later reconstruction phases remain gated on explicit requests. Do not start Phase 9 until that work is explicitly requested.
+The Phase 1–8 gameplay roadmap is paused. Phase 8.4 added Foundry, the production deathmatch map. Phase 8.6 replaced placeholder bot visuals with licensed Rocketbox operators, combat animation, LODs, and hand-attached weapons. Foundry is the default deathmatch map. Movement Range stays a development and physics testing map and is not offered in match setup. Later reconstruction phases remain gated on explicit requests. Do not start Phase 9 until that work is explicitly requested.
 
 ## Screenshot finding
 
@@ -85,6 +85,10 @@ Collision can stay box- or hull-based if the visible mesh is a real environment 
 Licensed production files now live under `assets/` and are listed in `assets/manifest.json`. The runtime loads the service pistol, Rocketbox operators, first-person arms, locomotion and combat clips, industrial props, architectural pieces, ambientCG textures, and the abandoned hopper sky panorama. Missing production files fail closed.
 
 The table above is the pre-8.3 audit. Characters, hands, the pistol, map surface textures, dressing props, and the sky are no longer those placeholders. Map architecture is still the development blockout.
+
+## Phase 8.6 status
+
+Live bots now use the licensed Vesper and Aegis Rocketbox meshes. Vesper wears ACU, a helmet with goggles, a tactical vest, boots, and gloves. Aegis wears a black tactical uniform, red beret, vest, boots, and gloves. Both teams play idle, walk, run, strafe, crouch, jump, aim, shoot, reload, and death clips from `assets/animations/rocketbox-combat.glb`. Distant characters drop through two reduced LOD meshes and update animation less often. Hitboxes remain independent gameplay volumes. The unused box-placeholder files under `public/characters` were removed.
 
 Mixamo clips were not downloaded because Mixamo requires Adobe login: https://www.mixamo.com/
 Sketchfab downloads were blocked by HTTP 401 without an authenticated session: https://sketchfab.com/

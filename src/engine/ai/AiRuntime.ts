@@ -59,6 +59,16 @@ export class AiRuntime {
     return this.reloading;
   }
 
+  aimingIds(): Set<string> {
+    const aiming = new Set<string>();
+    for (const bot of this.bots) {
+      if (bot.alive && bot.engagedId) {
+        aiming.add(bot.id);
+      }
+    }
+    return aiming;
+  }
+
   botsSnapshot(): BotState[] {
     return this.bots.map((bot) => ({ ...bot, position: { ...bot.position } }));
   }

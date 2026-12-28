@@ -2,11 +2,11 @@
 
 ## Current phase
 
-**Phase 8.4 — Production Deathmatch Map** is the latest completed work. Phase 8 remains the latest gameplay phase. The development roadmap is **paused**. Do not start Phase 9 or any later gameplay phase until it is explicitly requested.
+**Phase 8.6 — Production Character Models** is the latest completed work. Phase 8 remains the latest gameplay phase. The development roadmap is **paused**. Do not start Phase 9 or any later gameplay phase until it is explicitly requested.
 
 See `PERFORMANCE.md` for the recorded benchmark results. The 60 FPS / 1080p target was not met on the Cloud Agent VM, which has no GPU and ran Chrome on SwiftShader.
 
-Phase 8.4 added Foundry, an abandoned industrial warehouse and the default deathmatch map. Movement Range stays a development and physics testing map and is not offered in match setup. See `VISUAL_RECONSTRUCTION.md` and `assets/manifest.json`.
+Phase 8.6 replaced the remaining placeholder bot visuals with licensed Rocketbox operators. Vesper wears ACU, a helmet, and a tactical vest. Aegis wears a black tactical uniform and a red beret. Both teams use the shared combat animation library, hand-attached service pistols, stride-matched locomotion, character LODs, and distance-based mixer throttling. See `VISUAL_RECONSTRUCTION.md` and `assets/manifest.json`.
 
 Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-person movement and adds a dedicated Movement Range. Phase 3 adds the data-driven map pipeline and the Sirocco desert compound. Phase 4 adds a modular hitscan weapon framework and two original pistols. Phase 5 adds health, armor, hitboxes, death, and practice targets. Phase 6 adds the Vesper and Aegis character models and animation. Phase 7 adds offline AI opponents. Phase 8 adds offline free-for-all and team deathmatch.
 
@@ -127,6 +127,16 @@ Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-p
 - Separate simplified collision, twelve spawns, and a navmesh that reaches the mezzanine
 - Static instancing for repeated modular pieces
 
+## Completed in Phase 8.6
+
+- Realistic rigged Vesper and Aegis operators with distinct tactical clothing, boots, gloves, and face coverings or faces
+- Shared skeletal clips for idle, walk, run, strafe, crouch, jump, aim, shoot, reload, and death
+- Smooth clip blending, upper-body combat overlays, and stride matching so moving bots stay planted
+- Service pistol attached to the right-hand bone, with built-in holstered pistols hidden
+- Character LOD meshes and slower mixer updates for distant bots
+- Gameplay hitboxes and AI kept independent of the visible character mesh
+- Unused box-placeholder character files removed from `public/characters`
+
 Objective rounds, multiplayer, and the Howler mix are still inactive.
 
 ## Known issues
@@ -139,6 +149,7 @@ Objective rounds, multiplayer, and the Howler mix are still inactive.
 - Sirocco is a playable architectural blockout compiled from boxes, dressed with production props, and not a final art pass.
 - Bombsites are marked in map data. Round rules and planting are not in this phase.
 - Vesper, Aegis, first-person arms, and the service pistol are licensed production GLBs under `assets/`.
+- Bot locomotion uses Rocketbox walk, run, strafe, crouch, jump, and death clips. Aim, shoot, and reload come from retargeted Quaternius pistol clips.
 - The runtime sky is the abandoned hopper terminal panorama. Float HDR PMREM is not used on the software renderer.
 - Mixamo clips were not acquired because Mixamo requires Adobe login: https://www.mixamo.com/
 - Sketchfab downloads were blocked by HTTP 401 without an authenticated session: https://sketchfab.com/

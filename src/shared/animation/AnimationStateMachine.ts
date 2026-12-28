@@ -64,6 +64,9 @@ export function chooseUpper(input: AnimationInput): UpperClip {
   if (input.firing) {
     return "shoot";
   }
+  if (input.aiming) {
+    return "aim";
+  }
   return "hold";
 }
 

@@ -81,7 +81,7 @@ Simulation is intentionally separate from rendering so the same movement, hitsca
 - Each frame, sector portals hide occluded rooms and Three.js frustum culling drops meshes outside the camera frustum.
 - Map lighting sets sky, fog, sun direction, and a shadow camera fitted to the map bounds.
 - The first-person weapon uses a separate scene and camera so world FOV and depth do not clip the gun.
-- Vesper and Aegis characters share team materials, reuse animation clips, and drop to cheaper LOD meshes with slower mixer updates at distance.
+- Vesper and Aegis characters share team materials, reuse animation clips, and drop to cheaper LOD meshes with slower mixer updates at distance. LOD switches copy the current clip time so a nearer or farther mesh does not snap back to idle.
 - Debug hitbox wireframes appear only in development mode and follow the current animated stance.
 
 ## Physics
@@ -125,7 +125,7 @@ The local player is Vesper. Practice operators remain available to combat tests.
 
 ## Characters
 
-Vesper and Aegis are rigged Rocketbox operators under `assets/characters`, with LOD meshes and shared locomotion and combat clips from `assets/animations/rocketbox-combat.glb`. First-person arms live in `assets/viewmodels/tactical_arms.glb`. `src/shared/animation` chooses clips from speed, direction, stance, air time, fire, reload, and death, then blends toward the new state. `npm run characters` verifies these files against `assets/manifest.json`.
+Vesper and Aegis are rigged Rocketbox operators under `assets/characters`, with LOD meshes and shared locomotion and combat clips from `assets/animations/rocketbox-combat.glb`. Vesper is the attack specialist in ACU, helmet, vest, boots, and gloves. Aegis is the defend specialist in a black tactical uniform, red beret, vest, boots, and gloves. First-person arms live in `assets/viewmodels/tactical_arms.glb`. `src/shared/animation` chooses clips from speed, direction, stance, air time, aim, fire, reload, and death, then blends toward the new state. Locomotion playback is scaled to authored stride speed so bots do not slide. Crouch and death poses are planted to the floor. The service pistol attaches to `Bip01 R Hand`. Hitboxes stay gameplay volumes built from pose and stance, not from the visible mesh. `npm run characters` verifies these files against `assets/manifest.json`.
 
 ## Deathmatch
 

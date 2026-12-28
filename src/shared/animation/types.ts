@@ -13,7 +13,7 @@ export type LocomotionClip =
   | "jump"
   | "death";
 
-export type UpperClip = "hold" | "shoot" | "reload";
+export type UpperClip = "hold" | "aim" | "shoot" | "reload";
 
 export interface AnimationInput {
   speed: number;
@@ -23,6 +23,7 @@ export interface AnimationInput {
   alive: boolean;
   firing: boolean;
   reloading: boolean;
+  aiming: boolean;
   localForward: number;
   localStrafe: number;
 }
