@@ -1,18 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Game } from "../engine/Game";
 import { loadSettings, saveSettings } from "../engine/settings/GameSettings";
+import { DEFAULT_MATCH_CONFIG, type MatchConfig } from "../shared/match";
 import type { GameSettings, HudState } from "../shared/types";
 import { Hud } from "./Hud";
 import { MainMenu } from "./MainMenu";
+import { MatchResults } from "./MatchResults";
+import { MatchSetup } from "./MatchSetup";
 import { PauseMenu } from "./PauseMenu";
 import { SettingsPanel } from "./SettingsPanel";
 
-type Screen = "menu" | "playing" | "paused";
+type Screen = "menu" | "setup" | "playing" | "paused";
 
 export function App() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const gameRef = useRef<Game | null>(null);
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
+  const [matchConfig, setMatchConfig] = useState<MatchConfig>(DEFAULT_MATCH_CONFIG);
   const [screen, setScreen] = useState<Screen>("menu");
   const [showSettings, setShowSettings] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -33,7 +37,7 @@ export function App() {
     setLocked(false);
   }, []);
 
-  const startGame = useCallback(async (mapId: string) => {
+  const startGame = useCallback(async (config: MatchConfig) => {
     const canvas = canvasRef.current;
     if (!canvas || loading) {
       return;
@@ -41,6 +45,7 @@ export function App() {
 
     setLoading(true);
     setError(null);
+    setMatchConfig(config);
     stopGame();
 
     try {
@@ -54,7 +59,7 @@ export function App() {
         onError: (message) => {
           setError(message);
         },
-      }, mapId);
+      }, config);
       gameRef.current = game;
       game.start();
       setScreen("playing");
@@ -62,7 +67,7 @@ export function App() {
       const message = cause instanceof Error ? cause.message : "Failed to start the renderer.";
       setError(message);
       stopGame();
-      setScreen("menu");
+      setScreen("setup");
     } finally {
       setLoading(false);
     }
@@ -79,45 +84,59 @@ export function App() {
     gameRef.current?.resume();
   };
 
+  const restart = (): void => {
+    gameRef.current?.restartMatch();
+    setScreen("playing");
+    gameRef.current?.resume();
+  };
+
   const quit = (): void => {
     stopGame();
     setScreen("menu");
   };
 
+  const matchEnded = hud?.match?.phase === "ended";
+
   return (
     <div className="relative h-full w-full bg-black">
       <canvas ref={canvasRef} className="game-canvas" />
 
-      {screen !== "menu" ? (
+      {screen !== "menu" && screen !== "setup" ? (
         <Hud hud={hud} settings={settings} locked={locked} paused={screen === "paused"} />
       ) : null}
 
       {screen === "menu" ? (
         <MainMenu
-          onPlaySirocco={() => {
-            void startGame("sirocco");
-          }}
-          onPlayDevYard={() => {
-            void startGame("dev-yard");
-          }}
-          onPlayRange={() => {
-            void startGame("movement-range");
-          }}
-          onPlayRelay={() => {
-            void startGame("relay");
-          }}
+          onPlay={() => setScreen("setup")}
           onSettings={() => setShowSettings(true)}
           loading={loading}
           error={error}
         />
       ) : null}
 
+      {screen === "setup" ? (
+        <MatchSetup
+          initial={matchConfig}
+          loading={loading}
+          error={error}
+          onStart={(config) => {
+            void startGame(config);
+          }}
+          onBack={() => setScreen("menu")}
+        />
+      ) : null}
+
       {screen === "paused" && !showSettings ? (
         <PauseMenu
           onResume={resume}
+          onRestart={restart}
           onSettings={() => setShowSettings(true)}
           onQuit={quit}
         />
+      ) : null}
+
+      {matchEnded && (screen === "playing" || screen === "paused") && hud?.match && !showSettings ? (
+        <MatchResults match={hud.match} onRestart={restart} onMenu={quit} />
       ) : null}
 
       {showSettings ? (

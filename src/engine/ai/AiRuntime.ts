@@ -12,6 +12,7 @@ import type { Vec3 } from "../../shared/math";
 import type { CombatSystem } from "../combat/CombatSystem";
 import { findNavPath, navNearestWalkable, navWorldCenter, type NavMesh } from "../maps/NavMesh";
 import type { MapSpawn } from "../maps/mapDocument";
+import { pickSpawn, teamForBot, type MatchKind } from "../../shared/match";
 import type { PhysicsWorld } from "../physics/PhysicsWorld";
 import type { WeaponDefinition } from "../weapons/WeaponDefinition";
 import type { BotState } from "./Bot";
@@ -37,6 +38,10 @@ export class AiRuntime {
   private teamMemory = new Map<string, { position: Vec3; age: number }>();
   private firing = new Set<string>();
   private reloading = new Set<string>();
+  private frozen = false;
+  private freeForAll = false;
+  private matchKind: MatchKind = "tdm";
+  private spawns: MapSpawn[] = [];
 
   get activeCount(): number {
     return this.bots.filter((bot) => bot.alive).length;
@@ -62,29 +67,32 @@ export class AiRuntime {
     weapons: WeaponDefinition[];
     difficulty: BotDifficulty;
     count?: number;
+    kind?: MatchKind;
   }): void {
     this.combat = options.combat;
     this.physics = options.physics;
     this.navmesh = options.navmesh;
     this.weapons = new Map(options.weapons.map((weapon) => [weapon.id, weapon]));
     this.difficulty = options.difficulty;
+    this.matchKind = options.kind ?? "tdm";
+    this.freeForAll = this.matchKind === "ffa";
+    this.spawns = options.spawns;
     this.bots = [];
     this.teamMemory.clear();
     this.thinkCursor = 0;
-    const count = Math.max(BOT_COUNT, options.count ?? BOT_COUNT);
-    const attackSpawns = options.spawns.filter((spawn) => spawn.team === "attack" || spawn.team === "range");
-    const defendSpawns = options.spawns.filter((spawn) => spawn.team === "defend");
-    const fallback = options.spawns[0];
+    this.frozen = false;
+    const count = Math.max(0, Math.min(16, options.count ?? BOT_COUNT));
+    const occupied: Array<{ x: number; z: number }> = [];
 
     for (let i = 0; i < count; i += 1) {
-      const team = i < Math.ceil(count / 2) ? "attack" : "defend";
-      const pool = team === "attack" ? attackSpawns : defendSpawns.length > 0 ? defendSpawns : attackSpawns;
-      const spawn = pool[i % Math.max(1, pool.length)] ?? fallback;
-      const offset = ((i % 5) - 2) * 1.05;
+      const team = teamForBot(i, count, this.matchKind);
+      const spawn = pickSpawn(options.spawns, this.matchKind, team, occupied);
+      occupied.push({ x: spawn.position[0], z: spawn.position[2] });
+      const offset = ((i % 5) - 2) * 0.85;
       const position = this.clampToNav({
         x: spawn.position[0] + offset,
         y: spawn.position[1],
-        z: spawn.position[2] + (team === "attack" ? -1.2 : 1.2),
+        z: spawn.position[2] + (team === "attack" ? -0.8 : 0.8),
       });
       const weapon = options.weapons[i % Math.max(1, options.weapons.length)] ?? options.weapons[0];
       const bot: BotState = {
@@ -134,6 +142,10 @@ export class AiRuntime {
     this.difficulty = difficulty;
   }
 
+  setFrozen(frozen: boolean): void {
+    this.frozen = frozen;
+  }
+
   update(dt: number): void {
     this.lastThinkCount = 0;
     if (!this.combat || !this.physics || !this.navmesh || this.bots.length === 0) {
@@ -154,9 +166,11 @@ export class AiRuntime {
         bot.reactionTimer = Math.max(0, bot.reactionTimer - dt);
       }
       if (!bot.alive) {
-        bot.respawnTimer -= dt;
-        if (bot.respawnTimer <= 0) {
-          this.respawn(bot);
+        if (!this.frozen) {
+          bot.respawnTimer -= dt;
+          if (bot.respawnTimer <= 0) {
+            this.respawn(bot);
+          }
         }
         continue;
       }
@@ -171,12 +185,14 @@ export class AiRuntime {
       }
     }
 
-    for (let n = 0; n < THINK_BUDGET; n += 1) {
-      const bot = this.bots[this.thinkCursor % this.bots.length];
-      this.thinkCursor += 1;
-      if (bot?.alive) {
-        this.think(bot, combatants);
-        this.lastThinkCount += 1;
+    if (!this.frozen) {
+      for (let n = 0; n < THINK_BUDGET; n += 1) {
+        const bot = this.bots[this.thinkCursor % this.bots.length];
+        this.thinkCursor += 1;
+        if (bot?.alive) {
+          this.think(bot, combatants);
+          this.lastThinkCount += 1;
+        }
       }
     }
 
@@ -184,7 +200,9 @@ export class AiRuntime {
       if (!bot.alive) {
         continue;
       }
-      this.act(bot, dt);
+      if (!this.frozen) {
+        this.act(bot, dt);
+      }
       this.combat.setCombatantPose(bot.id, bot.position, bot.yaw, "stand");
     }
   }
@@ -223,7 +241,7 @@ export class AiRuntime {
       };
     });
 
-    const targetId = selectTarget(bot.id, bot.team, bot.position, visible);
+    const targetId = selectTarget(bot.id, bot.team, bot.position, visible, this.freeForAll);
     const target = visible.find((entry) => entry.id === targetId) ?? null;
     if (target?.visible) {
       if (bot.engagedId !== target.id) {
@@ -487,6 +505,18 @@ export class AiRuntime {
       return;
     }
     const weapon = this.weapons.get(bot.weaponId);
+    const occupied = this.bots
+      .filter((entry) => entry.alive && entry.id !== bot.id)
+      .map((entry) => ({ x: entry.position.x, z: entry.position.z }));
+    const spawn = this.spawns.length > 0 ? pickSpawn(this.spawns, this.matchKind, bot.team, occupied) : null;
+    if (spawn) {
+      bot.spawn = this.clampToNav({
+        x: spawn.position[0],
+        y: spawn.position[1],
+        z: spawn.position[2],
+      });
+      bot.spawnYaw = spawn.yaw;
+    }
     bot.alive = true;
     bot.health = 100;
     bot.position = { ...bot.spawn };

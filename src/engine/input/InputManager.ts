@@ -16,6 +16,7 @@ const GAME_CODES = new Set([
   "Digit2",
   "Escape",
   "F3",
+  "Tab",
 ]);
 
 export class InputManager {

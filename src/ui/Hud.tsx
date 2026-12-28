@@ -1,4 +1,5 @@
 import type { GameSettings, HudState } from "../shared/types";
+import { Scoreboard } from "./Scoreboard";
 
 interface HudProps {
   hud: HudState | null;
@@ -36,11 +37,34 @@ export function Hud({ hud, settings, locked, paused }: HudProps) {
         </div>
       ) : null}
 
-      {hud?.bots ? (
+      {hud?.match ? (
+        <div className="absolute left-1/2 top-4 -translate-x-1/2 rounded bg-black/50 px-3 py-1 text-center font-mono text-xs uppercase tracking-[0.18em] text-amber-100">
+          <div>
+            {hud.match.kind === "ffa"
+              ? `FFA · ${formatTime(hud.match.timeLeft)} · ${hud.match.localKills}/${hud.match.localDeaths}`
+              : `TDM · ${formatTime(hud.match.timeLeft)} · Vesper ${
+                  hud.match.teamScores.find((entry) => entry.team === "attack")?.kills ?? 0
+                } · Aegis ${hud.match.teamScores.find((entry) => entry.team === "defend")?.kills ?? 0}`}
+          </div>
+          {hud.bots ? (
+            <div className="mt-1 text-[10px] tracking-[0.16em] text-slate-300">
+              Bots {hud.bots.active}/{hud.bots.total} · {hud.bots.difficulty}
+            </div>
+          ) : null}
+        </div>
+      ) : hud?.bots ? (
         <div className="absolute left-1/2 top-4 -translate-x-1/2 rounded bg-black/50 px-3 py-1 font-mono text-xs uppercase tracking-[0.18em] text-amber-100">
           Bots {hud.bots.active}/{hud.bots.total} · {hud.bots.difficulty}
         </div>
       ) : null}
+
+      {hud?.match?.phase === "countdown" ? (
+        <div className="absolute left-1/2 top-1/3 -translate-x-1/2 text-5xl font-semibold text-amber-200">
+          {Math.max(1, Math.ceil(hud.match.countdown))}
+        </div>
+      ) : null}
+
+      {hud?.scoreboard && hud.match && hud.match.phase !== "ended" ? <Scoreboard match={hud.match} /> : null}
 
       {hud?.combat ? (
         <div className="absolute bottom-6 left-6 rounded bg-black/50 px-4 py-2 font-mono text-slate-100">
@@ -97,4 +121,11 @@ export function Hud({ hud, settings, locked, paused }: HudProps) {
       ) : null}
     </div>
   );
+}
+
+function formatTime(seconds: number): string {
+  const whole = Math.max(0, Math.ceil(seconds));
+  const minutes = Math.floor(whole / 60);
+  const rest = whole % 60;
+  return `${minutes}:${rest.toString().padStart(2, "0")}`;
 }

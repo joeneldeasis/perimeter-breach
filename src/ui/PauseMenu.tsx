@@ -1,10 +1,11 @@
 interface PauseMenuProps {
   onResume: () => void;
+  onRestart: () => void;
   onSettings: () => void;
   onQuit: () => void;
 }
 
-export function PauseMenu({ onResume, onSettings, onQuit }: PauseMenuProps) {
+export function PauseMenu({ onResume, onRestart, onSettings, onQuit }: PauseMenuProps) {
   return (
     <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/55">
       <div className="w-80 rounded-xl border border-white/10 bg-[#141820] p-6">
@@ -19,6 +20,13 @@ export function PauseMenu({ onResume, onSettings, onQuit }: PauseMenuProps) {
           </button>
           <button
             className="rounded border border-white/15 px-4 py-2 text-sm text-slate-100"
+            onClick={onRestart}
+            type="button"
+          >
+            Restart match
+          </button>
+          <button
+            className="rounded border border-white/15 px-4 py-2 text-sm text-slate-100"
             onClick={onSettings}
             type="button"
           >
@@ -29,7 +37,7 @@ export function PauseMenu({ onResume, onSettings, onQuit }: PauseMenuProps) {
             onClick={onQuit}
             type="button"
           >
-            Leave range
+            Return to main menu
           </button>
         </div>
       </div>

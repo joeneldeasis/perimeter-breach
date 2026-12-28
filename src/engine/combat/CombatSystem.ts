@@ -24,6 +24,7 @@ import {
 const RESPAWN_SECONDS = 3;
 const TARGET_RESPAWN_SECONDS = 2.4;
 const SPAWN_PROTECTION_SECONDS = 6;
+const MATCH_SPAWN_PROTECTION_SECONDS = 2.5;
 const SENTRY_INTERVAL = 1.55;
 const HIT_CONFIRM_SECONDS = 0.18;
 
@@ -36,7 +37,10 @@ export type CombatMode = "practice" | "bots";
 
 export class CombatSystem {
   friendlyFire = false;
+  freeForAll = false;
+  combatEnabled = true;
   readonly mode: CombatMode;
+  private spawnProtectionSeconds = SPAWN_PROTECTION_SECONDS;
   private local: CombatantState;
   private targets = new Map<string, CombatantState>();
   private targetDefs = new Map<string, PracticeTargetDef>();
@@ -68,7 +72,43 @@ export class CombatSystem {
     });
     if (mode === "practice") {
       this.spawnTargets(spawn.position, spawn.yaw);
+    } else {
+      this.spawnProtectionSeconds = MATCH_SPAWN_PROTECTION_SECONDS;
+      this.local.spawnProtection = MATCH_SPAWN_PROTECTION_SECONDS;
     }
+  }
+
+  setFreeForAll(enabled: boolean): void {
+    this.freeForAll = enabled;
+  }
+
+  setCombatEnabled(enabled: boolean): void {
+    this.combatEnabled = enabled;
+  }
+
+  setLocalSpawn(spawn: { position: Vec3; yaw: number }): void {
+    this.spawn = spawn;
+  }
+
+  clearTargets(): void {
+    this.targets.clear();
+    this.targetDefs.clear();
+    this.targetRespawn.clear();
+  }
+
+  resetLocal(): void {
+    this.local = createCombatant({
+      id: "local",
+      name: "You",
+      team: "attack",
+      pose: { position: this.spawn.position, yaw: this.spawn.yaw, stance: "stand" },
+      spawnProtection: this.spawnProtectionSeconds,
+    });
+    this.pendingRespawn = true;
+    this.deathPosition = null;
+    this.respawnTimer = 0;
+    this.killFeed = [];
+    this.damageLog = [];
   }
 
   setFriendlyFire(enabled: boolean): void {
@@ -243,6 +283,9 @@ export class CombatSystem {
     }
 
     if (!this.local.alive) {
+      if (!this.combatEnabled) {
+        return;
+      }
       this.respawnTimer -= dt;
       if (this.respawnTimer <= 0) {
         this.respawnLocal();
@@ -278,7 +321,7 @@ export class CombatSystem {
     worldDistance: number | null;
   }): CombatShotResult {
     const attacker = this.find(options.attackerId);
-    if (!attacker) {
+    if (!attacker || !this.combatEnabled) {
       return { damage: null, hitPoint: null };
     }
     const hit = resolveCharacterHit(
@@ -303,7 +346,7 @@ export class CombatSystem {
       profile: options.profile,
       zone: hit.zone,
       distance: hit.distance,
-      friendlyFire: this.friendlyFire,
+      friendlyFire: this.friendlyFire || this.freeForAll,
     });
     this.replace(result.victim);
     this.damageLog.push(result.event);
@@ -403,7 +446,7 @@ export class CombatSystem {
       name: "You",
       team: "attack",
       pose: { position: this.spawn.position, yaw: this.spawn.yaw, stance: "stand" },
-      spawnProtection: SPAWN_PROTECTION_SECONDS,
+      spawnProtection: this.spawnProtectionSeconds,
     });
     this.pendingRespawn = true;
   }

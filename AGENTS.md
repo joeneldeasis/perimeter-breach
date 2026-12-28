@@ -13,13 +13,13 @@ Breachline is an original browser tactical FPS inspired by classic Counter-Strik
 - Preserve working features from earlier phases.
 - Do not rewrite working modules without a clear reason.
 
-Current completed phase: **Phase 7 — AI-Controlled Opponents**. See `DEVELOPMENT.md`.
+Current completed phase: **Phase 8 — Deathmatch Game Mode**. See `DEVELOPMENT.md`.
 
 ## Architecture rules
 
 - Keep the game modular. Do not collapse the runtime into one file.
 - React is for UI. Simulation, physics, and rendering stay in `src/engine`.
-- Shared constants, movement math, combat math, animation state, and bot decision math must remain usable by a future authoritative server.
+- Shared constants, movement math, combat math, animation state, bot decision math, and deathmatch scoring must remain usable by a future authoritative server.
 - Prefer original procedural or properly licensed assets.
 - Avoid new dependencies unless they are required by the requested phase.
 - Keep weapon stats in external definitions under `public/weapons`. Do not hardcode a single gun into the renderer.

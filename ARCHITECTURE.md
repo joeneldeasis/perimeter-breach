@@ -25,7 +25,7 @@ src/
     net/                   Offline session boundary
     ai/                    Bot runtime, line of sight, navigation following
     maps/                  Map registry, document maps, GLB loading, navmesh and A* paths
-    modes/                 Local range mode
+    modes/                 Deathmatch rules, countdown, scoring, and results
     world/                 Brush data and map builder
     assets/                glTF, texture, and JSON loading
     settings/              Persistent client settings
@@ -34,6 +34,7 @@ src/
   shared/combat/           Hitboxes, falloff, armor, damage events, kill attribution
   shared/animation/        Locomotion and upper-body animation state machine
   shared/ai/               Difficulty profiles, targeting, and modular bot behaviors
+  shared/match/            Deathmatch config, spawn selection, scoring, and winners
 public/
   weapons/                 External weapon definitions and the default loadout
   characters/              Original rigged Vesper, Aegis, and first-person hand GLBs
@@ -111,10 +112,14 @@ The local player is Vesper. Practice operators remain available to combat tests.
 
 `scripts/build-characters.ts` writes original skinned GLBs for Vesper, Aegis, and first-person hands. Each team model ships idle, directional walk and run, crouch, jump, hold, shoot, reload, and death clips. The rest pose is weapon-ready, so characters do not appear in T-pose. `src/shared/animation` chooses clips from speed, direction, stance, air time, fire, reload, and death, then blends toward the new state.
 
+## Deathmatch
+
+`DeathmatchMode` owns the offline match lifecycle: countdown, live play, kill or time limit, winner, and restart. Free-for-all treats every operator as hostile. Team deathmatch keeps Vesper and Aegis sides and scores team kills. Spawns are chosen from valid map points, preferring positions farther from living opponents. The scoreboard, results screen, pause restart, and return to menu all run without reloading the page.
+
 ## UI
 
 React does not run the game loop. `App` creates and disposes a `Game` instance, then renders overlays from HUD snapshots. Settings persist in `localStorage`. Boot and runtime errors surface in the menu.
 
 ## Future server boundary
 
-Shared constants, movement math, combat math, animation state, and bot decision math live under `src/shared` so a Colyseus room can import them without pulling Three.js or React. Rounds and multiplayer remain later-phase work.
+Shared constants, movement math, combat math, animation state, bot decision math, and deathmatch scoring live under `src/shared` so a Colyseus room can import them without pulling Three.js or React. Objective rounds and multiplayer remain later-phase work.

@@ -1,4 +1,5 @@
 import type { Vec3 } from "./math";
+import type { MatchHudState } from "./match";
 
 export type QualityLevel = "low" | "medium" | "high";
 export type BotDifficulty = "easy" | "normal" | "hard" | "expert";
@@ -84,6 +85,8 @@ export interface HudState {
   weapon: WeaponHudState | null;
   combat: CombatHudState | null;
   bots: BotHudState | null;
+  match: MatchHudState | null;
+  scoreboard: boolean;
 }
 
 export const DEFAULT_SETTINGS: GameSettings = {

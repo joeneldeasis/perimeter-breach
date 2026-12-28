@@ -9,7 +9,7 @@ interface SettingsPanelProps {
 export function SettingsPanel({ settings, onChange, onClose }: SettingsPanelProps) {
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/70 p-6">
-      <div className="w-full max-w-lg rounded-xl border border-white/10 bg-[#141820] p-6 shadow-2xl">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-white/10 bg-[#141820] p-6 shadow-2xl">
         <div className="mb-5 flex items-center justify-between">
           <h2 className="text-xl font-semibold tracking-wide text-amber-200">Settings</h2>
           <button

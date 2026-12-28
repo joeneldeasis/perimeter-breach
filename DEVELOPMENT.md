@@ -2,9 +2,9 @@
 
 ## Current phase
 
-**Phase 7 — AI-Controlled Opponents** is the latest completed phase. Later phases must not start until they are explicitly requested.
+**Phase 8 — Deathmatch Game Mode** is the latest completed phase. Later phases must not start until they are explicitly requested.
 
-Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-person movement and adds a dedicated Movement Range. Phase 3 adds the data-driven map pipeline and the Sirocco desert compound. Phase 4 adds a modular hitscan weapon framework and two original pistols. Phase 5 adds health, armor, hitboxes, death, and practice targets. Phase 6 adds the Vesper and Aegis character models and animation. Phase 7 adds offline AI opponents.
+Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-person movement and adds a dedicated Movement Range. Phase 3 adds the data-driven map pipeline and the Sirocco desert compound. Phase 4 adds a modular hitscan weapon framework and two original pistols. Phase 5 adds health, armor, hitboxes, death, and practice targets. Phase 6 adds the Vesper and Aegis character models and animation. Phase 7 adds offline AI opponents. Phase 8 adds offline free-for-all and team deathmatch.
 
 ## Completed in Phase 1
 
@@ -95,7 +95,16 @@ Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-p
 - Ten active bots in live sessions
 - Round-robin thinking so expensive perception and pathing stay within a per-tick budget
 
-Rounds, multiplayer, and the Howler mix are still inactive.
+## Completed in Phase 8
+
+- Free-for-all and team deathmatch
+- Configurable map, bot count, bot difficulty, match duration, kill limit, and available weapons
+- Match countdown, automatic respawn, and randomized valid spawn selection
+- Bot population kept at the configured count
+- Kill/death tracking, scoreboard, match results, and winner determination
+- Restart match, pause menu, and return to main menu without refreshing the browser
+
+Objective rounds, multiplayer, and the Howler mix are still inactive.
 
 ## Known issues
 
@@ -115,10 +124,10 @@ Rounds, multiplayer, and the Howler mix are still inactive.
 
 These are planned, not started:
 
-1. **Phase 8 — Round game:** buy/loadout, original objective rules, round timer, win conditions.
-2. **Phase 9 — Authoritative multiplayer:** Colyseus rooms, client prediction, interpolation, lag compensation.
-3. **Phase 10 — Audio and presentation:** Howler mix, footsteps audio, original weapon sounds, improved lighting and glTF art.
-4. **Phase 11 — Content and performance:** additional original maps, settings polish, GPU budget on AMD/Intel iGPUs.
+1. **Phase 9 — Round game:** buy/loadout, original objective rules, round timer, win conditions.
+2. **Phase 10 — Authoritative multiplayer:** Colyseus rooms, client prediction, interpolation, lag compensation.
+3. **Phase 11 — Audio and presentation:** Howler mix, footsteps audio, original weapon sounds, improved lighting and glTF art.
+4. **Phase 12 — Content and performance:** additional original maps, settings polish, GPU budget on AMD/Intel iGPUs.
 
 ## Verification
 
@@ -130,4 +139,4 @@ npm test
 npm run build
 ```
 
-Then play Dev Yard or Sirocco: confirm ten bots spawn, patrol, and fight without seeing through walls. Change bot difficulty in Settings and confirm Easy bots react more slowly than Expert. Fire, reload, crouch, jump, die, and respawn. Enable development mode to see hitboxes follow crouch and death. Rebuild map assets with `npm run maps` and character assets with `npm run characters` after changing those sources.
+Then play a deathmatch: open match setup, start a short Dev Yard match, wait through the countdown, fight bots, hold Tab for the scoreboard, finish on the timer or kill limit, restart, and return to the menu without refreshing. Rebuild map assets with `npm run maps` and character assets with `npm run characters` after changing those sources.

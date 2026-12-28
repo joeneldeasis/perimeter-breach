@@ -7,11 +7,15 @@ interface WeaponLoadoutFile {
 
 export async function loadWeaponLoadout(assets: AssetManager): Promise<WeaponDefinition[]> {
   const loadout = await assets.loadJson<WeaponLoadoutFile>("/weapons/loadout.json");
-  if (!Array.isArray(loadout.weapons) || loadout.weapons.length === 0) {
+  return loadWeapons(assets, loadout.weapons);
+}
+
+export async function loadWeapons(assets: AssetManager, ids: string[]): Promise<WeaponDefinition[]> {
+  if (!Array.isArray(ids) || ids.length === 0) {
     throw new Error("Weapon loadout must list at least one weapon id.");
   }
   const definitions: WeaponDefinition[] = [];
-  for (const id of loadout.weapons) {
+  for (const id of ids) {
     const raw = await assets.loadJson<unknown>(`/weapons/${id}.json`);
     definitions.push(parseWeaponDefinition(raw));
   }

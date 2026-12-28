@@ -50,10 +50,11 @@ export function selectTarget(
   selfTeam: CombatTeam,
   selfPosition: Vec3,
   candidates: Array<{ id: string; team: CombatTeam; alive: boolean; position: Vec3; visible: boolean }>,
+  freeForAll = false,
 ): string | null {
   let best: { id: string; score: number } | null = null;
   for (const candidate of candidates) {
-    if (!candidate.alive || candidate.id === selfId || candidate.team === selfTeam) {
+    if (!candidate.alive || candidate.id === selfId || (!freeForAll && candidate.team === selfTeam)) {
       continue;
     }
     const distance = Math.hypot(

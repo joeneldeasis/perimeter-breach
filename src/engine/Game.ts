@@ -1,4 +1,5 @@
 import { PLAYER } from "../shared/constants";
+import { pickSpawn, sanitizeMatchConfig, type MatchConfig } from "../shared/match";
 import type { FootstepEvent, GameSettings, HudState, RendererBackend } from "../shared/types";
 import { AiRuntime } from "./ai/AiRuntime";
 import { AssetManager } from "./assets/AssetManager";
@@ -9,8 +10,8 @@ import { RenderLoop } from "./core/RenderLoop";
 import { SimulationLoop } from "./core/SimulationLoop";
 import { PerfMonitor } from "./debug/PerfMonitor";
 import { InputManager } from "./input/InputManager";
-import { chooseSpawn, loadMap, type LoadedMap } from "./maps/MapLoader";
-import { RangeMode } from "./modes/RangeMode";
+import { loadMap, type LoadedMap } from "./maps/MapLoader";
+import { DeathmatchMode } from "./modes/DeathmatchMode";
 import { NetworkRuntime } from "./net/NetworkRuntime";
 import { PhysicsWorld } from "./physics/PhysicsWorld";
 import { FirstPersonCamera } from "./player/FirstPersonCamera";
@@ -23,7 +24,7 @@ import { CombatSystem, eyeFromPose } from "./combat/CombatSystem";
 import { HitboxDebug } from "./combat/HitboxDebug";
 import { lookDirection } from "./weapons/ballistics";
 import { Viewmodel } from "./weapons/Viewmodel";
-import { loadWeaponLoadout } from "./weapons/WeaponCatalog";
+import { loadWeapons } from "./weapons/WeaponCatalog";
 import { WeaponEffects } from "./weapons/WeaponEffects";
 import { WeaponSystem } from "./weapons/WeaponSystem";
 
@@ -67,7 +68,9 @@ export class Game {
   private readonly audio = new AudioEngine();
   private readonly network = new NetworkRuntime();
   private readonly ai = new AiRuntime();
-  private readonly mode: RangeMode;
+  private readonly mode: DeathmatchMode;
+  private matchConfig: MatchConfig;
+  private weaponDefinitions: Awaited<ReturnType<typeof loadWeapons>> = [];
   private unsubscribeFootsteps: (() => void) | null = null;
   private readonly errors: ErrorHandler;
   private capabilities: GraphicsCapabilities | null = null;
@@ -86,12 +89,13 @@ export class Game {
     canvas: HTMLCanvasElement,
     settings: GameSettings,
     callbacks: GameCallbacks,
-    mapId: string,
+    matchConfig: MatchConfig,
   ) {
     this.canvas = canvas;
     this.settings = settings;
     this.callbacks = callbacks;
-    this.mode = new RangeMode(mapId);
+    this.matchConfig = sanitizeMatchConfig(matchConfig);
+    this.mode = new DeathmatchMode(this.matchConfig);
     this.errors = new ErrorHandler((message) => {
       this.callbacks.onError?.(message);
     });
@@ -101,11 +105,44 @@ export class Game {
     canvas: HTMLCanvasElement,
     settings: GameSettings,
     callbacks: GameCallbacks,
-    mapId = "relay",
+    matchConfig: MatchConfig,
   ): Promise<Game> {
-    const game = new Game(canvas, settings, callbacks, mapId);
+    const game = new Game(canvas, settings, callbacks, matchConfig);
     await game.boot();
     return game;
+  }
+
+  restartMatch(): void {
+    if (this.disposed || !this.builtMap || !this.physics || !this.combat || !this.player || !this.fpCamera) {
+      return;
+    }
+    this.combat.clearTargets();
+    this.ai.dispose();
+    const spawn = this.chooseMatchSpawn();
+    this.spawnPose = spawn;
+    this.combat.setLocalSpawn(spawn);
+    this.combat.resetLocal();
+    this.combat.setFreeForAll(this.matchConfig.kind === "ffa");
+    this.combat.setCombatEnabled(false);
+    this.player.respawn(spawn.position);
+    this.weapons.refill();
+    this.fpCamera.yaw = spawn.yaw;
+    this.fpCamera.pitch = 0;
+    if (this.builtMap.navmesh) {
+      this.ai.start({
+        combat: this.combat,
+        physics: this.physics,
+        navmesh: this.builtMap.navmesh,
+        spawns: this.builtMap.spawns,
+        weapons: this.weaponDefinitions,
+        difficulty: this.matchConfig.botDifficulty,
+        count: this.matchConfig.botCount,
+        kind: this.matchConfig.kind,
+      });
+    }
+    this.mode.start();
+    this.mode.seed(this.combat.combatants());
+    this.ai.setFrozen(true);
   }
 
   getBackend(): RendererBackend {
@@ -117,7 +154,7 @@ export class Game {
     this.fpCamera?.setFov(settings.fov);
     this.player?.setHeadBobEnabled(settings.headBob);
     this.combat?.setFriendlyFire(settings.friendlyFire);
-    this.ai.setDifficulty(settings.botDifficulty);
+    this.ai.setDifficulty(this.matchConfig.botDifficulty);
   }
 
   start(): void {
@@ -181,6 +218,18 @@ export class Game {
     this.mode.dispose();
   }
 
+  private chooseMatchSpawn(): { position: { x: number; y: number; z: number }; yaw: number } {
+    const spawns = this.builtMap?.spawns ?? [];
+    const occupied = (this.combat?.combatants() ?? [])
+      .filter((combatant) => combatant.id !== "local" && combatant.alive)
+      .map((combatant) => ({ x: combatant.pose.position.x, z: combatant.pose.position.z }));
+    const spawn = pickSpawn(spawns, this.matchConfig.kind, "attack", occupied);
+    return {
+      position: { x: spawn.position[0], y: spawn.position[1], z: spawn.position[2] },
+      yaw: spawn.yaw,
+    };
+  }
+
   private async boot(): Promise<void> {
     this.capabilities = detectGraphicsCapabilities(this.settings.forceWebGL);
     const handle = await createRenderer(
@@ -195,7 +244,7 @@ export class Game {
     const physics = await PhysicsWorld.create();
     this.physics = physics;
 
-    this.builtMap = await loadMap(this.mode.mapId, physics, this.assets);
+    this.builtMap = await loadMap(this.matchConfig.mapId, physics, this.assets);
     const lighting = this.builtMap.document
       ? {
           ...this.builtMap.document.lighting,
@@ -216,13 +265,15 @@ export class Game {
     this.scenes.add(this.characters.group);
     this.scenes.add(this.hitboxes.group);
 
-    const spawn = chooseSpawn(this.builtMap.spawns);
-    this.spawnPose = {
-      position: { x: spawn.position[0], y: spawn.position[1], z: spawn.position[2] },
-      yaw: spawn.yaw,
-    };
+    const spawn = this.chooseMatchSpawn();
+    this.spawnPose = spawn;
     this.combat = new CombatSystem(this.spawnPose, "bots");
     this.combat.setFriendlyFire(this.settings.friendlyFire);
+    this.combat.setFreeForAll(this.matchConfig.kind === "ffa");
+    this.combat.setCombatEnabled(false);
+    this.combat.onKillEvent((event) => {
+      this.mode.recordKill(event);
+    });
     this.combat.onDamageEvent((event) => {
       if (event.victimId === "local" && event.healthDamage > 0) {
         this.audio.playCombat("hurt");
@@ -231,11 +282,7 @@ export class Game {
         this.audio.playCombat(event.killed ? "kill" : event.headshot ? "headshot" : "hit");
       }
     });
-    this.player = new PlayerController(physics, {
-      x: spawn.position[0],
-      y: spawn.position[1],
-      z: spawn.position[2],
-    });
+    this.player = new PlayerController(physics, spawn.position);
     this.player.setHeadBobEnabled(this.settings.headBob);
     this.unsubscribeFootsteps = this.player.onFootstep((event) => {
       this.callbacks.onFootstep?.(event);
@@ -244,17 +291,15 @@ export class Game {
     const aspect = Math.max(1, this.canvas.clientWidth) / Math.max(1, this.canvas.clientHeight);
     this.fpCamera = new FirstPersonCamera(aspect, this.settings.fov);
     this.fpCamera.yaw = spawn.yaw;
-    this.fpCamera.sync(
-      { x: spawn.position[0], y: spawn.position[1], z: spawn.position[2] },
-      PLAYER.standEye,
-    );
+    this.fpCamera.sync(spawn.position, PLAYER.standEye);
     this.viewmodel = new Viewmodel(aspect);
     const hands = this.characters.handsAsset();
     if (hands) {
       this.viewmodel.attachHands(hands);
     }
 
-    const definitions = await loadWeaponLoadout(this.assets);
+    const definitions = await loadWeapons(this.assets, this.matchConfig.weaponIds);
+    this.weaponDefinitions = definitions;
     this.weapons.load(definitions);
     this.combat.setWeapons(definitions);
     this.characters.setWeapon(definitions[0] ?? null);
@@ -265,9 +310,13 @@ export class Game {
         navmesh: this.builtMap.navmesh,
         spawns: this.builtMap.spawns,
         weapons: definitions,
-        difficulty: this.settings.botDifficulty,
+        difficulty: this.matchConfig.botDifficulty,
+        count: this.matchConfig.botCount,
+        kind: this.matchConfig.kind,
       });
     }
+    this.mode.seed(this.combat.combatants());
+    this.ai.setFrozen(true);
     this.weapons.onSound((kind) => {
       this.audio.playWeapon(kind);
     });
@@ -319,7 +368,10 @@ export class Game {
       return;
     }
     const locked = this.input.pointerLocked;
-    const playing = locked && !this.paused;
+    const live = this.mode.live;
+    const playing = locked && !this.paused && live;
+    this.combat?.setCombatEnabled(live);
+    this.ai.setFrozen(!live);
     const intent = playing
       ? this.input.consumeMoveIntent()
       : {
@@ -331,11 +383,15 @@ export class Game {
         };
     this.walking = intent.walk;
     const alive = this.combat?.localAlive() ?? true;
-    this.player.tick(alive ? intent : { ...intent, forward: 0, strafe: 0, jump: false }, this.fpCamera.yaw);
+    this.player.tick(alive && live ? intent : { ...intent, forward: 0, strafe: 0, jump: false }, this.fpCamera.yaw);
     const tickDt = 1 / ENGINE_CONFIG.tickRate;
     const weaponIntent = this.input.consumeWeaponIntent();
     const snapshot = this.player.snapshot(this.fpCamera.yaw, this.fpCamera.pitch, 1);
     this.combat?.syncLocalPose(snapshot.position, snapshot.yaw, snapshot.stance);
+    if (live && this.combat && !this.combat.localAlive()) {
+      const nextSpawn = this.chooseMatchSpawn();
+      this.combat.setLocalSpawn(nextSpawn);
+    }
     this.combat?.tick(
       tickDt,
       this.physics,
@@ -388,8 +444,12 @@ export class Game {
       this.callbacks.onPointerLock(locked);
     }
 
+    if (this.mode.phase === "ended" && this.input.pointerLocked) {
+      this.input.exitLock();
+    }
+
     const alive = this.combat?.localAlive() ?? true;
-    if (!this.paused && locked && alive) {
+    if (!this.paused && locked && alive && this.mode.phase !== "ended") {
       const look = this.input.consumeLook();
       this.lookDx = look.dx;
       this.lookDy = look.dy;
@@ -462,7 +522,7 @@ export class Game {
         frameMs: this.perf.frameMs,
         backend: this.backend,
         snapshot,
-        mapName: this.builtMap?.name ?? this.mode.mapId,
+        mapName: this.builtMap?.name ?? this.matchConfig.mapId,
         tick: this.simulation.tick,
         webgpu: this.capabilities?.webgpu ?? false,
         webgl2: this.capabilities?.webgl2 ?? false,
@@ -473,9 +533,11 @@ export class Game {
             ? {
                 active: this.ai.activeCount,
                 total: this.ai.agentCount,
-                difficulty: this.settings.botDifficulty,
+                difficulty: this.matchConfig.botDifficulty,
               }
             : null,
+        match: this.mode.hud(),
+        scoreboard: this.input.wasPressed("Tab") || this.mode.phase === "ended",
       });
     }
   };
