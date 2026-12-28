@@ -2,7 +2,9 @@
 
 ## Current phase
 
-**Phase 8 — Deathmatch Game Mode** is the latest completed phase. Later phases must not start until they are explicitly requested.
+**Phase 8 — Deathmatch Game Mode** is the latest completed phase. The development roadmap is **paused**. Do not start Phase 9 or any later gameplay phase until it is explicitly requested.
+
+The current visual presentation is below the production target. See `VISUAL_RECONSTRUCTION.md` for the audit, the mandatory production rules, and the reconstruction plan. Visual reconstruction itself must not start until it is explicitly requested.
 
 Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-person movement and adds a dedicated Movement Range. Phase 3 adds the data-driven map pipeline and the Sirocco desert compound. Phase 4 adds a modular hitscan weapon framework and two original pistols. Phase 5 adds health, armor, hitboxes, death, and practice targets. Phase 6 adds the Vesper and Aegis character models and animation. Phase 7 adds offline AI opponents. Phase 8 adds offline free-for-all and team deathmatch.
 
@@ -108,10 +110,17 @@ Objective rounds, multiplayer, and the Howler mix are still inactive.
 
 ## Known issues
 
-- Relay and the Movement Range are readable blockouts, not finished art.
-- Sirocco is a playable architectural blockout with original PBR materials, not a final art pass.
+- The roadmap is paused pending a requested visual reconstruction.
+- Movement Range is a development brush gym. It is not the deathmatch default (`dev-yard`), but match setup still offers it as a deathmatch map.
+- Relay and the Movement Range render as untextured box brushes.
+- Dev Yard is the deathmatch default and is a textured development yard, not a production competitive map.
+- Sirocco is a playable architectural blockout compiled from boxes with original procedural PBR materials, not a final art pass.
 - Bombsites are marked in map data. Round rules and planting are not in this phase.
-- Character models are original low-poly operators, not a final cinematic art pass.
+- Vesper, Aegis, and first-person hands are procedural box-rig GLBs, not game-ready character art.
+- Kestrel and Needle viewmodels are runtime primitive assemblies, not game-ready weapon meshes.
+- Sky is a solid background color. Legacy maps skip document lighting.
+- The HUD still includes a development performance overlay, on by default.
+- Capability detection can report WebGPU while the active backend is WebGL 2.
 - Weapon and hit audio is synthesized in the browser. The later audio phase will replace it with a Howler mix.
 - Quality and renderer backend changes apply on the next session start.
 - Pointer lock requires a click; some browsers exit lock on Escape before the pause menu appears.
@@ -122,12 +131,14 @@ Objective rounds, multiplayer, and the Howler mix are still inactive.
 
 ## Remaining phases
 
-These are planned, not started:
+The roadmap is paused. These phases are planned and not started. Do not begin them automatically.
 
 1. **Phase 9 — Round game:** buy/loadout, original objective rules, round timer, win conditions.
 2. **Phase 10 — Authoritative multiplayer:** Colyseus rooms, client prediction, interpolation, lag compensation.
 3. **Phase 11 — Audio and presentation:** Howler mix, footsteps audio, original weapon sounds, improved lighting and glTF art.
 4. **Phase 12 — Content and performance:** additional original maps, settings polish, GPU budget on AMD/Intel iGPUs.
+
+A visual reconstruction, when requested, follows `VISUAL_RECONSTRUCTION.md` and the production rules in `AGENTS.md`. It is not Phase 9.
 
 ## Verification
 

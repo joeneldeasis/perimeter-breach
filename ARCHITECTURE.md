@@ -60,9 +60,10 @@ Simulation is intentionally separate from rendering so the same movement, hitsca
 - If WebGPU initialization fails, the renderer retries with the WebGL 2 backend.
 - Quality presets change antialiasing, shadows, and shadow map size for integrated GPUs.
 - Pixel ratio is capped at 1.5.
-- Legacy ranges still use original box brushes.
-- Sirocco and Dev Yard are authored as map documents, compiled to GLB, and loaded at runtime.
+- Legacy ranges still use original box brushes. Those brushes are development content.
+- Sirocco and Dev Yard are authored as map documents, compiled from boxes to GLB, and loaded at runtime. They are textured blockouts, not production environment kits.
 - Materials are physically based: albedo, normal maps, metalness, and roughness. Textures are original procedural maps under `public/textures`.
+- Production visual rules now require game-ready assets. See `VISUAL_RECONSTRUCTION.md`. The roadmap is paused; do not treat the current placeholders as final art.
 - Each frame, sector portals hide occluded rooms and Three.js frustum culling drops meshes outside the camera frustum.
 - Map lighting sets sky, fog, sun direction, and a shadow camera fitted to the map bounds.
 - The first-person weapon uses a separate scene and camera so world FOV and depth do not clip the gun.
@@ -94,7 +95,7 @@ Collision response stays in `PlayerController`.
 
 Weapon behavior is data-driven. `public/weapons/*.json` defines slot, kind, fire mode, magazine, reserve, fire rate, reload, range, damage, armor penetration, falloff, hit-zone multipliers, spread, recoil, sway, and viewmodel framing. The runtime currently ships two original pistols, Kestrel and Needle, and the same definition shape is ready for rifles, SMGs, shotguns, sniper rifles, and melee weapons.
 
-`WeaponSystem` owns ammo, fire-rate cooldowns, reload, slot switching, recoil recovery, and shot events. Spread grows with walking, running, and air time, and shrinks while crouching. The viewmodel plays equip, idle, fire, and reload motion, plus sway, muzzle flash, and shell ejection. First-person hands blend idle, shoot, and reload clips with the weapon. Impact marks and sparks spawn in the world scene.
+`WeaponSystem` owns ammo, fire-rate cooldowns, reload, slot switching, recoil recovery, and shot events. Spread grows with walking, running, and air time, and shrinks while crouching. The viewmodel plays equip, idle, fire, and reload motion, plus sway, muzzle flash, and shell ejection. Current Kestrel and Needle meshes are runtime primitive assemblies from `createPistolModel`. First-person hands blend idle, shoot, and reload clips with the weapon. Impact marks and sparks spawn in the world scene. Production weapons and hands must be game-ready 3D assets.
 
 ## Combat
 
@@ -110,7 +111,7 @@ The local player is Vesper. Practice operators remain available to combat tests.
 
 ## Characters
 
-`scripts/build-characters.ts` writes original skinned GLBs for Vesper, Aegis, and first-person hands. Each team model ships idle, directional walk and run, crouch, jump, hold, shoot, reload, and death clips. The rest pose is weapon-ready, so characters do not appear in T-pose. `src/shared/animation` chooses clips from speed, direction, stance, air time, fire, reload, and death, then blends toward the new state.
+`scripts/build-characters.ts` writes original skinned GLBs for Vesper, Aegis, and first-person hands. Those meshes are procedural box assemblies used as the current operators. Each team model ships idle, directional walk and run, crouch, jump, hold, shoot, reload, and death clips. The rest pose is weapon-ready, so characters do not appear in T-pose. `src/shared/animation` chooses clips from speed, direction, stance, air time, fire, reload, and death, then blends toward the new state. Production characters and hands must be replaced with game-ready assets; see `VISUAL_RECONSTRUCTION.md`.
 
 ## Deathmatch
 

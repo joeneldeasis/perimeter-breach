@@ -1,6 +1,6 @@
 # Breachline
 
-Breachline is an original browser-based tactical first-person shooter. The long-term target is Counter-Strike-like round play: precise movement, readable maps, authoritative multiplayer, and responsive gunplay. This repository currently contains **Phase 8: Deathmatch Game Mode**.
+Breachline is an original browser-based tactical first-person shooter. The long-term target is Counter-Strike-like round play: precise movement, readable maps, authoritative multiplayer, and responsive gunplay. This repository currently contains **Phase 8: Deathmatch Game Mode**. The development roadmap is paused. Current visuals are procedural placeholders and do not meet the production target. See [VISUAL_RECONSTRUCTION.md](VISUAL_RECONSTRUCTION.md).
 
 No Counter-Strike or other commercial game assets are used. Maps, weapons, characters, UI, and code in this repo are original.
 
@@ -74,4 +74,5 @@ Open `http://127.0.0.1:5173`.
 
 - [ARCHITECTURE.md](ARCHITECTURE.md) — modules, simulation, and rendering
 - [DEVELOPMENT.md](DEVELOPMENT.md) — completed work, known issues, remaining phases
+- [VISUAL_RECONSTRUCTION.md](VISUAL_RECONSTRUCTION.md) — visual audit, production rules, and reconstruction plan
 - [AGENTS.md](AGENTS.md) — rules for future development sessions
