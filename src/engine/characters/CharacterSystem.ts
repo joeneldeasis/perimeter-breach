@@ -62,6 +62,8 @@ export class CharacterSystem {
     camera: THREE.Camera,
     showLocalBody: boolean,
     walking: boolean,
+    firingIds: Set<string> = new Set(),
+    reloadingIds: Set<string> = new Set(),
   ): CombatantState[] {
     const seen = new Set<string>();
     const synced: CombatantState[] = [];
@@ -90,8 +92,10 @@ export class CharacterSystem {
           grounded: isLocal ? local.grounded : true,
           crouching: combatant.pose.stance === "crouch",
           alive: combatant.alive,
-          firing: isLocal ? this.localFiring : combatant.id === "dummy-sentry" && combatant.alive,
-          reloading: isLocal ? this.localReloading : false,
+          firing: isLocal
+            ? this.localFiring
+            : combatant.alive && (combatant.id === "dummy-sentry" || firingIds.has(combatant.id)),
+          reloading: isLocal ? this.localReloading : reloadingIds.has(combatant.id),
           localForward: move.forward,
           localStrafe: move.strafe,
         },

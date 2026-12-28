@@ -2,9 +2,9 @@
 
 ## Current phase
 
-**Phase 6 — Character Models and Animation** is the latest completed phase. Later phases must not start until they are explicitly requested.
+**Phase 7 — AI-Controlled Opponents** is the latest completed phase. Later phases must not start until they are explicitly requested.
 
-Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-person movement and adds a dedicated Movement Range. Phase 3 adds the data-driven map pipeline and the Sirocco desert compound. Phase 4 adds a modular hitscan weapon framework and two original pistols. Phase 5 adds health, armor, hitboxes, death, and practice targets. Phase 6 adds the Vesper and Aegis character models and animation.
+Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-person movement and adds a dedicated Movement Range. Phase 3 adds the data-driven map pipeline and the Sirocco desert compound. Phase 4 adds a modular hitscan weapon framework and two original pistols. Phase 5 adds health, armor, hitboxes, death, and practice targets. Phase 6 adds the Vesper and Aegis character models and animation. Phase 7 adds offline AI opponents.
 
 ## Completed in Phase 1
 
@@ -85,7 +85,17 @@ Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-p
 - Hitboxes synchronized to crouch, jump, and death
 - Shared team materials, animation reuse, and distance LOD
 
-Rounds, multiplayer, bots, and the Howler mix are still inactive.
+## Completed in Phase 7
+
+- Navigation-mesh A* pathfinding for document maps and legacy ranges
+- Modular bot behaviors: patrol, detection, targeting, combat movement, cover, reload, pursuit, retreat, team awareness, respawn, and stuck recovery
+- Line-of-sight checks that cannot see through walls
+- Reaction delays and configurable aim error; bots never have perfect aim
+- Easy, Normal, Hard, and Expert difficulty
+- Ten active bots in live sessions
+- Round-robin thinking so expensive perception and pathing stay within a per-tick budget
+
+Rounds, multiplayer, and the Howler mix are still inactive.
 
 ## Known issues
 
@@ -105,11 +115,10 @@ Rounds, multiplayer, bots, and the Howler mix are still inactive.
 
 These are planned, not started:
 
-1. **Phase 7 — Round game:** buy/loadout, original objective rules, round timer, win conditions.
-2. **Phase 8 — Authoritative multiplayer:** Colyseus rooms, client prediction, interpolation, lag compensation.
-3. **Phase 9 — Bots:** tactical bot movement and combat using the map navigation mesh.
-4. **Phase 10 — Audio and presentation:** Howler mix, footsteps audio, original weapon sounds, improved lighting and glTF art.
-5. **Phase 11 — Content and performance:** additional original maps, settings polish, GPU budget on AMD/Intel iGPUs.
+1. **Phase 8 — Round game:** buy/loadout, original objective rules, round timer, win conditions.
+2. **Phase 9 — Authoritative multiplayer:** Colyseus rooms, client prediction, interpolation, lag compensation.
+3. **Phase 10 — Audio and presentation:** Howler mix, footsteps audio, original weapon sounds, improved lighting and glTF art.
+4. **Phase 11 — Content and performance:** additional original maps, settings polish, GPU budget on AMD/Intel iGPUs.
 
 ## Verification
 
@@ -121,4 +130,4 @@ npm test
 npm run build
 ```
 
-Then play Dev Yard: confirm Vesper and Aegis operators are in a weapon-ready pose, watch the strafing operator, fire and reload, crouch, jump, and let the sentry demonstrate death animation and respawn. Enable development mode to see hitboxes follow crouch and death. Rebuild map assets with `npm run maps` and character assets with `npm run characters` after changing those sources.
+Then play Dev Yard or Sirocco: confirm ten bots spawn, patrol, and fight without seeing through walls. Change bot difficulty in Settings and confirm Easy bots react more slowly than Expert. Fire, reload, crouch, jump, die, and respawn. Enable development mode to see hitboxes follow crouch and death. Rebuild map assets with `npm run maps` and character assets with `npm run characters` after changing those sources.

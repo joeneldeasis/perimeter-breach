@@ -13,13 +13,13 @@ Breachline is an original browser tactical FPS inspired by classic Counter-Strik
 - Preserve working features from earlier phases.
 - Do not rewrite working modules without a clear reason.
 
-Current completed phase: **Phase 6 — Character Models and Animation**. See `DEVELOPMENT.md`.
+Current completed phase: **Phase 7 — AI-Controlled Opponents**. See `DEVELOPMENT.md`.
 
 ## Architecture rules
 
 - Keep the game modular. Do not collapse the runtime into one file.
 - React is for UI. Simulation, physics, and rendering stay in `src/engine`.
-- Shared constants, movement math, combat math, and animation state must remain usable by a future authoritative server.
+- Shared constants, movement math, combat math, animation state, and bot decision math must remain usable by a future authoritative server.
 - Prefer original procedural or properly licensed assets.
 - Avoid new dependencies unless they are required by the requested phase.
 - Keep weapon stats in external definitions under `public/weapons`. Do not hardcode a single gun into the renderer.
@@ -32,7 +32,7 @@ Current completed phase: **Phase 6 — Character Models and Animation**. See `DE
 - Three.js `WebGPURenderer` with WebGL 2 fallback
 - Rapier.js physics
 - Colyseus and Howler.js are reserved for later phases
-- Phase 3 generates a grid navigation mesh from map collision. Recast remains reserved for later bot work
+- Phase 3 generates a grid navigation mesh from map collision. Phase 7 bots path on that mesh with A*. Recast remains optional later work.
 
 ## Quality bar
 
@@ -45,7 +45,7 @@ Current completed phase: **Phase 6 — Character Models and Animation**. See `DE
 
 - Simulation tick is 64 Hz.
 - Keep movement Source-like: friction, ground/air acceleration, crouch, jump.
-- Do not add placeholder guns, fake netcode, or dummy bots.
+- Do not add placeholder guns, fake netcode, or dummy bots. Live bots must use line of sight, reaction delay, and imperfect aim.
 - Viewmodels must be original multi-part models, not a single rectangular box.
 - Debug hitboxes render only when development mode is enabled.
 - Rebuild character assets with `npm run characters` after changing the character builder.

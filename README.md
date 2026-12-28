@@ -1,6 +1,6 @@
 # Breachline
 
-Breachline is an original browser-based tactical first-person shooter. The long-term target is Counter-Strike-like round play: precise movement, readable maps, authoritative multiplayer, and responsive gunplay. This repository currently contains **Phase 6: Character Models and Animation**.
+Breachline is an original browser-based tactical first-person shooter. The long-term target is Counter-Strike-like round play: precise movement, readable maps, authoritative multiplayer, and responsive gunplay. This repository currently contains **Phase 7: AI-Controlled Opponents**.
 
 No Counter-Strike or other commercial game assets are used. Maps, weapons, characters, UI, and code in this repo are original.
 
@@ -20,11 +20,13 @@ No Counter-Strike or other commercial game assets are used. Maps, weapons, chara
 - Hitscan shooting, recoil, spread, reload, weapon switching, muzzle flash, shell ejection, and impact marks
 - Health, armor, hitboxes, damage falloff, death, respawn, spawn protection, hit confirmation, and a kill feed
 - Original Vesper and Aegis operators with skeletal animation, weapon attachment, and first-person hands
+- Ten AI operators with navmesh pathing, patrol, cover, pursuit, retreat, and imperfect combat
+- Easy, Normal, Hard, and Expert bot difficulty
 - Optional head bobbing and footstep event hooks
-- Modular engine systems for scene, input, physics, assets, audio, combat, characters, and configuration
+- Modular engine systems for scene, input, physics, assets, audio, combat, characters, AI, and configuration
 - Graphics capability detection and boot error handling
 
-Rounds, Colyseus multiplayer, bots, and the Howler mix are **not** in this phase.
+Rounds, Colyseus multiplayer, and the Howler mix are **not** in this phase.
 
 ## Requirements
 

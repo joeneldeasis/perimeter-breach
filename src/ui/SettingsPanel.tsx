@@ -1,4 +1,4 @@
-import type { GameSettings, QualityLevel } from "../shared/types";
+import type { BotDifficulty, GameSettings, QualityLevel } from "../shared/types";
 
 interface SettingsPanelProps {
   settings: GameSettings;
@@ -98,6 +98,22 @@ export function SettingsPanel({ settings, onChange, onClose }: SettingsPanelProp
             onChange={(event) => onChange({ ...settings, headBob: event.target.checked })}
           />
           Head bobbing
+        </label>
+
+        <label className="mb-4 block text-sm text-slate-300">
+          Bot difficulty
+          <select
+            className="mt-2 w-full rounded border border-white/15 bg-[#0f1319] px-3 py-2"
+            value={settings.botDifficulty}
+            onChange={(event) =>
+              onChange({ ...settings, botDifficulty: event.target.value as BotDifficulty })
+            }
+          >
+            <option value="easy">Easy</option>
+            <option value="normal">Normal</option>
+            <option value="hard">Hard</option>
+            <option value="expert">Expert</option>
+          </select>
         </label>
 
         <label className="mb-4 flex items-center gap-2 text-sm text-slate-300">

@@ -15,10 +15,18 @@ const AGENT_HEIGHT = 1.85;
 const MAX_STEP = 0.5;
 
 export function buildNavMesh(doc: MapDocument, colliders: CollisionBox[]): NavMesh {
-  const minX = doc.bounds.min[0];
-  const minZ = doc.bounds.min[2];
-  const width = Math.ceil((doc.bounds.max[0] - minX) / CELL);
-  const height = Math.ceil((doc.bounds.max[2] - minZ) / CELL);
+  return buildNavMeshFromBounds(doc.bounds.min, doc.bounds.max, colliders);
+}
+
+export function buildNavMeshFromBounds(
+  min: [number, number, number],
+  max: [number, number, number],
+  colliders: CollisionBox[],
+): NavMesh {
+  const minX = min[0];
+  const minZ = min[2];
+  const width = Math.ceil((max[0] - minX) / CELL);
+  const height = Math.ceil((max[2] - minZ) / CELL);
   const walkable = new Uint8Array(width * height);
   const heights = new Float32Array(width * height);
 
@@ -99,6 +107,172 @@ export function navReachable(
   return false;
 }
 
+export function navCellIndex(mesh: NavMesh, x: number, z: number): number {
+  return cellIndex(mesh, x, z);
+}
+
+export function navWorldCenter(mesh: NavMesh, index: number): { x: number; y: number; z: number } {
+  const x = index % mesh.width;
+  const z = Math.floor(index / mesh.width);
+  return {
+    x: mesh.originX + (x + 0.5) * mesh.cellSize,
+    y: mesh.heights[index] ?? 0,
+    z: mesh.originZ + (z + 0.5) * mesh.cellSize,
+  };
+}
+
+export function navNearestWalkable(mesh: NavMesh, x: number, z: number): number {
+  const start = cellIndex(mesh, x, z);
+  if (start >= 0 && mesh.walkable[start]) {
+    return start;
+  }
+  let best = -1;
+  let bestDist = Infinity;
+  for (let i = 0; i < mesh.walkable.length; i += 1) {
+    if (!mesh.walkable[i]) {
+      continue;
+    }
+    const world = navWorldCenter(mesh, i);
+    const dist = (world.x - x) ** 2 + (world.z - z) ** 2;
+    if (dist < bestDist) {
+      bestDist = dist;
+      best = i;
+    }
+  }
+  return best;
+}
+
+export function findNavPath(
+  mesh: NavMesh,
+  from: { x: number; z: number },
+  to: { x: number; z: number },
+): Array<{ x: number; y: number; z: number }> {
+  const start = navNearestWalkable(mesh, from.x, from.z);
+  const goal = navNearestWalkable(mesh, to.x, to.z);
+  if (start < 0 || goal < 0) {
+    return [];
+  }
+  if (start === goal) {
+    return [navWorldCenter(mesh, goal)];
+  }
+
+  const cameFrom = new Int32Array(mesh.walkable.length).fill(-1);
+  const gScore = new Float32Array(mesh.walkable.length).fill(Infinity);
+  const fScore = new Float32Array(mesh.walkable.length).fill(Infinity);
+  const heap = new MinHeap(fScore);
+  const closed = new Uint8Array(mesh.walkable.length);
+  gScore[start] = 0;
+  fScore[start] = heuristic(mesh, start, goal);
+  heap.push(start);
+
+  while (heap.size > 0) {
+    const current = heap.pop();
+    if (closed[current]) {
+      continue;
+    }
+    closed[current] = 1;
+    if (current === goal) {
+      break;
+    }
+    const x = current % mesh.width;
+    const z = Math.floor(current / mesh.width);
+    for (const [dx, dz] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+      [1, 1],
+      [1, -1],
+      [-1, 1],
+      [-1, -1],
+    ]) {
+      const nx = x + dx;
+      const nz = z + dz;
+      if (nx < 0 || nz < 0 || nx >= mesh.width || nz >= mesh.height) {
+        continue;
+      }
+      const next = nz * mesh.width + nx;
+      if (!mesh.walkable[next] || closed[next]) {
+        continue;
+      }
+      if (Math.abs(mesh.heights[next] - mesh.heights[current]) > 0.5) {
+        continue;
+      }
+      if (dx !== 0 && dz !== 0) {
+        const sideA = z * mesh.width + nx;
+        const sideB = nz * mesh.width + x;
+        if (!mesh.walkable[sideA] || !mesh.walkable[sideB]) {
+          continue;
+        }
+      }
+      const step = dx !== 0 && dz !== 0 ? 1.414 : 1;
+      const tentative = gScore[current] + step;
+      if (tentative >= gScore[next]) {
+        continue;
+      }
+      cameFrom[next] = current;
+      gScore[next] = tentative;
+      fScore[next] = tentative + heuristic(mesh, next, goal);
+      heap.push(next);
+    }
+  }
+
+  if (cameFrom[goal] < 0 && start !== goal) {
+    return [];
+  }
+  const path: Array<{ x: number; y: number; z: number }> = [];
+  let cursor = goal;
+  while (cursor >= 0) {
+    path.push(navWorldCenter(mesh, cursor));
+    if (cursor === start) {
+      break;
+    }
+    cursor = cameFrom[cursor];
+  }
+  path.reverse();
+  return simplifyNavPath(path);
+}
+
+export function simplifyNavPath(
+  path: Array<{ x: number; y: number; z: number }>,
+): Array<{ x: number; y: number; z: number }> {
+  if (path.length <= 2) {
+    return path;
+  }
+  const simplified = [path[0]];
+  for (let i = 1; i < path.length - 1; i += 1) {
+    const prev = simplified[simplified.length - 1];
+    const current = path[i];
+    const next = path[i + 1];
+    const ax = Math.sign(current.x - prev.x);
+    const az = Math.sign(current.z - prev.z);
+    const bx = Math.sign(next.x - current.x);
+    const bz = Math.sign(next.z - current.z);
+    if (ax !== bx || az !== bz) {
+      simplified.push(current);
+    }
+  }
+  simplified.push(path[path.length - 1]);
+  return simplified;
+}
+
+export function buildOpenNavMesh(
+  minX: number,
+  maxX: number,
+  minZ: number,
+  maxZ: number,
+  height = 0,
+): NavMesh {
+  const cellSize = 0.5;
+  const width = Math.max(2, Math.ceil((maxX - minX) / cellSize));
+  const depth = Math.max(2, Math.ceil((maxZ - minZ) / cellSize));
+  const walkable = new Uint8Array(width * depth);
+  const heights = new Float32Array(width * depth);
+  walkable.fill(1);
+  heights.fill(height);
+  return { cellSize, originX: minX, originZ: minZ, width, height: depth, walkable, heights };
+}
+
 export function navWalkableCount(mesh: NavMesh): number {
   let count = 0;
   for (const value of mesh.walkable) {
@@ -168,6 +342,73 @@ function hasWalkableNeighbor(
     }
   }
   return false;
+}
+
+function heuristic(mesh: NavMesh, index: number, goal: number): number {
+  const a = navWorldCenter(mesh, index);
+  const b = navWorldCenter(mesh, goal);
+  return Math.hypot(a.x - b.x, a.z - b.z);
+}
+
+class MinHeap {
+  size = 0;
+  private readonly items: number[] = [];
+
+  constructor(private readonly scores: Float32Array) {}
+
+  push(index: number): void {
+    this.items[this.size] = index;
+    this.size += 1;
+    this.bubbleUp(this.size - 1);
+  }
+
+  pop(): number {
+    const top = this.items[0];
+    this.size -= 1;
+    if (this.size > 0) {
+      this.items[0] = this.items[this.size];
+      this.bubbleDown(0);
+    }
+    return top;
+  }
+
+  private bubbleUp(index: number): void {
+    let i = index;
+    while (i > 0) {
+      const parent = Math.floor((i - 1) / 2);
+      if (this.scores[this.items[i]] >= this.scores[this.items[parent]]) {
+        break;
+      }
+      this.swap(i, parent);
+      i = parent;
+    }
+  }
+
+  private bubbleDown(index: number): void {
+    let i = index;
+    while (true) {
+      const left = i * 2 + 1;
+      const right = left + 1;
+      let smallest = i;
+      if (left < this.size && this.scores[this.items[left]] < this.scores[this.items[smallest]]) {
+        smallest = left;
+      }
+      if (right < this.size && this.scores[this.items[right]] < this.scores[this.items[smallest]]) {
+        smallest = right;
+      }
+      if (smallest === i) {
+        break;
+      }
+      this.swap(i, smallest);
+      i = smallest;
+    }
+  }
+
+  private swap(a: number, b: number): void {
+    const tmp = this.items[a];
+    this.items[a] = this.items[b];
+    this.items[b] = tmp;
+  }
 }
 
 function cellIndex(mesh: NavMesh, x: number, z: number): number {

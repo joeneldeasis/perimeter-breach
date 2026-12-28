@@ -5,10 +5,10 @@ import { createStaticColliders } from "../physics/StaticColliders";
 import type { PhysicsWorld } from "../physics/PhysicsWorld";
 import { MapCulling } from "../render/MapCulling";
 import { buildMap, disposeMap } from "../world/MapBuilder";
-import type { MapDefinition } from "../world/mapTypes";
+import type { Brush, MapDefinition } from "../world/mapTypes";
 import { getMap, isDocumentMap } from "./MapRegistry";
 import type { CollisionBox, MapDocument, MapSpawn } from "./mapDocument";
-import { buildNavMesh, type NavMesh } from "./NavMesh";
+import { buildNavMesh, buildNavMeshFromBounds, type NavMesh } from "./NavMesh";
 
 export interface LoadedMap {
   id: string;
@@ -34,13 +34,15 @@ export async function loadMap(
   if (!isDocumentMap(id)) {
     const definition = getMap(id);
     const built = buildMap(definition, physics);
+    const boxes = definition.brushes.map(brushToBox);
+    const bounds = boundsFromBoxes(boxes);
     return {
       id: definition.id,
       name: definition.name,
       group: built.group,
       spawns: definition.spawns,
       document: null,
-      navmesh: null,
+      navmesh: buildNavMeshFromBounds(bounds.min, bounds.max, boxes),
       culling: null,
       colliders: built.colliders,
       dispose: () => disposeMap(built),
@@ -94,6 +96,39 @@ export function chooseSpawn(spawns: MapSpawn[]): MapSpawn {
     spawns.find((spawn) => spawn.team === "attack") ??
     spawns[0]
   );
+}
+
+function brushToBox(brush: Brush): CollisionBox {
+  return {
+    id: brush.id,
+    min: [
+      brush.position[0] - brush.size[0] / 2,
+      brush.position[1] - brush.size[1] / 2,
+      brush.position[2] - brush.size[2] / 2,
+    ],
+    max: [
+      brush.position[0] + brush.size[0] / 2,
+      brush.position[1] + brush.size[1] / 2,
+      brush.position[2] + brush.size[2] / 2,
+    ],
+  };
+}
+
+function boundsFromBoxes(boxes: CollisionBox[]): {
+  min: [number, number, number];
+  max: [number, number, number];
+} {
+  const min: [number, number, number] = [Infinity, Infinity, Infinity];
+  const max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
+  for (const box of boxes) {
+    min[0] = Math.min(min[0], box.min[0]);
+    min[1] = Math.min(min[1], box.min[1]);
+    min[2] = Math.min(min[2], box.min[2]);
+    max[0] = Math.max(max[0], box.max[0]);
+    max[1] = Math.max(max[1], box.max[1]);
+    max[2] = Math.max(max[2], box.max[2]);
+  }
+  return { min, max };
 }
 
 function disposeLoaded(group: THREE.Group): void {

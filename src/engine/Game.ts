@@ -117,6 +117,7 @@ export class Game {
     this.fpCamera?.setFov(settings.fov);
     this.player?.setHeadBobEnabled(settings.headBob);
     this.combat?.setFriendlyFire(settings.friendlyFire);
+    this.ai.setDifficulty(settings.botDifficulty);
   }
 
   start(): void {
@@ -169,6 +170,7 @@ export class Game {
     this.physics?.dispose();
     this.viewmodel?.dispose();
     this.effects?.dispose();
+    this.ai.dispose();
     this.characters?.dispose();
     this.hitboxes?.dispose();
     this.scenes?.dispose();
@@ -219,7 +221,7 @@ export class Game {
       position: { x: spawn.position[0], y: spawn.position[1], z: spawn.position[2] },
       yaw: spawn.yaw,
     };
-    this.combat = new CombatSystem(this.spawnPose);
+    this.combat = new CombatSystem(this.spawnPose, "bots");
     this.combat.setFriendlyFire(this.settings.friendlyFire);
     this.combat.onDamageEvent((event) => {
       if (event.victimId === "local" && event.healthDamage > 0) {
@@ -256,6 +258,16 @@ export class Game {
     this.weapons.load(definitions);
     this.combat.setWeapons(definitions);
     this.characters.setWeapon(definitions[0] ?? null);
+    if (this.builtMap.navmesh && this.physics) {
+      this.ai.start({
+        combat: this.combat,
+        physics: this.physics,
+        navmesh: this.builtMap.navmesh,
+        spawns: this.builtMap.spawns,
+        weapons: definitions,
+        difficulty: this.settings.botDifficulty,
+      });
+    }
     this.weapons.onSound((kind) => {
       this.audio.playWeapon(kind);
     });
@@ -418,6 +430,8 @@ export class Game {
       this.fpCamera.camera,
       Boolean(death),
       this.walking,
+      this.ai.firingIds(),
+      this.ai.reloadingIds(),
     ) ?? this.combat?.combatants() ?? [];
     for (const combatant of synced) {
       this.combat?.applyAnimation(
@@ -454,6 +468,14 @@ export class Game {
         webgl2: this.capabilities?.webgl2 ?? false,
         weapon: this.weapons.hud(),
         combat: this.combat?.hud() ?? null,
+        bots:
+          this.ai.agentCount > 0
+            ? {
+                active: this.ai.activeCount,
+                total: this.ai.agentCount,
+                difficulty: this.settings.botDifficulty,
+              }
+            : null,
       });
     }
   };

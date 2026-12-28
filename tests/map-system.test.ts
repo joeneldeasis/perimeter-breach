@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { compileMap } from "../src/engine/maps/compileMap";
 import { DEV_YARD_MAP } from "../src/engine/maps/definitions/devYard";
 import { SIROCCO_MAP } from "../src/engine/maps/definitions/sirocco";
-import { buildNavMesh, navReachable, navWalkableCount } from "../src/engine/maps/NavMesh";
+import { buildNavMesh, findNavPath, navReachable, navWalkableCount } from "../src/engine/maps/NavMesh";
 import { PhysicsWorld } from "../src/engine/physics/PhysicsWorld";
 import { createStaticColliders } from "../src/engine/physics/StaticColliders";
 import { PlayerController } from "../src/engine/player/PlayerController";
@@ -29,6 +29,7 @@ describe("sirocco map document", () => {
     expect(navReachable(mesh, attack.position, SIROCCO_MAP.sites[1].position)).toBe(true);
     expect(navReachable(mesh, defend.position, SIROCCO_MAP.sites[0].position)).toBe(true);
     expect(navReachable(mesh, attack.position, defend.position)).toBe(true);
+    expect(findNavPath(mesh, { x: attack.position[0], z: attack.position[2] }, { x: defend.position[0], z: defend.position[2] }).length).toBeGreaterThan(4);
   });
 
   it("ships a GLB and a data-driven map file", () => {

@@ -23,8 +23,8 @@ src/
     characters/            Team models, animation playback, LOD, weapon attach, first-person hands
     audio/                 AudioContext unlock, master gain, synthesized weapon and hit cues
     net/                   Offline session boundary
-    ai/                    Empty AI runtime
-    maps/                  Map registry, document maps, GLB loading, navmesh
+    ai/                    Bot runtime, line of sight, navigation following
+    maps/                  Map registry, document maps, GLB loading, navmesh and A* paths
     modes/                 Local range mode
     world/                 Brush data and map builder
     assets/                glTF, texture, and JSON loading
@@ -33,6 +33,7 @@ src/
   shared/                  Constants, math, types, combat, and animation state
   shared/combat/           Hitboxes, falloff, armor, damage events, kill attribution
   shared/animation/        Locomotion and upper-body animation state machine
+  shared/ai/               Difficulty profiles, targeting, and modular bot behaviors
 public/
   weapons/                 External weapon definitions and the default loadout
   characters/              Original rigged Vesper, Aegis, and first-person hand GLBs
@@ -41,7 +42,7 @@ public/
 ## Frame flow
 
 1. `SimulationLoop` advances wall-clock time in `1/64` s ticks on its own timer.
-2. Each tick reads movement and weapon input, integrates Source-like velocity, fires or reloads, resolves combat, steps Rapier, and updates inactive later-phase runtimes.
+2. Each tick reads movement and weapon input, integrates Source-like velocity, fires or reloads, resolves combat, updates a budgeted slice of bot perception and pathing, then steps Rapier.
 3. `RenderLoop` runs independently through the renderer animation loop.
 4. The world camera interpolates feet position and eye height, then applies optional head bob and recoil. After death it switches to a short death camera and shows the local body.
 5. Character mixers blend locomotion and weapon clips, attach the third-person weapon to the right hand, and choose a level of detail from camera distance.
@@ -71,7 +72,7 @@ Simulation is intentionally separate from rendering so the same movement, hitsca
 
 - Rapier compatibility build (`@dimforge/rapier3d-compat`) for Vite/WASM reliability.
 - Static cuboid colliders are generated from brush lists or from compiled map collision boxes.
-- A navigation mesh is generated from those colliders: walkable cells, floor height, headroom, and step links.
+- A navigation mesh is generated from those colliders: walkable cells, floor height, headroom, and step links. Bots path across that mesh with A*.
 - The player is a kinematic capsule. Crouch resizes the capsule and refuses to stand under ceilings.
 - Hitscan shots use Rapier raycasts against world colliders and ignore the local player capsule.
 - Character hits use shared ray-versus-hitbox tests. A nearer wall blocks the shot.
@@ -98,7 +99,13 @@ Weapon behavior is data-driven. `public/weapons/*.json` defines slot, kind, fire
 
 Combat calculations live in `src/shared/combat` and do not import Three.js or React. Each living combatant has head, torso, arm, and leg hitboxes built from pose, stance, and animation blend. Damage uses the weapon profile, distance falloff, armor penetration, friendly-fire rules, and spawn protection. `CombatSystem` applies those results, records damage and kill events, runs practice operators, and handles death plus respawn.
 
-The local player is Vesper. Practice operators include Aegis riflemen, a strafing Aegis, an Aegis sentry, and a Vesper spotter. The sentry can kill the player so death, the kill feed, the death camera, respawn, and spawn protection can be exercised offline.
+The local player is Vesper. Practice operators remain available to combat tests. Live sessions replace those dummies with ten AI operators: five Vesper and five Aegis. Bots fire through the same hitscan and hitbox path as the player.
+
+## AI
+
+`src/shared/ai` holds difficulty profiles and behavior selection so a later server can reuse the same decisions. Easy, Normal, Hard, and Expert change reaction delay, aim error, field of view, and view distance. Aim error is never zero.
+
+`AiRuntime` owns at least ten bots. Each tick it thinks for a small round-robin budget, then moves every living bot. Perception uses field of view plus a Rapier line-of-sight ray, so bots cannot see through walls. Behaviors cover patrol, engage, cover, reload, pursuit, retreat, team callouts, respawn, and stuck recovery.
 
 ## Characters
 
@@ -110,4 +117,4 @@ React does not run the game loop. `App` creates and disposes a `Game` instance, 
 
 ## Future server boundary
 
-Shared constants, movement math, combat math, and animation state live under `src/shared` so a Colyseus room can import them without pulling Three.js or React. Rounds, multiplayer, and bots remain later-phase work.
+Shared constants, movement math, combat math, animation state, and bot decision math live under `src/shared` so a Colyseus room can import them without pulling Three.js or React. Rounds and multiplayer remain later-phase work.

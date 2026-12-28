@@ -32,8 +32,11 @@ export interface CombatShotResult {
   hitPoint: Vec3 | null;
 }
 
+export type CombatMode = "practice" | "bots";
+
 export class CombatSystem {
   friendlyFire = false;
+  readonly mode: CombatMode;
   private local: CombatantState;
   private targets = new Map<string, CombatantState>();
   private targetDefs = new Map<string, PracticeTargetDef>();
@@ -53,8 +56,9 @@ export class CombatSystem {
   private onKill: ((event: KillEvent) => void) | null = null;
   private onDamage: ((event: DamageEvent) => void) | null = null;
 
-  constructor(spawn: { position: Vec3; yaw: number }) {
+  constructor(spawn: { position: Vec3; yaw: number }, mode: CombatMode = "practice") {
     this.spawn = spawn;
+    this.mode = mode;
     this.local = createCombatant({
       id: "local",
       name: "You",
@@ -62,7 +66,9 @@ export class CombatSystem {
       pose: { position: spawn.position, yaw: spawn.yaw, stance: "stand" },
       spawnProtection: SPAWN_PROTECTION_SECONDS,
     });
-    this.spawnTargets(spawn.position, spawn.yaw);
+    if (mode === "practice") {
+      this.spawnTargets(spawn.position, spawn.yaw);
+    }
   }
 
   setFriendlyFire(enabled: boolean): void {
@@ -98,6 +104,69 @@ export class CombatSystem {
 
   combatants(): CombatantState[] {
     return [this.local, ...this.targets.values()];
+  }
+
+  addCombatant(options: {
+    id: string;
+    name: string;
+    team: CombatantState["team"];
+    pose: CombatantState["pose"];
+    spawnProtection?: number;
+  }): void {
+    this.targets.set(options.id, createCombatant(options));
+  }
+
+  setCombatantPose(id: string, position: Vec3, yaw: number, stance: CombatantState["pose"]["stance"]): void {
+    const combatant = this.find(id);
+    if (!combatant || !combatant.alive) {
+      return;
+    }
+    this.replace({
+      ...combatant,
+      pose: { ...combatant.pose, position, yaw, stance },
+    });
+  }
+
+  respawnCombatant(id: string, pose: CombatantState["pose"], spawnProtection = 2.5): void {
+    const current = this.find(id);
+    if (!current) {
+      return;
+    }
+    this.replace(
+      createCombatant({
+        id: current.id,
+        name: current.name,
+        team: current.team,
+        pose,
+        spawnProtection,
+      }),
+    );
+    this.targetRespawn.delete(id);
+  }
+
+  fireAs(
+    attackerId: string,
+    origin: Vec3,
+    direction: Vec3,
+    weaponId: string,
+    physics: PhysicsWorld,
+  ): CombatShotResult {
+    const attacker = this.find(attackerId);
+    if (!attacker?.alive) {
+      return { damage: null, hitPoint: null };
+    }
+    const definition = this.weapons.get(weaponId);
+    const range = definition?.range ?? 80;
+    const world = castHitscan(physics, origin, direction, range);
+    return this.resolveShot({
+      attackerId,
+      weaponId,
+      profile: definition?.combat ?? DEFAULT_DAMAGE_PROFILE,
+      origin,
+      direction,
+      range,
+      worldDistance: world?.distance ?? null,
+    });
   }
 
   applyAnimation(id: string, crouch: number, jump: number, death: number): void {
@@ -151,6 +220,9 @@ export class CombatSystem {
     this.elapsed += dt;
     this.hitConfirmTimer = Math.max(0, this.hitConfirmTimer - dt);
     this.local.spawnProtection = Math.max(0, this.local.spawnProtection - dt);
+    for (const combatant of this.targets.values()) {
+      combatant.spawnProtection = Math.max(0, combatant.spawnProtection - dt);
+    }
 
     for (const [id, timer] of this.targetRespawn) {
       const next = timer - dt;
@@ -178,10 +250,12 @@ export class CombatSystem {
       return;
     }
 
-    this.sentryCooldown -= dt;
-    if (this.sentryCooldown <= 0) {
-      this.sentryCooldown = SENTRY_INTERVAL;
-      this.fireSentry(physics, playerEye, playerCollider);
+    if (this.mode === "practice") {
+      this.sentryCooldown -= dt;
+      if (this.sentryCooldown <= 0) {
+        this.sentryCooldown = SENTRY_INTERVAL;
+        this.fireSentry(physics, playerEye, playerCollider);
+      }
     }
   }
 
@@ -256,7 +330,7 @@ export class CombatSystem {
       if (result.victim.id === this.local.id) {
         this.deathPosition = { ...result.victim.pose.position };
         this.respawnTimer = RESPAWN_SECONDS;
-      } else {
+      } else if (this.mode === "practice") {
         this.targetRespawn.set(result.victim.id, TARGET_RESPAWN_SECONDS);
       }
     }

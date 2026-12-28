@@ -36,6 +36,12 @@ export function Hud({ hud, settings, locked, paused }: HudProps) {
         </div>
       ) : null}
 
+      {hud?.bots ? (
+        <div className="absolute left-1/2 top-4 -translate-x-1/2 rounded bg-black/50 px-3 py-1 font-mono text-xs uppercase tracking-[0.18em] text-amber-100">
+          Bots {hud.bots.active}/{hud.bots.total} · {hud.bots.difficulty}
+        </div>
+      ) : null}
+
       {hud?.combat ? (
         <div className="absolute bottom-6 left-6 rounded bg-black/50 px-4 py-2 font-mono text-slate-100">
           <div className="text-xs uppercase tracking-[0.2em] text-amber-200/80">Vitals</div>

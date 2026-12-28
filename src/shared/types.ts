@@ -1,6 +1,7 @@
 import type { Vec3 } from "./math";
 
 export type QualityLevel = "low" | "medium" | "high";
+export type BotDifficulty = "easy" | "normal" | "hard" | "expert";
 export type Stance = "stand" | "crouch";
 export type RendererBackend = "webgpu" | "webgl2" | "unknown";
 
@@ -14,6 +15,7 @@ export interface GameSettings {
   headBob: boolean;
   friendlyFire: boolean;
   developmentMode: boolean;
+  botDifficulty: BotDifficulty;
 }
 
 export interface MoveIntent {
@@ -64,6 +66,12 @@ export interface CombatHudState {
   killFeed: KillFeedEntry[];
 }
 
+export interface BotHudState {
+  active: number;
+  total: number;
+  difficulty: BotDifficulty;
+}
+
 export interface HudState {
   fps: number;
   frameMs: number;
@@ -75,6 +83,7 @@ export interface HudState {
   webgl2: boolean;
   weapon: WeaponHudState | null;
   combat: CombatHudState | null;
+  bots: BotHudState | null;
 }
 
 export const DEFAULT_SETTINGS: GameSettings = {
@@ -87,6 +96,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   headBob: true,
   friendlyFire: false,
   developmentMode: false,
+  botDifficulty: "normal",
 };
 
 export interface FootstepEvent {

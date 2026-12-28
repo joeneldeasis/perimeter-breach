@@ -1,6 +1,7 @@
 import { DEFAULT_SETTINGS, type GameSettings } from "../../shared/types";
 import { CAMERA } from "../../shared/constants";
 import { clamp } from "../../shared/math";
+import { parseDifficulty } from "../../shared/ai";
 
 const STORAGE_KEY = "breachline.settings.v1";
 
@@ -16,6 +17,7 @@ export function sanitizeSettings(input: Partial<GameSettings> | null | undefined
     headBob: merged.headBob !== false,
     friendlyFire: Boolean(merged.friendlyFire),
     developmentMode: Boolean(merged.developmentMode),
+    botDifficulty: parseDifficulty(merged.botDifficulty),
   };
 }
 
