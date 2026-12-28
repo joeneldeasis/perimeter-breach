@@ -8,6 +8,7 @@ import {
   resolveRendererPreference,
   type GraphicsCapabilities,
 } from "./GraphicsCapabilities";
+import { graphicsPreset } from "./GraphicsPresets";
 
 export interface RendererHandle {
   renderer: InstanceType<typeof THREE.WebGPURenderer>;
@@ -78,9 +79,10 @@ async function initRenderer(
   shadows: boolean,
   softwareRenderer = false,
 ): Promise<Omit<RendererHandle, "fallbackReason" | "capabilities">> {
+  const preset = graphicsPreset(quality);
   const renderer = new THREE.WebGPURenderer({
     canvas,
-    antialias: quality !== "low" && !softwareRenderer,
+    antialias: preset.antialias && !softwareRenderer,
     alpha: false,
     forceWebGL,
     powerPreference: "high-performance",
@@ -88,10 +90,12 @@ async function initRenderer(
 
   await renderer.init();
 
-  renderer.setPixelRatio(softwareRenderer ? 1 : Math.min(window.devicePixelRatio, RENDER.maxPixelRatio));
+  renderer.setPixelRatio(pixelRatioFor(preset.pixelRatio, softwareRenderer));
   renderer.setSize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight, false);
-  renderer.shadowMap.enabled = shadows && quality !== "low";
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = shadows && preset.shadows;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.toneMapping = THREE.AgXToneMapping;
+  renderer.toneMappingExposure = 1;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   return {
@@ -117,11 +121,19 @@ export function resizeRenderer(
   width: number,
   height: number,
   softwareRenderer = false,
+  quality: QualityLevel = "medium",
 ): void {
   const safeWidth = Math.max(1, width);
   const safeHeight = Math.max(1, height);
-  renderer.setPixelRatio(softwareRenderer ? 1 : Math.min(window.devicePixelRatio, RENDER.maxPixelRatio));
+  renderer.setPixelRatio(pixelRatioFor(graphicsPreset(quality).pixelRatio, softwareRenderer));
   renderer.setSize(safeWidth, safeHeight, false);
   camera.aspect = safeWidth / safeHeight;
   camera.updateProjectionMatrix();
+}
+
+function pixelRatioFor(presetRatio: number, softwareRenderer: boolean): number {
+  if (softwareRenderer) {
+    return 1;
+  }
+  return Math.min(window.devicePixelRatio, presetRatio, RENDER.maxPixelRatio);
 }

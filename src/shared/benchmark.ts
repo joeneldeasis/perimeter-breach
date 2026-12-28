@@ -4,6 +4,7 @@ export const BENCHMARK_SCENARIOS = [
   "player",
   "bots5",
   "bots10",
+  "foundry10",
 ] as const;
 
 export type BenchmarkScenarioId = (typeof BENCHMARK_SCENARIOS)[number];
@@ -54,6 +55,14 @@ export const BENCHMARK_SCENARIO_DEFS: Record<BenchmarkScenarioId, BenchmarkScena
     id: "bots10",
     label: "Environment with ten bots",
     mapId: "movement-range",
+    player: true,
+    bots: 10,
+    viewmodel: true,
+  },
+  foundry10: {
+    id: "foundry10",
+    label: "Foundry with ten bots",
+    mapId: "foundry",
     player: true,
     bots: 10,
     viewmodel: true,

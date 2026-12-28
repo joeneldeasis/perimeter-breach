@@ -71,12 +71,17 @@ Simulation is intentionally separate from rendering so the same movement, hitsca
 - Auto uses WebGL 2 when WebGPU is missing, the adapter is a fallback adapter, or the WebGL renderer string is a software rasterizer.
 - If WebGPU initialization fails, the renderer retries with the WebGL 2 backend and records the fallback reason.
 - Benchmark URLs can boot empty, environment, player, five-bot, and ten-bot Movement Range scenes.
-- Quality presets change antialiasing, shadows, and shadow map size for integrated GPUs.
+- Quality presets are Low, Medium, High, and Ultra. They change pixel ratio, anisotropy, shadow map size, HDRI resolution, ambient occlusion, SMAA, and optional subtle bloom.
+- Low keeps production textures and models. It disables shadows and post effects rather than swapping in placeholder art.
+- Color maps use sRGB. Normal, roughness, metalness, and AO maps stay linear.
+- The renderer outputs sRGB and tone-maps with AgX. Exposure is a player setting.
+- HDR image-based lighting uses the abandoned hopper terminal HDRI through PMREM on hardware. Software renderers skip PMREM and keep the tonemapped panorama as the visible sky.
+- High and Ultra apply GTAO contact occlusion and SMAA. Ultra adds a very small bloom pass.
 - Pixel ratio is capped at 1.5.
 - Legacy ranges still use original box brushes. Those brushes are development content.
 - Sirocco and Dev Yard are authored as map documents, compiled from boxes to GLB, and loaded at runtime. They are textured blockouts, not production environment kits.
 - Foundry is the production deathmatch map. The runtime instances modular GLB architecture and props, builds separate box collision, and generates the bot navmesh from that collision.
-- Materials are physically based: albedo, normal maps, metalness, and roughness. Runtime map surfaces use photographed ambientCG sets from `assets/textures`.
+- Materials are physically based: albedo, normal maps, metalness, roughness, and ambient occlusion. Runtime map surfaces use photographed ambientCG sets from `assets/textures`. Foundry also places dirt and stain decals.
 - Production visual rules require game-ready assets. See `VISUAL_RECONSTRUCTION.md`. The roadmap is paused. Foundry is the production deathmatch map; Sirocco and Dev Yard remain textured blockouts.
 - Each frame, sector portals hide occluded rooms and Three.js frustum culling drops meshes outside the camera frustum.
 - Map lighting sets sky, fog, sun direction, and a shadow camera fitted to the map bounds.

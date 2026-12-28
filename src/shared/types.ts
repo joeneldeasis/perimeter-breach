@@ -1,7 +1,7 @@
 import type { Vec3 } from "./math";
 import type { MatchHudState } from "./match";
 
-export type QualityLevel = "low" | "medium" | "high";
+export type QualityLevel = "low" | "medium" | "high" | "ultra";
 export type BotDifficulty = "easy" | "normal" | "hard" | "expert";
 export type Stance = "stand" | "crouch";
 export type RendererBackend = "webgpu" | "webgl2" | "unknown";
@@ -12,6 +12,7 @@ export interface GameSettings {
   invertY: boolean;
   fov: number;
   quality: QualityLevel;
+  exposure: number;
   rendererBackend: RendererPreference;
   forceWebGL: boolean;
   shadows: boolean;
@@ -105,6 +106,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   invertY: false,
   fov: 90,
   quality: "medium",
+  exposure: 1,
   rendererBackend: "auto",
   forceWebGL: false,
   shadows: true,

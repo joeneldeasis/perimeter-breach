@@ -32,11 +32,11 @@ export class Viewmodel {
 
   constructor(aspect: number) {
     this.camera = new THREE.PerspectiveCamera(58, aspect, 0.01, 4);
-    const key = new THREE.DirectionalLight(0xfff4e4, 2.8);
+    const key = new THREE.DirectionalLight(0xfff4e4, 2.2);
     key.position.set(0.35, 0.9, 0.7);
-    const rim = new THREE.DirectionalLight(0xb9d4ff, 1.1);
+    const rim = new THREE.DirectionalLight(0xb9d4ff, 0.7);
     rim.position.set(-0.6, 0.3, 0.2);
-    const fill = new THREE.HemisphereLight(0xe8eef6, 0x4a4036, 1.25);
+    const fill = new THREE.HemisphereLight(0xe8eef6, 0x4a4036, 0.55);
     this.flash = new THREE.Mesh(
       new THREE.SphereGeometry(0.028, 8, 8),
       new THREE.MeshBasicMaterial({

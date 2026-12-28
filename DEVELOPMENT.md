@@ -2,11 +2,13 @@
 
 ## Current phase
 
-**Phase 8.6 — Production Character Models** is the latest completed work. Phase 8 remains the latest gameplay phase. The development roadmap is **paused**. Do not start Phase 9 or any later gameplay phase until it is explicitly requested.
+**Phase 8.7 — Production Rendering Pipeline** is the latest completed work. Phase 8 remains the latest gameplay phase. The development roadmap is **paused**. Do not start Phase 9 or any later gameplay phase until it is explicitly requested.
 
 See `PERFORMANCE.md` for the recorded benchmark results. The 60 FPS / 1080p target was not met on the Cloud Agent VM, which has no GPU and ran Chrome on SwiftShader.
 
 Phase 8.6 replaced the remaining placeholder bot visuals with licensed Rocketbox operators. Vesper wears ACU, a helmet, and a tactical vest. Aegis wears a black tactical uniform and a red beret. Both teams use the shared combat animation library, hand-attached service pistols, stride-matched locomotion, character LODs, and distance-based mixer throttling. See `VISUAL_RECONSTRUCTION.md` and `assets/manifest.json`.
+
+Phase 8.7 upgrades the Three.js renderer with linear/sRGB color management, HDR image-based lighting, AgX tone mapping, exposure, material AO and roughness maps, contact occlusion, SMAA, atmospheric fog, Foundry decals, and Low/Medium/High/Ultra presets. Low keeps the production textures and models and drops expensive shadows and post effects.
 
 Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-person movement and adds a dedicated Movement Range. Phase 3 adds the data-driven map pipeline and the Sirocco desert compound. Phase 4 adds a modular hitscan weapon framework and two original pistols. Phase 5 adds health, armor, hitboxes, death, and practice targets. Phase 6 adds the Vesper and Aegis character models and animation. Phase 7 adds offline AI opponents. Phase 8 adds offline free-for-all and team deathmatch.
 
@@ -137,6 +139,17 @@ Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-p
 - Gameplay hitboxes and AI kept independent of the visible character mesh
 - Unused box-placeholder character files removed from `public/characters`
 
+## Completed in Phase 8.7
+
+- Linear lighting with sRGB color maps and sRGB output
+- HDR image-based lighting from the abandoned hopper terminal HDRI, plus the matching sky panorama
+- AgX tone mapping and an exposure control
+- Foundry PBR surfaces with normal, roughness, metalness, and ambient-occlusion maps
+- Directional sunlight, soft PCF shadows, contact occlusion on High and Ultra, and subtle exponential fog
+- SMAA on High and Ultra, MSAA on Medium and High
+- Dirt and stain decals on Foundry floors and walls
+- Low, Medium, High, and Ultra graphics presets. Low keeps production textures and models.
+
 Objective rounds, multiplayer, and the Howler mix are still inactive.
 
 ## Known issues
@@ -150,7 +163,9 @@ Objective rounds, multiplayer, and the Howler mix are still inactive.
 - Bombsites are marked in map data. Round rules and planting are not in this phase.
 - Vesper, Aegis, first-person arms, and the service pistol are licensed production GLBs under `assets/`.
 - Bot locomotion uses Rocketbox walk, run, strafe, crouch, jump, and death clips. Aim, shoot, and reload come from retargeted Quaternius pistol clips.
-- The runtime sky is the abandoned hopper terminal panorama. Float HDR PMREM is not used on the software renderer.
+- The runtime sky is the abandoned hopper terminal panorama. Image-based lighting uses the matching HDR map through PMREM, with the equirectangular HDR as a fallback if PMREM fails.
+- High and Ultra post effects are skipped on software renderers so the Cloud Agent VM can still boot Foundry. Hardware presets keep those effects.
+- Software renderers skip PMREM and keep direct lighting plus the sky panorama. Hardware presets build HDR image-based lighting with PMREM.
 - Mixamo clips were not acquired because Mixamo requires Adobe login: https://www.mixamo.com/
 - Sketchfab downloads were blocked by HTTP 401 without an authenticated session: https://sketchfab.com/
 - The HUD still includes a development performance overlay, on by default.

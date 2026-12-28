@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-28T04:55:46.067Z",
+  "generatedAt": "2026-12-28T10:32:47.172Z",
   "assets": [
     {
       "id": "animation.locomotion_combat",
@@ -71,6 +71,76 @@
       "attribution": "Microsoft Rocketbox Avatar Library, MIT License.",
       "textureResolution": "512",
       "triangleCount": 5184
+    },
+    {
+      "id": "decal.dirt_color",
+      "path": "assets/decals/dirt_color.jpg",
+      "sourceUrl": "https://ambientcg.com",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG SurfaceImperfections texture, CC0. Used as Foundry dirt and stain decals.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "decal.dirt_normal",
+      "path": "assets/decals/dirt_normal.jpg",
+      "sourceUrl": "https://ambientcg.com",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG SurfaceImperfections texture, CC0. Used as Foundry dirt and stain decals.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "decal.dirt_opacity",
+      "path": "assets/decals/dirt_opacity.jpg",
+      "sourceUrl": "https://ambientcg.com",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG SurfaceImperfections texture, CC0. Used as Foundry dirt and stain decals.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "decal.stain_color",
+      "path": "assets/decals/stain_color.jpg",
+      "sourceUrl": "https://ambientcg.com",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG SurfaceImperfections texture, CC0. Used as Foundry dirt and stain decals.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "decal.stain_normal",
+      "path": "assets/decals/stain_normal.jpg",
+      "sourceUrl": "https://ambientcg.com",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG SurfaceImperfections texture, CC0. Used as Foundry dirt and stain decals.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "decal.stain_opacity",
+      "path": "assets/decals/stain_opacity.jpg",
+      "sourceUrl": "https://ambientcg.com",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG SurfaceImperfections texture, CC0. Used as Foundry dirt and stain decals.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "decal.stain_roughness",
+      "path": "assets/decals/stain_roughness.jpg",
+      "sourceUrl": "https://ambientcg.com",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG SurfaceImperfections texture, CC0. Used as Foundry dirt and stain decals.",
+      "textureResolution": "1024",
+      "triangleCount": 0
     },
     {
       "id": "environment.large_iron_gate",
@@ -263,6 +333,16 @@
       "triangleCount": 0
     },
     {
+      "id": "texture.Asphalt012_AmbientOcclusion",
+      "path": "assets/textures/Asphalt012_AmbientOcclusion.jpg",
+      "sourceUrl": "https://ambientcg.com/view?id=Asphalt012",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
       "id": "texture.Asphalt012_Color",
       "path": "assets/textures/Asphalt012_Color.jpg",
       "sourceUrl": "https://ambientcg.com/view?id=Asphalt012",
@@ -286,6 +366,56 @@
       "id": "texture.Asphalt012_Roughness",
       "path": "assets/textures/Asphalt012_Roughness.jpg",
       "sourceUrl": "https://ambientcg.com/view?id=Asphalt012",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.Concrete015_AmbientOcclusion",
+      "path": "assets/textures/Concrete015_AmbientOcclusion.jpg",
+      "sourceUrl": "https://ambientcg.com/",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.Concrete015_Color",
+      "path": "assets/textures/Concrete015_Color.jpg",
+      "sourceUrl": "https://ambientcg.com/",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.Concrete015_NormalGL",
+      "path": "assets/textures/Concrete015_NormalGL.jpg",
+      "sourceUrl": "https://ambientcg.com/",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.Concrete015_Roughness",
+      "path": "assets/textures/Concrete015_Roughness.jpg",
+      "sourceUrl": "https://ambientcg.com/",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.Concrete034_AmbientOcclusion",
+      "path": "assets/textures/Concrete034_AmbientOcclusion.jpg",
+      "sourceUrl": "https://ambientcg.com/view?id=Concrete034",
       "author": "ambientCG",
       "license": "CC0-1.0",
       "attribution": "ambientCG texture, CC0.",
@@ -413,6 +543,56 @@
       "triangleCount": 0
     },
     {
+      "id": "texture.MetalWalkway013_AmbientOcclusion",
+      "path": "assets/textures/MetalWalkway013_AmbientOcclusion.jpg",
+      "sourceUrl": "https://ambientcg.com/",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.MetalWalkway013_Color",
+      "path": "assets/textures/MetalWalkway013_Color.jpg",
+      "sourceUrl": "https://ambientcg.com/",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.MetalWalkway013_Metalness",
+      "path": "assets/textures/MetalWalkway013_Metalness.jpg",
+      "sourceUrl": "https://ambientcg.com/",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.MetalWalkway013_NormalGL",
+      "path": "assets/textures/MetalWalkway013_NormalGL.jpg",
+      "sourceUrl": "https://ambientcg.com/",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
+      "id": "texture.MetalWalkway013_Roughness",
+      "path": "assets/textures/MetalWalkway013_Roughness.jpg",
+      "sourceUrl": "https://ambientcg.com/",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "attribution": "ambientCG texture, CC0.",
+      "textureResolution": "1024",
+      "triangleCount": 0
+    },
+    {
       "id": "texture.Plaster001_Color",
       "path": "assets/textures/Plaster001_Color.jpg",
       "sourceUrl": "https://ambientcg.com/view?id=Plaster001",
@@ -491,386 +671,6 @@
       "attribution": "Poly Haven asset, CC0. Credit Poly Haven when using the live asset API.",
       "textureResolution": "1024",
       "triangleCount": 16650
-    },
-    {
-      "id": "environment.foundry_facade_kit",
-      "path": "assets/environments/foundry_facade_kit.glb",
-      "sourceUrl": "https://polyhaven.com/a/modular_factory_facade",
-      "author": "James Ray Cock",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 175014
-    },
-    {
-      "id": "environment.modular_fire_escape",
-      "path": "assets/environments/modular_fire_escape.glb",
-      "sourceUrl": "https://polyhaven.com/a/modular_fire_escape",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 11322
-    },
-    {
-      "id": "environment.modular_airduct_rectangular_01",
-      "path": "assets/environments/modular_airduct_rectangular_01.glb",
-      "sourceUrl": "https://polyhaven.com/a/modular_airduct_rectangular_01",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 45090
-    },
-    {
-      "id": "environment.modular_airduct_circular_01",
-      "path": "assets/environments/modular_airduct_circular_01.glb",
-      "sourceUrl": "https://polyhaven.com/a/modular_airduct_circular_01",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 14280
-    },
-    {
-      "id": "environment.modular_pipes",
-      "path": "assets/environments/modular_pipes.glb",
-      "sourceUrl": "https://polyhaven.com/a/modular_pipes",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 47428
-    },
-    {
-      "id": "environment.modular_electric_cables",
-      "path": "assets/environments/modular_electric_cables.glb",
-      "sourceUrl": "https://polyhaven.com/a/modular_electric_cables",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 42078
-    },
-    {
-      "id": "environment.modular_metal_gutter",
-      "path": "assets/environments/modular_metal_gutter.glb",
-      "sourceUrl": "https://polyhaven.com/a/modular_metal_gutter",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 16490
-    },
-    {
-      "id": "environment.overhead_crane",
-      "path": "assets/environments/overhead_crane.glb",
-      "sourceUrl": "https://polyhaven.com/a/overhead_crane",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 89964
-    },
-    {
-      "id": "environment.rollershutter_window_01",
-      "path": "assets/environments/rollershutter_window_01.glb",
-      "sourceUrl": "https://polyhaven.com/a/rollershutter_window_01",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 1104
-    },
-    {
-      "id": "environment.rollershutter_window_02",
-      "path": "assets/environments/rollershutter_window_02.glb",
-      "sourceUrl": "https://polyhaven.com/a/rollershutter_window_02",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 1120
-    },
-    {
-      "id": "prop.mounted_fluorescent_lights",
-      "path": "assets/props/mounted_fluorescent_lights.glb",
-      "sourceUrl": "https://polyhaven.com/a/mounted_fluorescent_lights",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 17820
-    },
-    {
-      "id": "prop.industrial_wall_lamp",
-      "path": "assets/props/industrial_wall_lamp.glb",
-      "sourceUrl": "https://polyhaven.com/a/industrial_wall_lamp",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 4446
-    },
-    {
-      "id": "prop.industrial_caged_sconce",
-      "path": "assets/props/industrial_caged_sconce.glb",
-      "sourceUrl": "https://polyhaven.com/a/industrial_caged_sconce",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 26576
-    },
-    {
-      "id": "prop.caged_hanging_light",
-      "path": "assets/props/caged_hanging_light.glb",
-      "sourceUrl": "https://polyhaven.com/a/caged_hanging_light",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 22893
-    },
-    {
-      "id": "prop.wooden_crate_02",
-      "path": "assets/props/wooden_crate_02.glb",
-      "sourceUrl": "https://polyhaven.com/a/wooden_crate_02",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 5176
-    },
-    {
-      "id": "prop.steel_frame_shelves_02",
-      "path": "assets/props/steel_frame_shelves_02.glb",
-      "sourceUrl": "https://polyhaven.com/a/steel_frame_shelves_02",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 4348
-    },
-    {
-      "id": "prop.worn_metal_rack",
-      "path": "assets/props/worn_metal_rack.glb",
-      "sourceUrl": "https://polyhaven.com/a/worn_metal_rack",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 6372
-    },
-    {
-      "id": "prop.barrel_02",
-      "path": "assets/props/barrel_02.glb",
-      "sourceUrl": "https://polyhaven.com/a/Barrel_02",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 2688
-    },
-    {
-      "id": "prop.concrete_road_barrier",
-      "path": "assets/props/concrete_road_barrier.glb",
-      "sourceUrl": "https://polyhaven.com/a/concrete_road_barrier",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 80776
-    },
-    {
-      "id": "prop.hand_truck",
-      "path": "assets/props/hand_truck.glb",
-      "sourceUrl": "https://polyhaven.com/a/hand_truck",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 13220
-    },
-    {
-      "id": "prop.industrial_storage_cart",
-      "path": "assets/props/industrial_storage_cart.glb",
-      "sourceUrl": "https://polyhaven.com/a/industrial_storage_cart",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 18902
-    },
-    {
-      "id": "prop.security_light",
-      "path": "assets/props/security_light.glb",
-      "sourceUrl": "https://polyhaven.com/a/security_light",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 4668
-    },
-    {
-      "id": "prop.exterior_aircon_unit",
-      "path": "assets/props/exterior_aircon_unit.glb",
-      "sourceUrl": "https://polyhaven.com/a/exterior_aircon_unit",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 18986
-    },
-    {
-      "id": "prop.cardboard_box_01",
-      "path": "assets/props/cardboard_box_01.glb",
-      "sourceUrl": "https://polyhaven.com/a/cardboard_box_01",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 16952
-    },
-    {
-      "id": "prop.cement_bag",
-      "path": "assets/props/cement_bag.glb",
-      "sourceUrl": "https://polyhaven.com/a/cement_bag",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 844
-    },
-    {
-      "id": "prop.plastic_crate_02",
-      "path": "assets/props/plastic_crate_02.glb",
-      "sourceUrl": "https://polyhaven.com/a/plastic_crate_02",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 5840
-    },
-    {
-      "id": "prop.utility_box_02",
-      "path": "assets/props/utility_box_02.glb",
-      "sourceUrl": "https://polyhaven.com/a/utility_box_02",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 6268
-    },
-    {
-      "id": "prop.power_box_01",
-      "path": "assets/props/power_box_01.glb",
-      "sourceUrl": "https://polyhaven.com/a/power_box_01",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 21272
-    },
-    {
-      "id": "prop.security_camera_01",
-      "path": "assets/props/security_camera_01.glb",
-      "sourceUrl": "https://polyhaven.com/a/security_camera_01",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 13571
-    },
-    {
-      "id": "prop.fire_alarm",
-      "path": "assets/props/fire_alarm.glb",
-      "sourceUrl": "https://polyhaven.com/a/fire_alarm",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 2705
-    },
-    {
-      "id": "prop.ladder_sectioned_01",
-      "path": "assets/props/ladder_sectioned_01.glb",
-      "sourceUrl": "https://polyhaven.com/a/ladder_sectioned_01",
-      "author": "Poly Haven",
-      "license": "CC0-1.0",
-      "attribution": "CC0 asset used for Foundry.",
-      "textureResolution": "1024",
-      "triangleCount": 29140
-    },
-    {
-      "id": "texture.Concrete015_Color",
-      "path": "assets/textures/Concrete015_Color.jpg",
-      "sourceUrl": "https://ambientcg.com/view?id=Concrete015",
-      "author": "ambientCG",
-      "license": "CC0-1.0",
-      "attribution": "ambientCG texture, CC0.",
-      "textureResolution": "1024",
-      "triangleCount": 0
-    },
-    {
-      "id": "texture.Concrete015_NormalGL",
-      "path": "assets/textures/Concrete015_NormalGL.jpg",
-      "sourceUrl": "https://ambientcg.com/view?id=Concrete015",
-      "author": "ambientCG",
-      "license": "CC0-1.0",
-      "attribution": "ambientCG texture, CC0.",
-      "textureResolution": "1024",
-      "triangleCount": 0
-    },
-    {
-      "id": "texture.Concrete015_Roughness",
-      "path": "assets/textures/Concrete015_Roughness.jpg",
-      "sourceUrl": "https://ambientcg.com/view?id=Concrete015",
-      "author": "ambientCG",
-      "license": "CC0-1.0",
-      "attribution": "ambientCG texture, CC0.",
-      "textureResolution": "1024",
-      "triangleCount": 0
-    },
-    {
-      "id": "texture.MetalWalkway013_Color",
-      "path": "assets/textures/MetalWalkway013_Color.jpg",
-      "sourceUrl": "https://ambientcg.com/view?id=MetalWalkway013",
-      "author": "ambientCG",
-      "license": "CC0-1.0",
-      "attribution": "ambientCG texture, CC0.",
-      "textureResolution": "1024",
-      "triangleCount": 0
-    },
-    {
-      "id": "texture.MetalWalkway013_NormalGL",
-      "path": "assets/textures/MetalWalkway013_NormalGL.jpg",
-      "sourceUrl": "https://ambientcg.com/view?id=MetalWalkway013",
-      "author": "ambientCG",
-      "license": "CC0-1.0",
-      "attribution": "ambientCG texture, CC0.",
-      "textureResolution": "1024",
-      "triangleCount": 0
-    },
-    {
-      "id": "texture.MetalWalkway013_Roughness",
-      "path": "assets/textures/MetalWalkway013_Roughness.jpg",
-      "sourceUrl": "https://ambientcg.com/view?id=MetalWalkway013",
-      "author": "ambientCG",
-      "license": "CC0-1.0",
-      "attribution": "ambientCG texture, CC0.",
-      "textureResolution": "1024",
-      "triangleCount": 0
-    },
-    {
-      "id": "texture.MetalWalkway013_Metalness",
-      "path": "assets/textures/MetalWalkway013_Metalness.jpg",
-      "sourceUrl": "https://ambientcg.com/view?id=MetalWalkway013",
-      "author": "ambientCG",
-      "license": "CC0-1.0",
-      "attribution": "ambientCG texture, CC0.",
-      "textureResolution": "1024",
-      "triangleCount": 0
     }
   ],
   "blockers": [

@@ -9,6 +9,7 @@ describe("benchmark scenarios", () => {
       "bots5",
       "empty",
       "environment",
+      "foundry10",
       "player",
     ]);
     expect(BENCHMARK_SCENARIO_DEFS.empty.mapId).toBeNull();
@@ -16,7 +17,10 @@ describe("benchmark scenarios", () => {
     expect(BENCHMARK_SCENARIO_DEFS.player.bots).toBe(0);
     expect(BENCHMARK_SCENARIO_DEFS.bots5.bots).toBe(5);
     expect(BENCHMARK_SCENARIO_DEFS.bots10.bots).toBe(10);
+    expect(BENCHMARK_SCENARIO_DEFS.foundry10.mapId).toBe("foundry");
+    expect(BENCHMARK_SCENARIO_DEFS.foundry10.bots).toBe(10);
     expect(isBenchmarkScenarioId("bots10")).toBe(true);
+    expect(isBenchmarkScenarioId("foundry10")).toBe(true);
     expect(isBenchmarkScenarioId("suite")).toBe(false);
   });
 

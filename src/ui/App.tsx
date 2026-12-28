@@ -7,7 +7,8 @@ import {
   type BenchmarkSample,
 } from "../shared/benchmark";
 import { DEFAULT_MATCH_CONFIG, type MatchConfig } from "../shared/match";
-import type { GameSettings, HudState, RendererPreference } from "../shared/types";
+import type { GameSettings, HudState, QualityLevel, RendererPreference } from "../shared/types";
+import { isQualityLevel } from "../engine/render/GraphicsPresets";
 import { Hud } from "./Hud";
 import { MainMenu } from "./MainMenu";
 import { MatchResults } from "./MatchResults";
@@ -31,6 +32,7 @@ function readBenchmarkRequest(): {
   scenario: keyof typeof BENCHMARK_SCENARIO_DEFS;
   backend: RendererPreference | null;
   shadows: boolean | null;
+  quality: QualityLevel | null;
   seconds: number;
 } | null {
   const params = new URLSearchParams(window.location.search);
@@ -40,10 +42,12 @@ function readBenchmarkRequest(): {
   }
   const backend = params.get("backend");
   const shadows = params.get("shadows");
+  const quality = params.get("quality");
   return {
     scenario: bench,
     backend: backend === "webgpu" || backend === "webgl2" || backend === "auto" ? backend : null,
     shadows: shadows === null ? null : shadows !== "0",
+    quality: isQualityLevel(quality) ? quality : null,
     seconds: Math.max(2, Number(params.get("seconds")) || 4),
   };
 }
@@ -91,6 +95,7 @@ export function App() {
       ...settings,
       rendererBackend: bench?.backend ?? settings.rendererBackend,
       shadows: bench?.shadows ?? settings.shadows,
+      quality: bench?.quality ?? settings.quality,
     };
 
     try {

@@ -4,6 +4,7 @@ export const PRODUCTION = {
   arms: "/assets/viewmodels/tactical_arms.glb",
   animations: "/assets/animations/rocketbox-combat.glb",
   hdri: "/assets/hdri/abandoned_hopper_terminal_02_1k.hdr",
+  hdri2k: "/assets/hdri/abandoned_hopper_terminal_02_2k.hdr",
   skybox: "/assets/hdri/abandoned_hopper_terminal_02_sky.jpg",
   characters: {
     vesper: {

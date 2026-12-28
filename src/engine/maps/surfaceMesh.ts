@@ -55,4 +55,5 @@ function applyMeterUvs(
     }
   }
   uv.needsUpdate = true;
+  geometry.setAttribute("uv2", uv.clone());
 }

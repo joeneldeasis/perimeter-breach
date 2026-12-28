@@ -1,9 +1,14 @@
 import * as THREE from "three/webgpu";
 
 let maxTextureSize = 2048;
+let runtimeAnisotropy = 4;
 
 export function setRuntimeTextureLimit(softwareRenderer: boolean): void {
   maxTextureSize = softwareRenderer ? 512 : 2048;
+}
+
+export function setRuntimeAnisotropy(value: number): void {
+  runtimeAnisotropy = Math.max(1, Math.round(value));
 }
 
 export function runtimeTextureLimit(): number {
@@ -14,7 +19,7 @@ export function capTextureResolution(texture: THREE.Texture | null | undefined):
   if (!texture) {
     return;
   }
-  texture.anisotropy = 1;
+  texture.anisotropy = runtimeAnisotropy;
   const image = texture.image as { width?: number; height?: number } | undefined;
   const width = image?.width ?? 0;
   const height = image?.height ?? 0;

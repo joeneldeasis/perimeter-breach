@@ -88,22 +88,30 @@ async function loadSurfaceMaterials(
       const color = await assets.loadTexture(`/assets/textures/${spec.set}_Color.jpg`);
       const normal = await assets.loadTexture(`/assets/textures/${spec.set}_NormalGL.jpg`);
       const roughness = await assets.loadTexture(`/assets/textures/${spec.set}_Roughness.jpg`);
+      const ao = await assets.loadTexture(`/assets/textures/${spec.set}_AmbientOcclusion.jpg`);
       color.colorSpace = THREE.SRGBColorSpace;
-      for (const texture of [color, normal, roughness]) {
+      normal.colorSpace = THREE.NoColorSpace;
+      roughness.colorSpace = THREE.NoColorSpace;
+      ao.colorSpace = THREE.NoColorSpace;
+      ao.channel = 0;
+      for (const texture of [color, normal, roughness, ao]) {
         texture.wrapS = THREE.RepeatWrapping;
         texture.wrapT = THREE.RepeatWrapping;
-        texture.anisotropy = 1;
       }
       const material = new THREE.MeshStandardMaterial({
         map: color,
         normalMap: normal,
         roughnessMap: roughness,
+        aoMap: ao,
+        aoMapIntensity: 0.85,
         metalness: spec.metal,
         roughness: 1,
+        envMapIntensity: spec.metal >= 0.15 ? 1.1 : 0.72,
         side: id === "roof" || id === "walkway" ? THREE.DoubleSide : THREE.FrontSide,
       });
       if (spec.set === "CorrugatedSteel005" || spec.set === "MetalWalkway013") {
         const metalness = await assets.loadTexture(`/assets/textures/${spec.set}_Metalness.jpg`);
+        metalness.colorSpace = THREE.NoColorSpace;
         metalness.wrapS = THREE.RepeatWrapping;
         metalness.wrapT = THREE.RepeatWrapping;
         material.metalnessMap = metalness;

@@ -1,4 +1,5 @@
 import * as THREE from "three/webgpu";
+import { applyMaterialColorManagement, applyMaterialSurfaceResponse } from "../render/ColorManagement";
 import { capTextureResolution } from "./textureBudget";
 
 export function prepareProductionObject(root: THREE.Object3D): void {
@@ -35,6 +36,8 @@ function stabilizeMaterial(material: THREE.Material): THREE.Material {
     stabilized.depthWrite = true;
   }
 
+  applyMaterialColorManagement(stabilized);
+  applyMaterialSurfaceResponse(stabilized);
   return stabilized;
 }
 

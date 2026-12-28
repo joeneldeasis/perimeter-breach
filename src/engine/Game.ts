@@ -23,9 +23,13 @@ import { PhysicsWorld } from "./physics/PhysicsWorld";
 import { FirstPersonCamera } from "./player/FirstPersonCamera";
 import { PlayerController } from "./player/PlayerController";
 import { createRenderer, resizeRenderer, type RendererHandle } from "./render/createRenderer";
-import { applyHdriEnvironment } from "./render/HdriEnvironment";
+import { applyHdriEnvironment, type HdriEnvironment } from "./render/HdriEnvironment";
 import { detectGraphicsCapabilities, type GraphicsCapabilities } from "./render/GraphicsCapabilities";
-import { setRuntimeTextureLimit } from "./assets/textureBudget";
+import { graphicsPreset } from "./render/GraphicsPresets";
+import { WorldPipeline } from "./render/WorldPipeline";
+import { applyObjectColorManagement } from "./render/ColorManagement";
+import { setRuntimeAnisotropy, setRuntimeTextureLimit } from "./assets/textureBudget";
+import { addFoundryDecals } from "./maps/EnvironmentDecals";
 import { SceneManager } from "./scene/SceneManager";
 import { CharacterSystem } from "./characters/CharacterSystem";
 import { CombatSystem, eyeFromPose } from "./combat/CombatSystem";
@@ -80,6 +84,8 @@ export class Game {
   private player: PlayerController | null = null;
   private builtMap: LoadedMap | null = null;
   private scenes: SceneManager | null = null;
+  private hdri: HdriEnvironment | null = null;
+  private pipeline: WorldPipeline | null = null;
   private fpCamera: FirstPersonCamera | null = null;
   private viewmodel: Viewmodel | null = null;
   private effects: WeaponEffects | null = null;
@@ -196,6 +202,9 @@ export class Game {
   applySettings(settings: GameSettings): void {
     this.settings = settings;
     this.fpCamera?.setFov(settings.fov);
+    if (this.rendererHandle) {
+      this.rendererHandle.renderer.toneMappingExposure = settings.exposure;
+    }
     this.player?.setHeadBobEnabled(settings.headBob);
     this.combat?.setFriendlyFire(settings.friendlyFire);
     this.ai.setDifficulty(this.matchConfig.botDifficulty);
@@ -260,6 +269,8 @@ export class Game {
     this.ai.dispose();
     this.characters?.dispose();
     this.hitboxes?.dispose();
+    this.pipeline?.dispose();
+    this.hdri?.dispose();
     this.scenes?.dispose();
     this.rendererHandle?.renderer.dispose();
     this.assets.clear();
@@ -342,6 +353,7 @@ export class Game {
   private async boot(): Promise<void> {
     this.capabilities = detectGraphicsCapabilities(this.settings.rendererBackend === "webgl2");
     setRuntimeTextureLimit(this.capabilities.softwareRenderer);
+    setRuntimeAnisotropy(this.capabilities.softwareRenderer ? 1 : graphicsPreset(this.settings.quality).anisotropy);
     const handle = await createRenderer(
       this.canvas,
       this.settings.quality,
@@ -392,9 +404,20 @@ export class Game {
         : undefined;
     }
 
-    this.scenes = new SceneManager(this.settings.quality, lighting, this.shadowsEnabled());
-    await applyHdriEnvironment(this.scenes.scene, handle.renderer);
+    const preset = graphicsPreset(this.settings.quality);
+    this.scenes = new SceneManager(this.settings.quality, lighting, this.shadowsEnabled(), preset.fog);
+    this.hdri = await applyHdriEnvironment(
+      this.scenes.scene,
+      handle.renderer,
+      preset,
+      Boolean(this.capabilities?.softwareRenderer),
+    );
+    handle.renderer.toneMappingExposure = this.settings.exposure;
     if (this.builtMap) {
+      applyObjectColorManagement(this.builtMap.group);
+      if (this.builtMap.id === "foundry" && preset.decals) {
+        await addFoundryDecals(this.builtMap.group, this.assets);
+      }
       this.scenes.add(this.builtMap.group);
     }
     this.effects = new WeaponEffects(this.scenes.scene);
@@ -449,6 +472,8 @@ export class Game {
       }
       this.viewmodel.attachHands(hands);
       this.viewmodel.attachPistol(pistol);
+      this.viewmodel.scene.environment = this.scenes.scene.environment;
+      this.viewmodel.scene.environmentIntensity = this.scenes.scene.environmentIntensity;
     }
 
     if (wantPlayer) {
@@ -510,7 +535,18 @@ export class Game {
     }
 
     if (this.scenes && this.fpCamera) {
-      this.rendererHandle.renderer.render(this.scenes.scene, this.fpCamera.camera);
+      this.pipeline = new WorldPipeline(
+        this.rendererHandle.renderer,
+        this.scenes.scene,
+        this.fpCamera.camera,
+        graphicsPreset(this.settings.quality),
+        Boolean(this.capabilities?.softwareRenderer),
+      );
+      if (this.pipeline.enabled) {
+        this.pipeline.render();
+      } else {
+        this.rendererHandle.renderer.render(this.scenes.scene, this.fpCamera.camera);
+      }
     }
 
     this.physics?.step();
@@ -673,7 +709,11 @@ export class Game {
     this.perf.beginRender();
     renderer.info.autoReset = false;
     renderer.info.reset();
-    void renderer.render(this.scenes.scene, this.fpCamera.camera);
+    if (this.pipeline?.enabled) {
+      this.pipeline.render();
+    } else {
+      void renderer.render(this.scenes.scene, this.fpCamera.camera);
+    }
     if (!death && this.viewmodel) {
       renderer.autoClear = false;
       renderer.clearDepth();
@@ -740,6 +780,7 @@ export class Game {
       width,
       height,
       Boolean(this.capabilities?.softwareRenderer),
+      this.settings.quality,
     );
     this.viewmodel?.setAspect(Math.max(1, width) / Math.max(1, height));
   };

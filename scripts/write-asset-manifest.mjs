@@ -151,6 +151,16 @@ for (const file of walk(join(ROOT, "assets"))) {
       textureResolution: "1024",
     };
   }
+  if (!meta && rel.startsWith("assets/decals/")) {
+    meta = {
+      id: `decal.${base.replace(".jpg", "")}`,
+      sourceUrl: "https://ambientcg.com",
+      author: "ambientCG",
+      license: "CC0-1.0",
+      attribution: "ambientCG SurfaceImperfections texture, CC0. Used as Foundry dirt and stain decals.",
+      textureResolution: "1024",
+    };
+  }
   if (!meta && rel.startsWith("assets/textures/")) {
     const set = base.split("_")[0];
     meta = {

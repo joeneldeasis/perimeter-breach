@@ -140,3 +140,22 @@ These changes do not introduce production art. Gameplay systems remain in place.
 ## Target status
 
 Stable 60 FPS at 1080p on Movement Range was **not** achieved on this VM. The limiting factor measured here is SwiftShader software rendering, not the later high-quality asset pass. The same suite must be run on the Ryzen 7 7735HS / Radeon 680M before the 60 FPS target can be accepted or rejected for that hardware.
+
+## Phase 8.7 Foundry measurements
+
+Recorded on 2026-12-28 on the same Cloud Agent VM. Chrome used WebGL 2 through SwiftShader. Viewport 1280×720. Foundry, ten bots.
+
+These numbers are not Radeon 680M results. The 60 FPS / 680M target was **not** verified here.
+
+| Preset | Method | Result |
+| --- | --- | --- |
+| Medium | HUD after the hall view was already drawing | 6 FPS, first hall frame 20104.7 ms |
+| Medium | HUD on the yard view | 6 FPS |
+| Medium | HUD on the dock view | 8 FPS |
+| High | `?bench=foundry10&quality=high&seconds=20` | 1.284 FPS, 26 frames, p95 176.1 ms |
+| Low | same bench, 20 s window | 0 frames captured |
+| Medium | same bench, 20 s window | 0 frames captured |
+
+Low and medium bench windows started after boot, but SwiftShader frame times were still several seconds, so a 20 second sample could record zero completed frames. The HUD samples above were taken from the same sessions that produced the before-and-after screenshots.
+
+On this VM, software rendering skips PMREM, GTAO, and SMAA. Hardware presets keep HDR image-based lighting and the High/Ultra post effects. Medium remains the intended 680M starting preset: production textures and models, 1024 shadows, AgX, fog, and decals, without GTAO or SMAA.

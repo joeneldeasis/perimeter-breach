@@ -19,6 +19,11 @@ const required = [
   "assets/textures/Concrete034_Color.jpg",
   "assets/textures/Concrete015_Color.jpg",
   "assets/textures/MetalWalkway013_Color.jpg",
+  "assets/textures/Concrete015_AmbientOcclusion.jpg",
+  "assets/textures/Asphalt012_AmbientOcclusion.jpg",
+  "assets/decals/dirt_color.jpg",
+  "assets/decals/stain_color.jpg",
+  "assets/hdri/abandoned_hopper_terminal_02_2k.hdr",
   "public/maps/foundry/foundry.json",
 ];
 

@@ -63,5 +63,6 @@ export const RENDER = {
     low: 512,
     medium: 1024,
     high: 2048,
+    ultra: 4096,
   },
 } as const;

@@ -70,7 +70,21 @@ export function SettingsPanel({ settings, onChange, onClose }: SettingsPanelProp
             <option value="low">Low — integrated graphics</option>
             <option value="medium">Medium</option>
             <option value="high">High</option>
+            <option value="ultra">Ultra</option>
           </select>
+        </label>
+
+        <label className="mb-4 block text-sm text-slate-300">
+          Exposure ({settings.exposure.toFixed(2)})
+          <input
+            className="mt-2 w-full"
+            type="range"
+            min={0.6}
+            max={1.6}
+            step={0.05}
+            value={settings.exposure}
+            onChange={(event) => onChange({ ...settings, exposure: Number(event.target.value) })}
+          />
         </label>
 
         <label className="mb-4 block text-sm text-slate-300">

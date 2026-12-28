@@ -2,6 +2,7 @@ import { DEFAULT_SETTINGS, type GameSettings, type RendererPreference } from "..
 import { CAMERA } from "../../shared/constants";
 import { clamp } from "../../shared/math";
 import { parseDifficulty } from "../../shared/ai";
+import { isQualityLevel } from "../render/GraphicsPresets";
 
 const STORAGE_KEY = "breachline.settings.v1";
 
@@ -22,7 +23,8 @@ export function sanitizeSettings(input: Partial<GameSettings> | null | undefined
     sensitivity: clamp(Number(merged.sensitivity) || DEFAULT_SETTINGS.sensitivity, 0.1, 8),
     invertY: Boolean(merged.invertY),
     fov: clamp(Number(merged.fov) || DEFAULT_SETTINGS.fov, CAMERA.minFov, CAMERA.maxFov),
-    quality: merged.quality === "low" || merged.quality === "high" ? merged.quality : "medium",
+    quality: isQualityLevel(merged.quality) ? merged.quality : "medium",
+    exposure: clamp(Number.isFinite(Number(merged.exposure)) ? Number(merged.exposure) : DEFAULT_SETTINGS.exposure, 0.6, 1.6),
     rendererBackend,
     forceWebGL: rendererBackend === "webgl2",
     shadows: merged.shadows !== false,

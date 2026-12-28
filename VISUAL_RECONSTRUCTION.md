@@ -1,6 +1,6 @@
 # Visual reconstruction plan
 
-The Phase 1–8 gameplay roadmap is paused. Phase 8.4 added Foundry, the production deathmatch map. Phase 8.6 replaced placeholder bot visuals with licensed Rocketbox operators, combat animation, LODs, and hand-attached weapons. Foundry is the default deathmatch map. Movement Range stays a development and physics testing map and is not offered in match setup. Later reconstruction phases remain gated on explicit requests. Do not start Phase 9 until that work is explicitly requested.
+The Phase 1–8 gameplay roadmap is paused. Phase 8.4 added Foundry, the production deathmatch map. Phase 8.6 replaced placeholder bot visuals with licensed Rocketbox operators, combat animation, LODs, and hand-attached weapons. Phase 8.7 added the production rendering pipeline: HDR image-based lighting, AgX tone mapping, PBR surface maps, ambient occlusion, and graphics presets. Foundry is the default deathmatch map. Movement Range stays a development and physics testing map and is not offered in match setup. Later reconstruction phases remain gated on explicit requests. Do not start Phase 9 until that work is explicitly requested.
 
 ## Screenshot finding
 

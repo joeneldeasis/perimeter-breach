@@ -74,6 +74,8 @@ async function productionMaterial(
   const normal = await assets.loadTexture(`/assets/textures/${set}_NormalGL.jpg`);
   const roughness = await assets.loadTexture(`/assets/textures/${set}_Roughness.jpg`);
   color.colorSpace = THREE.SRGBColorSpace;
+  normal.colorSpace = THREE.NoColorSpace;
+  roughness.colorSpace = THREE.NoColorSpace;
   color.wrapS = THREE.RepeatWrapping;
   color.wrapT = THREE.RepeatWrapping;
   normal.wrapS = THREE.RepeatWrapping;
@@ -83,9 +85,6 @@ async function productionMaterial(
   color.repeat.set(2, 2);
   normal.repeat.set(2, 2);
   roughness.repeat.set(2, 2);
-  color.anisotropy = 1;
-  normal.anisotropy = 1;
-  roughness.anisotropy = 1;
 
   const material = new THREE.MeshStandardMaterial({
     map: color,
@@ -93,13 +92,14 @@ async function productionMaterial(
     roughnessMap: roughness,
     metalness: key === "metal" || key === "trim" ? 0.72 : 0.04,
     roughness: 1,
+    envMapIntensity: key === "metal" || key === "trim" ? 1.1 : 0.7,
   });
   if (set === "Metal032" || set === "CorrugatedSteel005") {
     const metalnessPath = `/assets/textures/${set}_Metalness.jpg`;
     material.metalnessMap = await assets.loadTexture(metalnessPath);
+    material.metalnessMap.colorSpace = THREE.NoColorSpace;
     material.metalnessMap.wrapS = THREE.RepeatWrapping;
     material.metalnessMap.wrapT = THREE.RepeatWrapping;
-    material.metalnessMap.anisotropy = 1;
   }
   cache.set(key, material);
   return material;

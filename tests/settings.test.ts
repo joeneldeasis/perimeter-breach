@@ -7,6 +7,7 @@ describe("settings", () => {
     expect(settings.sensitivity).toBe(8);
     expect(settings.fov).toBe(70);
     expect(settings.quality).toBe("high");
+    expect(settings.exposure).toBe(1);
     expect(settings.headBob).toBe(true);
     expect(settings.friendlyFire).toBe(false);
     expect(settings.developmentMode).toBe(false);
@@ -27,5 +28,11 @@ describe("settings", () => {
     expect(sanitizeSettings({ forceWebGL: true }).rendererBackend).toBe("webgl2");
     expect(sanitizeSettings({ rendererBackend: "webgpu", forceWebGL: true }).rendererBackend).toBe("webgpu");
     expect(sanitizeSettings({ rendererBackend: "webgl2" }).forceWebGL).toBe(true);
+  });
+
+  it("accepts the ultra quality preset and clamps exposure", () => {
+    expect(sanitizeSettings({ quality: "ultra" }).quality).toBe("ultra");
+    expect(sanitizeSettings({ exposure: 9 }).exposure).toBe(1.6);
+    expect(sanitizeSettings({ exposure: 0.1 }).exposure).toBe(0.6);
   });
 });

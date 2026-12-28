@@ -7,9 +7,9 @@ export class SceneManager {
   private readonly lighting: THREE.Group;
   private readonly sun: THREE.DirectionalLight | null;
 
-  constructor(quality: QualityLevel, lighting?: MapLightingConfig, shadows = true) {
+  constructor(quality: QualityLevel, lighting?: MapLightingConfig, shadows = true, fog = true) {
     this.scene = new THREE.Scene();
-    applyMapAtmosphere(this.scene, lighting);
+    applyMapAtmosphere(this.scene, lighting, fog);
     this.lighting = createLighting(quality, lighting);
     this.scene.add(this.lighting);
     this.sun =
