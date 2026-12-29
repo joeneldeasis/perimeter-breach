@@ -7,6 +7,7 @@ export class AudioEngine {
   private context: AudioContext | null = null;
   private master: GainNode | null = null;
   private volume = 1;
+  private effectsScale = 1;
 
   async unlock(): Promise<void> {
     if (!this.context) {
@@ -25,6 +26,11 @@ export class AudioEngine {
     if (this.master) {
       this.master.gain.value = this.volume;
     }
+  }
+
+  setVolume(master: number, effects: number): void {
+    this.setMasterVolume(master);
+    this.effectsScale = Math.min(1, Math.max(0, effects));
   }
 
   get ready(): boolean {
@@ -80,7 +86,7 @@ export class AudioEngine {
     const osc = this.context.createOscillator();
     const amp = this.context.createGain();
     osc.frequency.value = frequency;
-    amp.gain.value = gain;
+    amp.gain.value = gain * this.effectsScale;
     amp.gain.exponentialRampToValueAtTime(0.001, this.context.currentTime + duration);
     osc.connect(amp);
     amp.connect(this.master);
@@ -104,7 +110,7 @@ export class AudioEngine {
     source.buffer = buffer;
     filter.type = "lowpass";
     filter.frequency.value = cutoff;
-    amp.gain.value = gain;
+    amp.gain.value = gain * this.effectsScale;
     source.connect(filter);
     filter.connect(amp);
     amp.connect(this.master);

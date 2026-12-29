@@ -1,6 +1,8 @@
+import type { KeyBindings } from "./keybindings";
 import type { Vec3 } from "./math";
 import type { MatchHudState } from "./match";
 import type { RoundHudState } from "./round";
+import type { CombatTeam } from "./combat";
 
 export type QualityLevel = "low" | "medium" | "high" | "ultra";
 export type BotDifficulty = "easy" | "normal" | "hard" | "expert";
@@ -22,6 +24,11 @@ export interface GameSettings {
   friendlyFire: boolean;
   developmentMode: boolean;
   botDifficulty: BotDifficulty;
+  masterVolume: number;
+  effectsVolume: number;
+  hudShowFps: boolean;
+  hudShowLatency: boolean;
+  keybindings: KeyBindings;
 }
 
 export interface MoveIntent {
@@ -61,6 +68,13 @@ export interface KillFeedEntry {
   headshot: boolean;
 }
 
+export interface DamageIndicatorState {
+  /** Radians relative to view forward (positive = damage from the right). */
+  angle: number;
+  /** 0–1 fade strength. */
+  strength: number;
+}
+
 export interface CombatHudState {
   health: number;
   armor: number;
@@ -70,6 +84,21 @@ export interface CombatHudState {
   headshot: boolean;
   killed: boolean;
   killFeed: KillFeedEntry[];
+  damageIndicator: DamageIndicatorState | null;
+}
+
+export interface RadarBlip {
+  x: number;
+  z: number;
+  team: CombatTeam;
+  alive: boolean;
+  local: boolean;
+}
+
+export interface RadarState {
+  yaw: number;
+  range: number;
+  blips: RadarBlip[];
 }
 
 export interface BotHudState {
@@ -101,6 +130,8 @@ export interface HudState {
   match: MatchHudState | null;
   round: RoundHudState | null;
   scoreboard: boolean;
+  radar: RadarState | null;
+  pingMs: number;
 }
 
 export const DEFAULT_SETTINGS: GameSettings = {
@@ -117,6 +148,26 @@ export const DEFAULT_SETTINGS: GameSettings = {
   friendlyFire: false,
   developmentMode: false,
   botDifficulty: "normal",
+  masterVolume: 0.85,
+  effectsVolume: 0.9,
+  hudShowFps: true,
+  hudShowLatency: true,
+  keybindings: {
+    forward: "KeyW",
+    back: "KeyS",
+    left: "KeyA",
+    right: "KeyD",
+    jump: "Space",
+    crouch: "ControlLeft",
+    walk: "ShiftLeft",
+    reload: "KeyR",
+    interact: "KeyE",
+    primary: "Digit1",
+    secondary: "Digit2",
+    scoreboard: "Tab",
+    pause: "Escape",
+    buy: "KeyB",
+  },
 };
 
 export interface FootstepEvent {

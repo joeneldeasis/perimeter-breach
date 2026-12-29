@@ -2,7 +2,7 @@
 
 ## Current phase
 
-**Phase 9 — Round game** is in progress. **Phase 8.8 — Visual Quality Acceptance Testing** completed the visual overhaul (Phases 8.1–8.8). Deathmatch on Foundry remains the default casual mode; round play uses Sirocco sites.
+**Phase 9 — Production-quality game interface** is in progress. Round gameplay from the prior Phase 9 gameplay pass remains available under Offline match. **Phase 8.8 — Visual Quality Acceptance Testing** completed the visual overhaul (Phases 8.1–8.8). Deathmatch on Foundry remains the default casual mode; round play uses Sirocco sites.
 
 Permanent visual quality standards for all later work are documented in `AGENTS.md` and summarized under [Visual quality standards](#visual-quality-standards) below.
 
@@ -180,7 +180,7 @@ Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-p
 
 Multiplayer and the Howler mix are still inactive.
 
-## Completed in Phase 9
+## Completed in Phase 9 (gameplay)
 
 - Offline round game on Sirocco with Vesper attack vs Aegis defend bots
 - Buy phase economy (`public/weapons/shop.json`) and loadout selection UI
@@ -188,6 +188,13 @@ Multiplayer and the Howler mix are still inactive.
 - Per-round timer, freeze time, no mid-round respawns, and first-to-N round wins
 - Shared round rules under `src/shared/round` for future authoritative server reuse
 - Deathmatch on Foundry preserved as a separate session type
+
+## Completed in Phase 9 (interface)
+
+- Tactical main menu: Play, Offline match, Multiplayer (stub), Settings, Controls, Credits
+- Competitive HUD: vitals, ammo, weapon slot, crosshair, match timer, team score, kill feed, radar, damage direction, FPS and offline latency strip
+- Tab scoreboard, pause menu, match results, and tabbed settings (graphics, audio, mouse, key bindings, gameplay)
+- Settings persisted in `localStorage` (`breachline.settings.v1`); HUD still driven by the 10 Hz engine snapshot (React does not run the sim loop)
 
 ## Known issues
 

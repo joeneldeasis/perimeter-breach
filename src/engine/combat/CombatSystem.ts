@@ -60,6 +60,7 @@ export class CombatSystem {
   private spawn: { position: Vec3; yaw: number };
   private onKill: ((event: KillEvent) => void) | null = null;
   private onDamage: ((event: DamageEvent) => void) | null = null;
+  private damageIndicator: { angle: number; strength: number; timer: number } | null = null;
 
   constructor(spawn: { position: Vec3; yaw: number }, mode: CombatMode = "practice") {
     this.spawn = spawn;
@@ -234,6 +235,12 @@ export class CombatSystem {
       hitConfirm: this.hitConfirmTimer > 0,
       headshot: this.lastHitHeadshot,
       killed: this.lastHitKill,
+      damageIndicator: this.damageIndicator
+        ? {
+            angle: this.damageIndicator.angle,
+            strength: Math.max(0, Math.min(1, this.damageIndicator.timer / 0.75)),
+          }
+        : null,
       killFeed: this.killFeed.slice(-5).map((entry) => ({
         attackerName: entry.attackerName,
         victimName: entry.victimName,
@@ -264,6 +271,12 @@ export class CombatSystem {
   tick(dt: number, physics: PhysicsWorld, playerEye: Vec3, playerCollider?: RAPIER.Collider): void {
     this.elapsed += dt;
     this.hitConfirmTimer = Math.max(0, this.hitConfirmTimer - dt);
+    if (this.damageIndicator) {
+      this.damageIndicator.timer -= dt;
+      if (this.damageIndicator.timer <= 0) {
+        this.damageIndicator = null;
+      }
+    }
     this.local.spawnProtection = Math.max(0, this.local.spawnProtection - dt);
     for (const combatant of this.targets.values()) {
       combatant.spawnProtection = Math.max(0, combatant.spawnProtection - dt);
@@ -361,6 +374,15 @@ export class CombatSystem {
       this.hitConfirmTimer = HIT_CONFIRM_SECONDS;
       this.lastHitHeadshot = result.event.headshot;
       this.lastHitKill = result.event.killed;
+    }
+    if (result.victim.id === this.local.id && result.event.healthDamage > 0) {
+      const source = attacker.pose.position;
+      const dx = source.x - this.local.pose.position.x;
+      const dz = source.z - this.local.pose.position.z;
+      const world = Math.atan2(dx, dz);
+      const angle = world - this.local.pose.yaw;
+      const strength = Math.min(1, result.event.healthDamage / 48);
+      this.damageIndicator = { angle, strength, timer: 0.75 };
     }
 
     if (result.event.killed) {

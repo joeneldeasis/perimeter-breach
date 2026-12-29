@@ -1,25 +1,8 @@
 import type { MoveIntent } from "../../shared/types";
+import type { BindingAction } from "../../shared/keybindings";
+import { getActiveBindings } from "./activeBindings";
 
-const GAME_CODES = new Set([
-  "KeyW",
-  "KeyA",
-  "KeyS",
-  "KeyD",
-  "Space",
-  "ShiftLeft",
-  "ShiftRight",
-  "ControlLeft",
-  "ControlRight",
-  "KeyC",
-  "KeyR",
-  "Digit1",
-  "Digit2",
-  "Escape",
-  "F3",
-  "Tab",
-  "KeyE",
-  "KeyB",
-]);
+const SYSTEM_CODES = new Set(["F3", "KeyC", "ControlRight", "ShiftRight"]);
 
 export class InputManager {
   private readonly keys = new Set<string>();
@@ -89,18 +72,21 @@ export class InputManager {
   }
 
   consumeMoveIntent(): MoveIntent {
+    const b = getActiveBindings();
     const intent: MoveIntent = {
-      forward: (this.keys.has("KeyW") ? 1 : 0) + (this.keys.has("KeyS") ? -1 : 0),
-      strafe: (this.keys.has("KeyD") ? 1 : 0) + (this.keys.has("KeyA") ? -1 : 0),
+      forward: (this.keys.has(b.forward) ? 1 : 0) + (this.keys.has(b.back) ? -1 : 0),
+      strafe: (this.keys.has(b.right) ? 1 : 0) + (this.keys.has(b.left) ? -1 : 0),
       jump: this.jumpQueued,
       crouch:
-        this.keys.has("ControlLeft") ||
-        this.keys.has("ControlRight") ||
-        this.keys.has("KeyC"),
-      walk: this.keys.has("ShiftLeft") || this.keys.has("ShiftRight"),
+        this.keys.has(b.crouch) || this.keys.has("ControlRight") || this.keys.has("KeyC"),
+      walk: this.keys.has(b.walk) || this.keys.has("ShiftRight"),
     };
     this.jumpQueued = false;
     return intent;
+  }
+
+  isActionHeld(action: BindingAction): boolean {
+    return this.keys.has(getActiveBindings()[action]);
   }
 
   wasPressed(code: string): boolean {
@@ -108,7 +94,11 @@ export class InputManager {
   }
 
   interactHeld(): boolean {
-    return this.keys.has("KeyE");
+    return this.isActionHeld("interact");
+  }
+
+  scoreboardHeld(): boolean {
+    return this.isActionHeld("scoreboard");
   }
 
   consumeWeaponIntent(): {
@@ -129,20 +119,28 @@ export class InputManager {
     return intent;
   }
 
+  private shouldCapture(code: string): boolean {
+    if (SYSTEM_CODES.has(code)) {
+      return true;
+    }
+    return Object.values(getActiveBindings()).includes(code);
+  }
+
   private readonly onKeyDown = (event: KeyboardEvent): void => {
-    if (GAME_CODES.has(event.code)) {
+    if (this.shouldCapture(event.code)) {
       event.preventDefault();
     }
-    if (event.code === "Space" && !event.repeat) {
+    const b = getActiveBindings();
+    if (event.code === b.jump && !event.repeat) {
       this.jumpQueued = true;
     }
-    if (event.code === "KeyR" && !event.repeat) {
+    if (event.code === b.reload && !event.repeat) {
       this.reloadPressed = true;
     }
-    if (event.code === "Digit1" && !event.repeat) {
+    if (event.code === b.primary && !event.repeat) {
       this.slotPressed = 1;
     }
-    if (event.code === "Digit2" && !event.repeat) {
+    if (event.code === b.secondary && !event.repeat) {
       this.slotPressed = 2;
     }
     this.keys.add(event.code);

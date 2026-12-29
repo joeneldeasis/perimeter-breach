@@ -1,3 +1,4 @@
+import { sanitizeKeyBindings } from "../../shared/keybindings";
 import { DEFAULT_SETTINGS, type GameSettings, type RendererPreference } from "../../shared/types";
 import { CAMERA } from "../../shared/constants";
 import { clamp } from "../../shared/math";
@@ -33,6 +34,11 @@ export function sanitizeSettings(input: Partial<GameSettings> | null | undefined
     friendlyFire: Boolean(merged.friendlyFire),
     developmentMode: Boolean(merged.developmentMode),
     botDifficulty: parseDifficulty(merged.botDifficulty),
+    masterVolume: clamp(Number(merged.masterVolume) || DEFAULT_SETTINGS.masterVolume, 0, 1),
+    effectsVolume: clamp(Number(merged.effectsVolume) || DEFAULT_SETTINGS.effectsVolume, 0, 1),
+    hudShowFps: merged.hudShowFps !== false,
+    hudShowLatency: merged.hudShowLatency !== false,
+    keybindings: sanitizeKeyBindings(merged.keybindings),
   };
 }
 

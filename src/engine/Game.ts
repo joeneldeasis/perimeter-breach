@@ -23,6 +23,7 @@ import { RenderLoop } from "./core/RenderLoop";
 import { SimulationLoop } from "./core/SimulationLoop";
 import { average, FrameProfiler, percentile } from "./debug/FrameProfiler";
 import { detectGpuTimer, GpuTimer } from "./debug/GpuTimer";
+import { setActiveBindings } from "./input/activeBindings";
 import { InputManager } from "./input/InputManager";
 import { loadMap, type LoadedMap } from "./maps/MapLoader";
 import { DeathmatchMode } from "./modes/DeathmatchMode";
@@ -173,6 +174,7 @@ export class Game {
     this.errors = new ErrorHandler((message) => {
       this.callbacks.onError?.(message);
     });
+    setActiveBindings(settings.keybindings);
   }
 
   static async create(
@@ -234,6 +236,8 @@ export class Game {
 
   applySettings(settings: GameSettings): void {
     this.settings = settings;
+    setActiveBindings(settings.keybindings);
+    this.audio.setVolume(settings.masterVolume, settings.effectsVolume);
     this.fpCamera?.setFov(settings.fov);
     if (this.rendererHandle) {
       this.rendererHandle.renderer.toneMappingExposure = settings.exposure;
@@ -528,6 +532,8 @@ export class Game {
       this.viewmodel.scene.environment = this.scenes.scene.environment;
       this.viewmodel.scene.environmentIntensity = this.scenes.scene.environmentIntensity;
     }
+
+    this.audio.setVolume(this.settings.masterVolume, this.settings.effectsVolume);
 
     if (wantPlayer) {
       const definitions = await loadWeapons(this.assets, this.matchConfig.weaponIds);
@@ -849,9 +855,11 @@ export class Game {
         match: this.deathmatch?.hud() ?? null,
         round: this.round?.hud() ?? null,
         scoreboard:
-          this.input.wasPressed("Tab") ||
+          this.input.scoreboardHeld() ||
           this.deathmatch?.phase === "ended" ||
           this.round?.phase === "match-ended",
+        radar: this.buildRadar(snapshot),
+        pingMs: 0,
       });
     }
   };
@@ -884,6 +892,22 @@ export class Game {
       this.settings = { ...this.settings, developmentMode: !this.settings.developmentMode };
     }
   };
+
+  private buildRadar(snapshot: PlayerSnapshot): HudState["radar"] {
+    const combatants = this.combat?.combatants() ?? [];
+    if (combatants.length === 0) {
+      return null;
+    }
+    const range = 42;
+    const blips = combatants.map((entry) => ({
+      x: entry.pose.position.x - snapshot.position.x,
+      z: entry.pose.position.z - snapshot.position.z,
+      team: entry.team,
+      alive: entry.alive,
+      local: entry.id === "local",
+    }));
+    return { yaw: snapshot.yaw, range, blips };
+  }
 
   private sessionLive(): boolean {
     return this.deathmatch?.live ?? this.round?.live ?? false;

@@ -1,77 +1,235 @@
+import { MenuButton } from "./shell/MenuButton";
+import { MenuShell, TacticalPanel } from "./shell/TacticalPanel";
+
+export type MainMenuView =
+  | "root"
+  | "play"
+  | "offline"
+  | "multiplayer"
+  | "controls"
+  | "credits";
+
 interface MainMenuProps {
-  onDeathmatch: () => void;
-  onRounds: () => void;
+  view: MainMenuView;
+  onView: (view: MainMenuView) => void;
+  onQuickDeathmatch: () => void;
+  onOfflineDeathmatch: () => void;
+  onOfflineRounds: () => void;
   onSettings: () => void;
   loading: boolean;
   error: string | null;
 }
 
-export function MainMenu({ onDeathmatch, onRounds, onSettings, loading, error }: MainMenuProps) {
+export function MainMenu({
+  view,
+  onView,
+  onQuickDeathmatch,
+  onOfflineDeathmatch,
+  onOfflineRounds,
+  onSettings,
+  loading,
+  error,
+}: MainMenuProps) {
   return (
-    <div className="absolute inset-0 z-20 flex items-center justify-center bg-[radial-gradient(circle_at_top,_#243044,_#0c0e12_58%)]">
-      <div className="w-full max-w-xl px-8">
-        <p className="mb-2 text-xs uppercase tracking-[0.35em] text-amber-300/80">Original tactical FPS</p>
-        <h1 className="text-6xl font-semibold tracking-tight text-white">Breachline</h1>
-        <p className="mt-4 max-w-md text-sm leading-6 text-slate-300">
-          Foundry deathmatch and Sirocco round play with buy phases, the Relay charge objective, and full tactical
-          production visuals.
-        </p>
-
-        <div className="mt-8 flex flex-wrap gap-3">
-          <button
-            className="rounded bg-amber-400 px-6 py-3 text-sm font-semibold text-black hover:bg-amber-300 disabled:opacity-60"
-            onClick={onDeathmatch}
-            disabled={loading}
-            type="button"
-          >
-            Deathmatch
-          </button>
-          <button
-            className="rounded border border-amber-400/40 px-6 py-3 text-sm font-semibold text-amber-100 hover:bg-amber-400/10 disabled:opacity-60"
-            onClick={onRounds}
-            disabled={loading}
-            type="button"
-          >
-            Round game
-          </button>
-          <button
-            className="rounded border border-white/20 px-6 py-3 text-sm text-slate-100 hover:bg-white/10"
-            onClick={onSettings}
-            type="button"
-          >
-            Settings
-          </button>
+    <MenuShell>
+      <aside className="flex flex-1 flex-col justify-between border-r border-[#1a2230] p-8 lg:max-w-md">
+        <div
+          className=""
+        >
+          <p className="text-[10px] font-medium tracking-[0.45em] text-[#c9a227]/80">TACTICAL FPS</p>
+          <h1 className="mt-3 text-5xl font-semibold tracking-tight text-[#f4f0e6] sm:text-6xl">Breachline</h1>
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
+            Precision movement, readable gunplay, and production visuals tuned for competitive offline play.
+          </p>
         </div>
+        <p className="text-[10px] uppercase tracking-[0.3em] text-slate-600">Phase 9 interface · v0.1</p>
+      </aside>
 
-        {error ? <p className="mt-4 text-sm text-red-300">{error}</p> : null}
+      <main className="flex flex-1 items-center justify-center p-6 sm:p-10">
+        <TacticalPanel className="p-6 sm:p-8">
+          {view === "root" ? (
+            <RootNav
+              loading={loading}
+              onPlay={() => onView("play")}
+              onOffline={() => onView("offline")}
+              onMultiplayer={() => onView("multiplayer")}
+              onSettings={onSettings}
+              onControls={() => onView("controls")}
+              onCredits={() => onView("credits")}
+            />
+          ) : null}
+          {view === "play" ? (
+            <PlayNav onBack={() => onView("root")} onQuick={onQuickDeathmatch} loading={loading} />
+          ) : null}
+          {view === "offline" ? (
+            <OfflineNav
+              onBack={() => onView("root")}
+              onDeathmatch={onOfflineDeathmatch}
+              onRounds={onOfflineRounds}
+              loading={loading}
+            />
+          ) : null}
+          {view === "multiplayer" ? <MultiplayerPanel onBack={() => onView("root")} /> : null}
+          {view === "controls" ? <ControlsPanel onBack={() => onView("root")} /> : null}
+          {view === "credits" ? <CreditsPanel onBack={() => onView("root")} /> : null}
+          {error ? <p className="mt-4 text-sm text-red-300/90">{error}</p> : null}
+        </TacticalPanel>
+      </main>
+    </MenuShell>
+  );
+}
 
-        <dl className="mt-10 grid grid-cols-2 gap-3 text-xs text-slate-400">
-          <div>
-            <dt className="uppercase tracking-wider text-slate-500">Move</dt>
-            <dd>WASD</dd>
-          </div>
-          <div>
-            <dt className="uppercase tracking-wider text-slate-500">Look</dt>
-            <dd>Mouse, click to capture</dd>
-          </div>
-          <div>
-            <dt className="uppercase tracking-wider text-slate-500">Scoreboard</dt>
-            <dd>Hold Tab</dd>
-          </div>
-          <div>
-            <dt className="uppercase tracking-wider text-slate-500">Fire / Reload</dt>
-            <dd>Mouse 1 / R</dd>
-          </div>
-          <div>
-            <dt className="uppercase tracking-wider text-slate-500">Weapons / Pause</dt>
-            <dd>1 and 2 / Esc</dd>
-          </div>
-          <div>
-            <dt className="uppercase tracking-wider text-slate-500">Jump / Crouch</dt>
-            <dd>Space / Ctrl</dd>
-          </div>
-        </dl>
+function RootNav({
+  loading,
+  onPlay,
+  onOffline,
+  onMultiplayer,
+  onSettings,
+  onControls,
+  onCredits,
+}: {
+  loading: boolean;
+  onPlay: () => void;
+  onOffline: () => void;
+  onMultiplayer: () => void;
+  onSettings: () => void;
+  onControls: () => void;
+  onCredits: () => void;
+}) {
+  return (
+    <div className="space-y-2">
+      <p className="mb-4 text-[10px] uppercase tracking-[0.35em] text-slate-500">Main menu</p>
+      <MenuButton primary label="Play" hint="Quick start" disabled={loading} onClick={onPlay} />
+      <MenuButton label="Offline match" hint="Configure" disabled={loading} onClick={onOffline} />
+      <MenuButton label="Multiplayer" hint="Phase 10" onClick={onMultiplayer} />
+      <div className="grid grid-cols-1 gap-2 pt-2 sm:grid-cols-2">
+        <MenuButton label="Settings" onClick={onSettings} />
+        <MenuButton label="Controls" onClick={onControls} />
       </div>
+      <MenuButton label="Credits" onClick={onCredits} />
     </div>
   );
 }
+
+function PlayNav({
+  onBack,
+  onQuick,
+  loading,
+}: {
+  onBack: () => void;
+  onQuick: () => void;
+  loading: boolean;
+}) {
+  return (
+    <div className="space-y-2">
+      <Header title="Play" onBack={onBack} />
+      <p className="mb-3 text-sm text-slate-400">Jump into the default Foundry team deathmatch with ten bots.</p>
+      <MenuButton primary label="Quick match" hint="Foundry TDM" disabled={loading} onClick={onQuick} />
+    </div>
+  );
+}
+
+function OfflineNav({
+  onBack,
+  onDeathmatch,
+  onRounds,
+  loading,
+}: {
+  onBack: () => void;
+  onDeathmatch: () => void;
+  onRounds: () => void;
+  loading: boolean;
+}) {
+  return (
+    <div className="space-y-2">
+      <Header title="Offline match" onBack={onBack} />
+      <MenuButton primary label="Deathmatch" hint="Foundry" disabled={loading} onClick={onDeathmatch} />
+      <MenuButton label="Round game" hint="Sirocco" disabled={loading} onClick={onRounds} />
+    </div>
+  );
+}
+
+function MultiplayerPanel({ onBack }: { onBack: () => void }) {
+  return (
+    <div
+      className=""
+    >
+      <Header title="Multiplayer" onBack={onBack} />
+      <p className="text-sm leading-relaxed text-slate-300">
+        Authoritative online matches arrive in Phase 10 with Colyseus rooms, prediction, and lag compensation. Offline
+        modes remain fully playable today.
+      </p>
+    </div>
+  );
+}
+
+function ControlsPanel({ onBack }: { onBack: () => void }) {
+  const rows = [
+    ["Movement", "W A S D"],
+    ["Jump / Crouch", "Space / Ctrl"],
+    ["Walk", "Shift"],
+    ["Fire / Reload", "Mouse 1 / R"],
+    ["Weapons", "1 / 2"],
+    ["Scoreboard", "Hold Tab"],
+    ["Pause", "Esc"],
+    ["Use / Plant", "Hold E"],
+    ["Buy menu", "B (round freeze)"],
+  ];
+  return (
+    <div
+      className=""
+    >
+      <Header title="Controls" onBack={onBack} />
+      <p className="mb-4 text-xs text-slate-500">Defaults — customize bindings in Settings.</p>
+      <dl className="grid gap-2 font-mono text-sm">
+        {rows.map(([action, keys]) => (
+          <div
+            key={action}
+            className="flex items-center justify-between border border-[#1e2736] bg-[#0a0e14]/60 px-3 py-2"
+          >
+            <dt className="text-slate-400">{action}</dt>
+            <dd className="text-[#e8d5a8]">{keys}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+function CreditsPanel({ onBack }: { onBack: () => void }) {
+  return (
+    <div
+      className=""
+    >
+      <Header title="Credits" onBack={onBack} />
+      <ul className="space-y-3 text-sm leading-relaxed text-slate-300">
+        <li>
+          <span className="text-[#c9a227]/90">Breachline</span> — original game by the project authors.
+        </li>
+        <li>Microsoft Rocketbox characters and tactical arms (MIT).</li>
+        <li>Poly Haven models, HDRIs, and textures (CC0).</li>
+        <li>ambientCG surfaces and decals (CC0).</li>
+        <li>Quaternius animation clips (CC0), retargeted to Rocketbox.</li>
+      </ul>
+      <p className="mt-4 text-xs text-slate-500">Full license detail: ASSET_LICENSES.md</p>
+    </div>
+  );
+}
+
+function Header({ title, onBack }: { title: string; onBack: () => void }) {
+  return (
+    <div
+      className="mb-4 flex items-center justify-between"
+    >
+      <h2 className="text-lg font-semibold tracking-[0.14em] uppercase text-[#e8d5a8]">{title}</h2>
+      <button
+        className="text-[10px] uppercase tracking-[0.2em] text-slate-500 hover:text-slate-300"
+        onClick={onBack}
+        type="button"
+      >
+        Back
+      </button>
+    </div>
+  );
+}
+

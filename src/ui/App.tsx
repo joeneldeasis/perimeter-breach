@@ -6,6 +6,7 @@ import {
   isBenchmarkScenarioId,
   type BenchmarkSample,
 } from "../shared/benchmark";
+import { setActiveBindings } from "../engine/input/activeBindings";
 import { DEFAULT_MATCH_CONFIG, type MatchConfig } from "../shared/match";
 import type { RoundConfig } from "../shared/round";
 import type { GameSession } from "../shared/session";
@@ -19,7 +20,8 @@ import { MainMenu } from "./MainMenu";
 import { MatchResults } from "./MatchResults";
 import { MatchSetup } from "./MatchSetup";
 import { PauseMenu } from "./PauseMenu";
-import { SettingsPanel } from "./SettingsPanel";
+import { SettingsModal } from "./settings/SettingsModal";
+import type { MainMenuView } from "./MainMenu";
 
 type Screen = "menu" | "setup" | "round-setup" | "playing" | "paused";
 
@@ -63,6 +65,7 @@ export function App() {
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
   const [matchConfig, setMatchConfig] = useState<MatchConfig>(DEFAULT_MATCH_CONFIG);
   const [screen, setScreen] = useState<Screen>("menu");
+  const [menuView, setMenuView] = useState<MainMenuView>("root");
   const [showSettings, setShowSettings] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -76,7 +79,12 @@ export function App() {
   const persistSettings = useCallback((next: GameSettings) => {
     setSettings(next);
     saveSettings(next);
+    setActiveBindings(next.keybindings);
     gameRef.current?.applySettings(next);
+  }, []);
+
+  useEffect(() => {
+    setActiveBindings(loadSettings().keybindings);
   }, []);
 
   const stopGame = useCallback(() => {
@@ -189,6 +197,14 @@ export function App() {
   const quit = (): void => {
     stopGame();
     setScreen("menu");
+    setMenuView("root");
+  };
+
+  const startQuickDeathmatch = (): void => {
+    void startGame({
+      type: "deathmatch",
+      config: { ...DEFAULT_MATCH_CONFIG, mapId: "foundry", kind: "tdm", botCount: 10 },
+    });
   };
 
   const matchEnded = hud?.match?.phase === "ended";
@@ -196,13 +212,13 @@ export function App() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
-      if (event.code === "KeyB" && hud?.round?.phase === "freeze") {
+      if (event.code === settings.keybindings.buy && hud?.round?.phase === "freeze") {
         setShowBuyMenu((open) => !open);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [hud?.round?.phase]);
+  }, [hud?.round?.phase, settings.keybindings.buy]);
 
   return (
     <div className="relative h-full w-full bg-black">
@@ -214,8 +230,11 @@ export function App() {
 
       {screen === "menu" && !benchmark ? (
         <MainMenu
-          onDeathmatch={() => setScreen("setup")}
-          onRounds={() => setScreen("round-setup")}
+          view={menuView}
+          onView={setMenuView}
+          onQuickDeathmatch={startQuickDeathmatch}
+          onOfflineDeathmatch={() => setScreen("setup")}
+          onOfflineRounds={() => setScreen("round-setup")}
           onSettings={() => setShowSettings(true)}
           loading={loading}
           error={error}
@@ -279,7 +298,7 @@ export function App() {
       ) : null}
 
       {showSettings ? (
-        <SettingsPanel
+        <SettingsModal
           settings={settings}
           onChange={persistSettings}
           onClose={() => setShowSettings(false)}

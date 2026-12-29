@@ -1,3 +1,5 @@
+import { TacticalPanel } from "./shell/TacticalPanel";
+
 interface PauseMenuProps {
   onResume: () => void;
   onRestart: () => void;
@@ -7,40 +9,46 @@ interface PauseMenuProps {
 
 export function PauseMenu({ onResume, onRestart, onSettings, onQuit }: PauseMenuProps) {
   return (
-    <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/55">
-      <div className="w-80 rounded-xl border border-white/10 bg-[#141820] p-6">
-        <h2 className="mb-5 text-2xl font-semibold text-white">Paused</h2>
-        <div className="flex flex-col gap-2">
-          <button
-            className="rounded bg-amber-400 px-4 py-2 text-sm font-semibold text-black"
-            onClick={onResume}
-            type="button"
-          >
-            Resume
-          </button>
-          <button
-            className="rounded border border-white/15 px-4 py-2 text-sm text-slate-100"
-            onClick={onRestart}
-            type="button"
-          >
-            Restart match
-          </button>
-          <button
-            className="rounded border border-white/15 px-4 py-2 text-sm text-slate-100"
-            onClick={onSettings}
-            type="button"
-          >
-            Settings
-          </button>
-          <button
-            className="rounded border border-white/15 px-4 py-2 text-sm text-slate-100"
-            onClick={onQuit}
-            type="button"
-          >
-            Return to main menu
-          </button>
+    <div
+      className="absolute inset-0 z-30 flex items-center justify-center bg-black/65 p-6"
+    >
+      <TacticalPanel className="w-full max-w-sm p-6">
+        <p className="text-[10px] uppercase tracking-[0.35em] text-slate-500">Paused</p>
+        <h2 className="mt-2 text-2xl font-semibold tracking-wide text-[#e8d5a8]">Match halted</h2>
+        <div
+          className="mt-6 grid gap-2"
+        >
+          <PauseButton primary label="Resume" onClick={onResume} />
+          <PauseButton label="Restart match" onClick={onRestart} />
+          <PauseButton label="Settings" onClick={onSettings} />
+          <PauseButton label="Main menu" onClick={onQuit} />
         </div>
-      </div>
+      </TacticalPanel>
     </div>
   );
 }
+
+function PauseButton({
+  label,
+  primary,
+  onClick,
+}: {
+  label: string;
+  primary?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      className={`border px-4 py-2.5 text-left text-sm font-semibold uppercase tracking-[0.14em] ${
+        primary
+          ? "border-[#c9a227]/50 bg-[#c9a227]/12 text-[#f4e8c8]"
+          : "border-[#2a3344] text-slate-200 hover:bg-[#121820]"
+      }`}
+      onClick={onClick}
+      type="button"
+    >
+      {label}
+    </button>
+  );
+}
+
