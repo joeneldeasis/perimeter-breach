@@ -79,5 +79,8 @@ Open `http://127.0.0.1:5173`.
 - [ARCHITECTURE.md](ARCHITECTURE.md) — modules, simulation, and rendering
 - [DEVELOPMENT.md](DEVELOPMENT.md) — completed work, known issues, remaining phases
 - [VISUAL_RECONSTRUCTION.md](VISUAL_RECONSTRUCTION.md) — visual audit, production rules, and reconstruction plan
-- [PERFORMANCE.md](PERFORMANCE.md) — Phase 8.2 benchmark method and recorded results
+- [PERFORMANCE.md](PERFORMANCE.md) — benchmark method and recorded results
+- [SECURITY.md](SECURITY.md) — multiplayer trust model and limits
+- [DEPLOYMENT.md](DEPLOYMENT.md) — Docker, Nginx, S3/CloudFront, CI
+- [QA_REPORT.md](QA_REPORT.md) — Phase 20 audit, test matrix, limitations
 - [AGENTS.md](AGENTS.md) — rules for future development sessions
