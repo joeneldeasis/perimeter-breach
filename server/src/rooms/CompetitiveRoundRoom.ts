@@ -39,11 +39,17 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ThrowRequest } from "../../../src/shared/equipment/index.js";
+import { sanitizeCreateOptions } from "../../../src/shared/lobby/validation.js";
+import { RoomLobbyHost } from "../lobby/RoomLobbyHost.js";
 
 interface RoomOptions extends Partial<RoundConfig> {
   roomName?: string;
   maxPlayers?: number;
   preferredTeam?: RoundConfig["preferredTeam"];
+  displayName?: string;
+  guestId?: string;
+  password?: string;
+  visibility?: "public" | "private";
 }
 
 interface ConnectedPlayer {
@@ -65,11 +71,37 @@ export class CompetitiveRoundRoom extends Room {
   private roundConfig: RoundConfig = sanitizeRoundConfig(null);
   private weaponIds = ["kestrel", "needle"];
   private readonly tactical = new TacticalEquipmentSystem();
+  private lobbyHost: RoomLobbyHost | null = null;
 
   async onCreate(options: RoomOptions = {}) {
-    this.roundConfig = sanitizeRoundConfig(options);
+    const created = sanitizeCreateOptions(
+      {
+        roomName: options.roomName,
+        mapId: options.mapId,
+        weaponIds: options.weaponIds,
+        maxPlayers: options.maxPlayers,
+        displayName: options.displayName,
+        guestId: options.guestId,
+        password: options.password,
+        visibility: options.visibility,
+        roomType: "competitive",
+        kind: "tdm",
+        killLimit: options.roundsToWin ?? 13,
+        preferredTeam:
+          options.preferredTeam === "attack" || options.preferredTeam === "defend"
+            ? options.preferredTeam
+            : "any",
+      },
+      "Operator",
+    );
+    this.roundConfig = sanitizeRoundConfig({
+      ...options,
+      mapId: created.mapId,
+      weaponIds: created.weaponIds,
+      roundsToWin: created.killLimit,
+    });
     this.weaponIds = this.roundConfig.weaponIds;
-    this.maxClients = options.maxPlayers ?? 10;
+    this.maxClients = created.maxPlayers;
     const shop = loadShopCatalog();
     const sites = loadRoundSites(this.roundConfig.mapId);
     this.sim = createCompetitiveRoundSim(this.roundConfig, sites, shop);
@@ -77,8 +109,28 @@ export class CompetitiveRoundRoom extends Room {
     this.setState(new GameState());
     this.state.mapId = this.roundConfig.mapId;
     this.state.kind = "tdm";
-    this.state.phase = "countdown";
+    this.state.phase = "lobby";
     this.state.killLimit = this.roundConfig.roundsToWin;
+
+    this.lobbyHost = new RoomLobbyHost(
+      this,
+      {
+        roomName: created.roomName,
+        mapId: created.mapId,
+        kind: "tdm",
+        maxPlayers: created.maxPlayers,
+        visibility: created.visibility,
+        password: created.password,
+        roomType: "competitive",
+        durationSeconds: created.durationSeconds,
+        killLimit: this.roundConfig.roundsToWin,
+        startInLobby: true,
+      },
+      () => this.beginMatchFromLobby(),
+      (patch) => {
+        this.setMetadata({ ...(this.metadata ?? {}), ...patch });
+      },
+    );
 
     this.physics = await PhysicsWorld.create();
     const equipmentRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -153,29 +205,96 @@ export class CompetitiveRoundRoom extends Room {
     });
 
     this.setMetadata({
-      roomName: options.roomName ?? "competitive",
+      roomName: created.roomName,
       mapId: this.roundConfig.mapId,
       mode: "competitive",
+      visibility: created.visibility,
+      passwordProtected: Boolean(created.password),
+      roomType: "competitive",
+      clients: 0,
+      maxClients: this.maxClients,
     });
-
-    simStartMatch(this.sim);
-    this.syncSchemaPhase();
   }
 
-  onJoin(client: Client, options: { name?: string; preferredTeam?: RoomOptions["preferredTeam"] }): void {
+  onJoin(client: Client, options: RoomOptions & { name?: string }): void {
     if (!this.sim) {
       return;
     }
-    const attackCount = [...this.sim.teams.values()].filter((team) => team === "attack").length;
-    const defendCount = [...this.sim.teams.values()].filter((team) => team === "defend").length;
-    let team: "attack" | "defend" =
+    try {
+      this.lobbyHost?.assertJoin(client, {
+        displayName: options.displayName ?? options.name,
+        guestId: options.guestId,
+        password: options.password,
+        preferredTeam: options.preferredTeam,
+      });
+    } catch (error) {
+      throw error;
+    }
+
+    if (this.lobbyHost?.lobbyActive) {
+      setImmediate(() => {
+        client.send("welcome", {
+          sessionId: client.sessionId,
+          tickRate: NET_TICK_RATE,
+          serverTimeMs: Date.now(),
+        });
+        client.send("lobby", this.lobbyHost?.wireState());
+      });
+      return;
+    }
+
+    const member = this.lobbyHost
+      ?.wireState()
+      .players.find((player) => player.sessionId === client.sessionId);
+    const name = member?.name ?? options.name ?? `Operator-${this.players.size + 1}`;
+    const preferred =
       options.preferredTeam === "attack" || options.preferredTeam === "defend"
         ? options.preferredTeam
-        : attackCount <= defendCount
-          ? "attack"
-          : "defend";
+        : member?.team;
+    const team = this.pickTeam(preferred);
+    this.spawnCompetitivePlayer(client, name, team);
+  }
+
+  private pickTeam(preferred?: "attack" | "defend" | "any"): "attack" | "defend" {
+    if (!this.sim) {
+      return "attack";
+    }
+    const attackCount = [...this.sim.teams.values()].filter((team) => team === "attack").length;
+    const defendCount = [...this.sim.teams.values()].filter((team) => team === "defend").length;
+    if (preferred === "attack" || preferred === "defend") {
+      return preferred;
+    }
+    return attackCount <= defendCount ? "attack" : "defend";
+  }
+
+  private beginMatchFromLobby(): void {
+    if (!this.sim || !this.lobbyHost) {
+      return;
+    }
+    const wire = this.lobbyHost.wireState();
+    this.roundConfig = sanitizeRoundConfig({
+      ...this.roundConfig,
+      mapId: wire.config.mapId,
+      roundsToWin: wire.config.killLimit,
+    });
+    this.state.mapId = this.roundConfig.mapId;
+    this.state.killLimit = this.roundConfig.roundsToWin;
+    simStartMatch(this.sim);
+    this.syncSchemaPhase();
+    for (const client of this.clients) {
+      const member = wire.players.find((player) => player.sessionId === client.sessionId);
+      if (!member) {
+        continue;
+      }
+      this.spawnCompetitivePlayer(client, member.name, this.pickTeam(member.team));
+    }
+  }
+
+  private spawnCompetitivePlayer(client: Client, name: string, team: "attack" | "defend"): void {
+    if (!this.sim) {
+      return;
+    }
     const spawn = { x: (this.players.size % 4) * 2 - 3, y: 0, z: 8 + (this.players.size % 3) * 2 };
-    const name = options.name?.slice(0, 24) || `Operator-${this.players.size + 1}`;
     const wire: PlayerSnapshotWire = {
       sessionId: client.sessionId,
       name,
@@ -201,7 +320,7 @@ export class CompetitiveRoundRoom extends Room {
     };
     const combatant = createCombatant({
       id: client.sessionId,
-      name,
+      name: name.slice(0, 24),
       team,
       pose: { position: spawn, yaw: Math.PI, stance: "stand" },
     });
@@ -216,7 +335,7 @@ export class CompetitiveRoundRoom extends Room {
       weapons,
       inputQueue: [],
       rttMs: 0,
-      name,
+      name: name.slice(0, 24),
     });
 
     this.sim.teams.set(client.sessionId, team);
@@ -236,6 +355,7 @@ export class CompetitiveRoundRoom extends Room {
   }
 
   onLeave(client: Client): void {
+    this.lobbyHost?.leave(client.sessionId);
     this.players.delete(client.sessionId);
     this.sim?.teams.delete(client.sessionId);
     this.broadcastSnapshots();
@@ -244,6 +364,10 @@ export class CompetitiveRoundRoom extends Room {
 
   private tickSimulation(dt: number): void {
     if (!this.physics || !this.sim) {
+      return;
+    }
+    if (this.state.phase === "lobby") {
+      this.physics.step();
       return;
     }
     const combatants = this.buildCombatants();

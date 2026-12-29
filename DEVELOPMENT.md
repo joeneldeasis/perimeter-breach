@@ -2,6 +2,8 @@
 
 ## Current phase
 
+**Phase 16 — Multiplayer lobby** adds guest profiles (local storage), server browser (`GET /api/lobby/rooms`), invite codes, password/private/public rooms, pre-match lobby (ready, team, host config, kick/report), and HTTP report intake. Rooms start in `lobby` phase before countdown. Client UI: menu **Multiplayer** tabs and in-match `MatchLobbyOverlay`.
+
 **Phase 15 — Immersive spatial audio** adds `SpatialAudioEngine`: HRTF panners, distance attenuation, occlusion filtering, indoor/outdoor ambience beds, surface-aware footsteps, weapon/reload/impact/tactical/UI/announcement buses, and autoplay unlock. Tune volumes under Settings → Audio. Sounds are procedural (see `public/audio/README.md`).
 
 **Phase 14 — Graphics quality and visual polish** extends the production renderer: per-tier **Low / Medium / High / Ultra** presets (`GraphicsPresets.ts`) with render distance, baked AO intensity on materials, GTAO + SMAA + restrained bloom on Ultra, AgX tone mapping + exposure, and color grading. **Dynamic resolution** and **render distance** sliders live under Settings → Graphics. Combat feedback uses surface-aware impact decals, sparks, and dust (`WeaponEffects.ts`). Re-benchmark with `node scripts/run-benchmarks.mjs` after graphics changes; see `PERFORMANCE.md`.

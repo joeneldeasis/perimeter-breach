@@ -13,6 +13,7 @@ import {
 import type { PlayerSnapshotMessage, PlayerSnapshotWire } from "../../shared/net/wire";
 import type { ActiveWorldEffect, ThrowRequest } from "../../shared/equipment";
 import type { TacticalIntent } from "../equipment/TacticalEquipmentSystem";
+import type { LobbyTeamPreference, LobbyWireState } from "../../shared/lobby/types";
 
 export interface NetworkDebugSim {
   latencyMs: number;
@@ -52,6 +53,9 @@ export class OnlineSession {
   private disconnectHandlers = new Set<() => void>();
   private worldEffectHandlers = new Set<(effects: ActiveWorldEffect[]) => void>();
   private projectileHandlers = new Set<(list: Array<{ id: number; x: number; y: number; z: number }>) => void>();
+  private lobbyState: LobbyWireState | null = null;
+  private lobbyHandlers = new Set<(state: LobbyWireState) => void>();
+  private lobbyPingTimer: number | null = null;
 
   readonly mode = "online" as const;
 
@@ -108,6 +112,35 @@ export class OnlineSession {
     return () => this.disconnectHandlers.delete(handler);
   }
 
+  onLobby(handler: (state: LobbyWireState) => void): () => void {
+    this.lobbyHandlers.add(handler);
+    return () => this.lobbyHandlers.delete(handler);
+  }
+
+  lobbyWire(): LobbyWireState | null {
+    return this.lobbyState;
+  }
+
+  sendLobbyReady(ready: boolean): void {
+    this.room?.send("lobby:ready", { ready });
+  }
+
+  sendLobbyTeam(team: LobbyTeamPreference): void {
+    this.room?.send("lobby:team", { team });
+  }
+
+  sendLobbyConfig(patch: Partial<LobbyWireState["config"]>): void {
+    this.room?.send("lobby:config", patch);
+  }
+
+  sendLobbyStart(): void {
+    this.room?.send("lobby:start", {});
+  }
+
+  sendLobbyKick(targetId: string): void {
+    this.room?.send("lobby:kick", { targetId });
+  }
+
   matchHud(): {
     phase: string;
     countdown: number;
@@ -156,6 +189,15 @@ export class OnlineSession {
         handler(payload.list ?? []);
       }
     });
+    this.room.onMessage("lobby", (payload: LobbyWireState) => {
+      this.lobbyState = payload;
+      for (const handler of this.lobbyHandlers) {
+        handler(payload);
+      }
+      if (payload.phase !== "lobby" && payload.phase !== "countdown") {
+        this.stopLobbyPing();
+      }
+    });
     this.room.onMessage("players", (payload: PlayerSnapshotMessage) => {
       for (const player of payload.players) {
         this.playerWire.set(player.sessionId, player);
@@ -177,22 +219,30 @@ export class OnlineSession {
     this.savedServerUrl = serverUrl || DEFAULT_COLYSEUS_URL;
     this.savedConfig = config;
     this.client = new Client(this.savedServerUrl);
-    this.room = await this.client.joinOrCreate<GameState>(
-      "deathmatch",
-      {
-        roomName: config.roomName,
-        mapId: config.mapId,
-        kind: config.kind,
-        durationSeconds: config.durationSeconds,
-        killLimit: config.killLimit,
-        weaponIds: config.weaponIds,
-        maxPlayers: config.maxPlayers,
-      },
-      GameState,
-    );
+    const joinOptions = {
+      roomName: config.roomName,
+      mapId: config.mapId,
+      kind: config.kind,
+      durationSeconds: config.durationSeconds,
+      killLimit: config.killLimit,
+      weaponIds: config.weaponIds,
+      maxPlayers: config.maxPlayers,
+      displayName: config.displayName,
+      guestId: config.guestId,
+      password: config.password,
+      visibility: config.visibility,
+      preferredTeam: config.preferredTeam,
+      name: config.displayName,
+    };
+    const roomType = config.roomType === "competitive" ? "competitive" : "deathmatch";
+    this.room = config.createRoom
+      ? await this.client.create<GameState>(roomType, joinOptions, GameState)
+      : await this.client.joinOrCreate<GameState>(roomType, joinOptions, GameState);
     this.localSessionId = this.room.sessionId;
     this.reconnectionToken = this.room.reconnectionToken;
+    this.lobbyState = null;
     this.attachRoomHandlers();
+    this.startLobbyPing();
   }
 
   async tryReconnect(): Promise<boolean> {
@@ -219,6 +269,8 @@ export class OnlineSession {
   }
 
   async disconnect(): Promise<void> {
+    this.stopLobbyPing();
+    this.lobbyState = null;
     this.remoteBuffers.clear();
     this.playerWire.clear();
     this.seq = 0;
@@ -341,7 +393,28 @@ export class OnlineSession {
   }
 
   matchPhase(): string | null {
+    if (this.lobbyState?.phase === "lobby") {
+      return "lobby";
+    }
     return this.room?.state.phase ?? null;
+  }
+
+  private startLobbyPing(): void {
+    this.stopLobbyPing();
+    this.lobbyPingTimer = window.setInterval(() => {
+      if (!this.room || this.lobbyState?.phase !== "lobby") {
+        return;
+      }
+      const sent = Date.now();
+      this.room.send("lobby:ping", { rttMs: this.pingMs || Math.max(1, Date.now() - sent) });
+    }, 2500);
+  }
+
+  private stopLobbyPing(): void {
+    if (this.lobbyPingTimer !== null) {
+      window.clearInterval(this.lobbyPingTimer);
+      this.lobbyPingTimer = null;
+    }
   }
 
   scoreboardEntries(localSessionId: string | null): Array<{

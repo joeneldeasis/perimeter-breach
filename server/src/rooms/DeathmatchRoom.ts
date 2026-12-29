@@ -22,6 +22,8 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ThrowRequest } from "../../../src/shared/equipment/index.js";
+import { sanitizeCreateOptions } from "../../../src/shared/lobby/validation.js";
+import { RoomLobbyHost } from "../lobby/RoomLobbyHost.js";
 
 interface RoomOptions {
   roomName?: string;
@@ -31,6 +33,11 @@ interface RoomOptions {
   killLimit?: number;
   weaponIds?: string[];
   maxPlayers?: number;
+  displayName?: string;
+  guestId?: string;
+  password?: string;
+  visibility?: "public" | "private";
+  preferredTeam?: "attack" | "defend" | "any";
 }
 
 interface ConnectedPlayer {
@@ -59,19 +66,41 @@ export class DeathmatchRoom extends Room {
   private kills = new Map<string, number>();
   private deaths = new Map<string, number>();
   private readonly tactical = new TacticalEquipmentSystem();
+  private lobbyHost: RoomLobbyHost | null = null;
 
   async onCreate(options: RoomOptions = {}) {
+    const created = sanitizeCreateOptions(options, "Operator");
     this.setState(new GameState());
-    this.weaponIds = options.weaponIds ?? this.weaponIds;
-    this.durationSeconds = options.durationSeconds ?? this.durationSeconds;
-    this.killLimit = options.killLimit ?? this.killLimit;
-    this.maxClients = options.maxPlayers ?? this.maxClients;
-    this.state.mapId = options.mapId ?? "relay";
-    this.state.kind = options.kind ?? "tdm";
+    this.weaponIds = created.weaponIds.length > 0 ? created.weaponIds : this.weaponIds;
+    this.durationSeconds = created.durationSeconds;
+    this.killLimit = created.killLimit;
+    this.maxClients = created.maxPlayers;
+    this.state.mapId = created.mapId;
+    this.state.kind = created.kind;
     this.state.killLimit = this.killLimit;
-    this.state.phase = "countdown";
+    this.state.phase = "lobby";
     this.state.countdown = this.countdownLeft;
     this.timeLeft = this.durationSeconds;
+
+    this.lobbyHost = new RoomLobbyHost(
+      this,
+      {
+        roomName: created.roomName,
+        mapId: created.mapId,
+        kind: created.kind,
+        maxPlayers: created.maxPlayers,
+        visibility: created.visibility,
+        password: created.password,
+        roomType: "deathmatch",
+        durationSeconds: created.durationSeconds,
+        killLimit: created.killLimit,
+        startInLobby: true,
+      },
+      () => this.beginMatchFromLobby(),
+      (patch) => {
+        this.setMetadata({ ...(this.metadata ?? {}), ...patch });
+      },
+    );
 
     this.physics = await PhysicsWorld.create();
     const equipmentRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -118,77 +147,49 @@ export class DeathmatchRoom extends Room {
     });
 
     this.setMetadata({
-      roomName: options.roomName ?? "default",
+      roomName: created.roomName,
       mapId: this.state.mapId,
       kind: this.state.kind,
       weaponIds: this.weaponIds,
+      visibility: created.visibility,
+      passwordProtected: Boolean(created.password),
+      roomType: "deathmatch",
+      clients: 0,
+      maxClients: this.maxClients,
     });
   }
 
-  onJoin(client: Client, options: { name?: string }): void {
-    const team = this.state.kind === "tdm" && this.players.size % 2 === 1 ? "defend" : "attack";
-    const spawn = { x: (this.players.size % 4) * 2 - 3, y: 0, z: 10 + (this.players.size % 3) * 2 };
-    const wire: PlayerSnapshotWire = {
-      sessionId: client.sessionId,
-      name: options.name?.slice(0, 24) || `Operator-${this.players.size + 1}`,
-      team,
-      x: spawn.x,
-      y: spawn.y,
-      z: spawn.z,
-      vx: 0,
-      vy: 0,
-      vz: 0,
-      yaw: Math.PI,
-      pitch: 0,
-      health: 100,
-      alive: true,
-      weaponId: "kestrel",
-      magazine: 0,
-      reserve: 0,
-      lastProcessedSeq: 0,
-      serverTimeMs: Date.now(),
-      rttMs: 0,
-      kills: 0,
-      deaths: 0,
+  onJoin(client: Client, options: RoomOptions & { name?: string }): void {
+    const joinOpts: Record<string, unknown> = {
+      displayName: options.displayName ?? options.name,
+      guestId: options.guestId,
+      password: options.password,
+      preferredTeam: options.preferredTeam,
     };
-
-    const combatant = createCombatant({
-      id: client.sessionId,
-      name: wire.name,
-      team,
-      pose: { position: spawn, yaw: Math.PI, stance: "stand" },
-    });
-    const move = createMoveAuthority(spawn, Math.PI);
-    const weapons = new ServerWeaponAuthority(this.catalog, this.weaponIds);
-    weapons.onShot((shot) => this.resolveAuthoritativeShot(client.sessionId, shot));
-
-    const player: ConnectedPlayer = {
-      wire,
-      combatant,
-      move,
-      weapons,
-      history: new PoseHistory(),
-      inputQueue: [],
-      rttMs: 0,
-      name: wire.name,
-    };
-    this.players.set(client.sessionId, player);
-    this.kills.set(client.sessionId, 0);
-    this.deaths.set(client.sessionId, 0);
-    this.syncWeaponHud(player);
-
-    if (this.clients.length >= 2 && this.state.phase === "countdown") {
-      this.countdownLeft = COUNTDOWN_SECONDS;
-      this.state.countdown = this.countdownLeft;
+    try {
+      this.lobbyHost?.assertJoin(client, joinOpts);
+    } catch (error) {
+      throw error;
     }
-    setImmediate(() => {
-      client.send("welcome", {
-        sessionId: client.sessionId,
-        tickRate: NET_TICK_RATE,
-        serverTimeMs: Date.now(),
+
+    if (this.lobbyHost?.lobbyActive) {
+      setImmediate(() => {
+        client.send("welcome", {
+          sessionId: client.sessionId,
+          tickRate: NET_TICK_RATE,
+          serverTimeMs: Date.now(),
+        });
+        client.send("lobby", this.lobbyHost?.wireState());
       });
-      this.broadcastPlayerSnapshots();
-    });
+      return;
+    }
+
+    const member = this.lobbyHost
+      ?.wireState()
+      .players.find((player) => player.sessionId === client.sessionId);
+    const displayName = member?.name ?? options.name ?? `Operator-${this.players.size + 1}`;
+    const team = this.pickTeam(member?.team ?? options.preferredTeam);
+    this.spawnCombatPlayer(client, displayName, team);
   }
 
   async onLeave(client: Client, consented: boolean): Promise<void> {
@@ -200,6 +201,7 @@ export class DeathmatchRoom extends Room {
         // fall through to removal
       }
     }
+    this.lobbyHost?.leave(client.sessionId);
     this.players.delete(client.sessionId);
     this.broadcastPlayerSnapshots();
   }
@@ -214,6 +216,14 @@ export class DeathmatchRoom extends Room {
     }
     this.serverElapsed += dt;
     this.simAccumulator += dt;
+
+    if (this.state.phase === "lobby") {
+      this.physics.step();
+      for (const player of this.players.values()) {
+        this.lobbyHost?.updatePing(player.wire.sessionId, player.rttMs);
+      }
+      return;
+    }
 
     if (this.state.phase === "countdown") {
       this.countdownLeft -= dt;
@@ -329,6 +339,108 @@ export class DeathmatchRoom extends Room {
     this.syncWeaponHud(player);
     player.wire.health = player.combatant.health;
     player.wire.alive = player.combatant.alive;
+  }
+
+  private pickTeam(preferred?: "attack" | "defend" | "any"): "attack" | "defend" {
+    if (this.state.kind === "ffa") {
+      return "attack";
+    }
+    const attackCount = [...this.players.values()].filter((player) => player.combatant.team === "attack").length;
+    const defendCount = [...this.players.values()].filter((player) => player.combatant.team === "defend").length;
+    if (preferred === "attack" || preferred === "defend") {
+      return preferred;
+    }
+    return attackCount <= defendCount ? "attack" : "defend";
+  }
+
+  private beginMatchFromLobby(): void {
+    if (!this.lobbyHost) {
+      return;
+    }
+    const wire = this.lobbyHost.wireState();
+    this.state.mapId = wire.config.mapId;
+    this.state.kind = wire.config.kind;
+    this.killLimit = wire.config.killLimit;
+    this.durationSeconds = wire.config.durationSeconds;
+    this.state.killLimit = this.killLimit;
+    this.state.phase = "countdown";
+    this.countdownLeft = COUNTDOWN_SECONDS;
+    this.state.countdown = this.countdownLeft;
+    this.timeLeft = this.durationSeconds;
+    for (const client of this.clients) {
+      const member = wire.players.find((player) => player.sessionId === client.sessionId);
+      if (!member) {
+        continue;
+      }
+      const team = this.pickTeam(member.team);
+      this.spawnCombatPlayer(client, member.name, team);
+    }
+    if (this.clients.length >= 2) {
+      this.countdownLeft = COUNTDOWN_SECONDS;
+      this.state.countdown = this.countdownLeft;
+    }
+    this.broadcastPlayerSnapshots();
+  }
+
+  private spawnCombatPlayer(client: Client, displayName: string, team: "attack" | "defend"): void {
+    const spawn = { x: (this.players.size % 4) * 2 - 3, y: 0, z: 10 + (this.players.size % 3) * 2 };
+    const wire: PlayerSnapshotWire = {
+      sessionId: client.sessionId,
+      name: displayName.slice(0, 24),
+      team,
+      x: spawn.x,
+      y: spawn.y,
+      z: spawn.z,
+      vx: 0,
+      vy: 0,
+      vz: 0,
+      yaw: Math.PI,
+      pitch: 0,
+      health: 100,
+      alive: true,
+      weaponId: "kestrel",
+      magazine: 0,
+      reserve: 0,
+      lastProcessedSeq: 0,
+      serverTimeMs: Date.now(),
+      rttMs: 0,
+      kills: 0,
+      deaths: 0,
+    };
+
+    const combatant = createCombatant({
+      id: client.sessionId,
+      name: wire.name,
+      team,
+      pose: { position: spawn, yaw: Math.PI, stance: "stand" },
+    });
+    const move = createMoveAuthority(spawn, Math.PI);
+    const weapons = new ServerWeaponAuthority(this.catalog, this.weaponIds);
+    weapons.onShot((shot) => this.resolveAuthoritativeShot(client.sessionId, shot));
+
+    const player: ConnectedPlayer = {
+      wire,
+      combatant,
+      move,
+      weapons,
+      history: new PoseHistory(),
+      inputQueue: [],
+      rttMs: 0,
+      name: wire.name,
+    };
+    this.players.set(client.sessionId, player);
+    this.kills.set(client.sessionId, 0);
+    this.deaths.set(client.sessionId, 0);
+    this.syncWeaponHud(player);
+
+    setImmediate(() => {
+      client.send("welcome", {
+        sessionId: client.sessionId,
+        tickRate: NET_TICK_RATE,
+        serverTimeMs: Date.now(),
+      });
+      this.broadcastPlayerSnapshots();
+    });
   }
 
   private syncWeaponHud(player: ConnectedPlayer): void {

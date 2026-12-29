@@ -253,6 +253,30 @@ export class Game {
     return this.round?.switchTeamLocal() !== null;
   }
 
+  onlineSessionId(): string | null {
+    return this.network.onlineSession?.hudSync().sessionId ?? null;
+  }
+
+  sendLobbyReady(ready: boolean): void {
+    this.network.onlineSession?.sendLobbyReady(ready);
+  }
+
+  sendLobbyTeam(team: import("../shared/lobby/types").LobbyTeamPreference): void {
+    this.network.onlineSession?.sendLobbyTeam(team);
+  }
+
+  sendLobbyConfig(patch: Partial<import("../shared/lobby/types").LobbyWireState["config"]>): void {
+    this.network.onlineSession?.sendLobbyConfig(patch);
+  }
+
+  sendLobbyStart(): void {
+    this.network.onlineSession?.sendLobbyStart();
+  }
+
+  sendLobbyKick(targetId: string): void {
+    this.network.onlineSession?.sendLobbyKick(targetId);
+  }
+
   purchaseTacticalGrenade(type: import("../shared/equipment").GrenadeEquipmentId): boolean {
     const round = this.round;
     if (!round || round.phase !== "freeze") {
@@ -1183,6 +1207,7 @@ export class Game {
             this.network.onlineSession?.matchPhase() === "ended"),
         radar: this.buildRadar(snapshot),
         pingMs: this.network.onlineSession?.hudSync().pingMs ?? 0,
+        lobby: this.network.onlineSession?.lobbyWire() ?? null,
         tactical: this.tactical.hud(),
         flashOverlay:
           this.settings.screenEffects && this.settings.flashIntensity > 0

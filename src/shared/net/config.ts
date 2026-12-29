@@ -1,4 +1,5 @@
 import type { MatchConfig } from "../match";
+import type { LobbyTeamPreference, OnlineRoomType, RoomVisibility } from "../lobby/types";
 
 /** Authoritative simulation rate (must match shared/constants TICK_RATE). */
 export const NET_TICK_RATE = 64;
@@ -27,11 +28,25 @@ export const DEFAULT_COLYSEUS_URL =
 export interface OnlineMatchConfig extends MatchConfig {
   roomName: string;
   maxPlayers: number;
+  roomType: OnlineRoomType;
+  visibility: RoomVisibility;
+  password?: string;
+  displayName: string;
+  guestId: string;
+  preferredTeam: LobbyTeamPreference;
+  /** When true, uses `create` instead of `joinOrCreate` for the room name slot. */
+  createRoom: boolean;
 }
 
 export const DEFAULT_ONLINE_MATCH: OnlineMatchConfig = {
   roomName: "foundry-tdm",
   maxPlayers: 16,
+  roomType: "deathmatch",
+  visibility: "public",
+  displayName: "Operator",
+  guestId: "",
+  preferredTeam: "any",
+  createRoom: false,
   mapId: "relay",
   kind: "tdm",
   botCount: 0,

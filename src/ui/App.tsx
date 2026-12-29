@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Game } from "../engine/Game";
 import { loadSettings, saveSettings } from "../engine/settings/GameSettings";
+import { touchProfileSettings } from "../engine/lobby/PlayerProfileStore";
 import {
   BENCHMARK_SCENARIO_DEFS,
   isBenchmarkScenarioId,
@@ -12,6 +13,9 @@ import type { RoundConfig } from "../shared/round";
 import type { GameSession } from "../shared/session";
 import type { OnlineMatchConfig } from "../shared/net/config";
 import { MultiplayerLobby } from "./MultiplayerLobby";
+import { MatchLobbyOverlay } from "./MatchLobbyOverlay";
+import { submitPlayerReport } from "../engine/lobby/LobbyClient";
+import { appendMatchHistory, loadGuestProfile } from "../engine/lobby/PlayerProfileStore";
 import type { GameSettings, HudState, QualityLevel, RendererPreference } from "../shared/types";
 import { BuyMenu } from "./BuyMenu";
 import { RoundResults } from "./RoundResults";
@@ -75,6 +79,13 @@ export function App() {
   const [hud, setHud] = useState<HudState | null>(null);
   const [locked, setLocked] = useState(false);
   const [showBuyMenu, setShowBuyMenu] = useState(false);
+  const [onlineRoom, setOnlineRoom] = useState<{
+    serverUrl: string;
+    roomName: string;
+    mapId: string;
+    mode: OnlineMatchConfig["roomType"];
+  } | null>(null);
+  const matchHistorySaved = useRef(false);
   const shopPrices = { kestrel: 0, needle: 450 };
   const benchmark = readBenchmarkRequest();
   const benchmarkStarted = useRef(false);
@@ -82,6 +93,7 @@ export function App() {
   const persistSettings = useCallback((next: GameSettings) => {
     setSettings(next);
     saveSettings(next);
+    touchProfileSettings(next);
     setActiveBindings(next.keybindings);
     gameRef.current?.applySettings(next);
   }, []);
@@ -107,6 +119,15 @@ export function App() {
     setError(null);
     if (session.type === "deathmatch") {
       setMatchConfig(session.config);
+    }
+    if (session.type === "multiplayer") {
+      setOnlineRoom({
+        serverUrl: session.serverUrl ?? "",
+        roomName: session.config.roomName,
+        mapId: session.config.mapId,
+        mode: session.config.roomType,
+      });
+      matchHistorySaved.current = false;
     }
     stopGame();
     setShowBuyMenu(session.type === "round");
@@ -212,6 +233,25 @@ export function App() {
 
   const matchEnded = hud?.match?.phase === "ended";
   const roundEnded = hud?.round?.phase === "match-ended";
+  const inMatchLobby = hud?.lobby?.phase === "lobby";
+
+  useEffect(() => {
+    if (!matchEnded || !hud?.match || matchHistorySaved.current || !onlineRoom) {
+      return;
+    }
+    appendMatchHistory({
+      id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      finishedAtMs: Date.now(),
+      roomName: onlineRoom.roomName,
+      mapId: onlineRoom.mapId,
+      mode: onlineRoom.mode,
+      kind: hud.match.kind,
+      players: hud.match.scores.length,
+      outcome: "draw",
+      pingMs: hud.pingMs,
+    });
+    matchHistorySaved.current = true;
+  }, [matchEnded, hud, onlineRoom]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
@@ -302,6 +342,30 @@ export function App() {
         <div className="absolute left-1/2 top-20 z-20 -translate-x-1/2 rounded bg-black/70 px-4 py-2 text-sm text-red-200">
           {error}
         </div>
+      ) : null}
+
+      {inMatchLobby && hud.lobby && (screen === "playing" || screen === "paused") ? (
+        <MatchLobbyOverlay
+          lobby={hud.lobby}
+          sessionId={gameRef.current?.onlineSessionId() ?? null}
+          pingMs={hud.pingMs}
+          roomName={onlineRoom?.roomName ?? "room"}
+          onReady={(ready) => gameRef.current?.sendLobbyReady(ready)}
+          onTeam={(team) => gameRef.current?.sendLobbyTeam(team)}
+          onConfig={(patch) => gameRef.current?.sendLobbyConfig(patch)}
+          onStart={() => gameRef.current?.sendLobbyStart()}
+          onKick={(targetId) => gameRef.current?.sendLobbyKick(targetId)}
+          onReport={(targetId, reason) => {
+            const profile = loadGuestProfile();
+            void submitPlayerReport({
+              serverUrl: onlineRoom?.serverUrl ?? "",
+              roomName: onlineRoom?.roomName ?? "",
+              reporterGuestId: profile.guestId,
+              targetSessionId: targetId,
+              reason,
+            });
+          }}
+        />
       ) : null}
 
       {matchEnded && (screen === "playing" || screen === "paused") && hud?.match && !showSettings ? (
