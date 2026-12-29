@@ -4,6 +4,8 @@
 
 **Phase 17 — Performance** adds brush mesh batching, AI spatial culling, optional pathfind worker, effect pooling, extended benchmark metrics, and the **Performance overlay** (Settings → Development). See `PERFORMANCE.md` and `npm run bench:compare`.
 
+**Phase 19 — Production deployment** adds `Dockerfile`, `server/Dockerfile`, `docker-compose.yml`, Nginx configs under `deploy/nginx/`, `.env.example` templates, `/health` and `/ready`, JSON logging and graceful shutdown on the game server, GitHub Actions CI (`.github/workflows/ci.yml`), and `DEPLOYMENT.md` (VPS/EC2, S3/CloudFront static split). Frontend default game URL: `VITE_DEFAULT_COLYSEUS_URL` at build time only — no secrets in the Vite bundle.
+
 **Phase 18 — Multiplayer security** adds strict client message schemas (`src/shared/net/messages.ts`), `ClientSecurityGate` (rate limits, replay rejection, movement/fire checks), per-IP connection limits, session expiry, structured security logging, admin ban/kick HTTP API (`BREACHLINE_ADMIN_TOKEN`), and per-client player snapshots that hide other players’ ammo. See `SECURITY.md`.
 
 **Phase 16 — Multiplayer lobby** adds guest profiles (local storage), server browser (`GET /api/lobby/rooms`), invite codes, password/private/public rooms, pre-match lobby (ready, team, host config, kick/report), and HTTP report intake. Rooms start in `lobby` phase before countdown. Client UI: menu **Multiplayer** tabs and in-match `MatchLobbyOverlay`.

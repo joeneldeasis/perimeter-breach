@@ -20,11 +20,6 @@ export const RECONCILE_SNAP_DISTANCE = 1.25;
 /** Soft reconciliation blend factor per tick. */
 export const RECONCILE_BLEND = 0.35;
 
-export const DEFAULT_COLYSEUS_URL =
-  typeof location !== "undefined"
-    ? `${location.protocol === "https:" ? "wss" : "ws"}://${location.hostname}:2567`
-    : "ws://127.0.0.1:2567";
-
 export interface OnlineMatchConfig extends MatchConfig {
   roomName: string;
   maxPlayers: number;

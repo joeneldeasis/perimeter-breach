@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import {
-  DEFAULT_COLYSEUS_URL,
   DEFAULT_ONLINE_MATCH,
   type OnlineMatchConfig,
 } from "../shared/net/config";
+import { DEFAULT_COLYSEUS_URL } from "../shared/net/defaultColyseusUrl";
 import { MATCH_MAPS, MATCH_WEAPONS, type MatchKind } from "../shared/match";
 import { sanitizeCreateOptions } from "../shared/lobby/validation";
 import type { GuestProfile, LobbyRoomListing, OnlineRoomType, RoomVisibility } from "../shared/lobby/types";

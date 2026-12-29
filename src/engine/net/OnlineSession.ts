@@ -1,7 +1,7 @@
 import { Client, type Room } from "colyseus.js";
 import { GameState } from "../../shared/colyseus/GameState";
 import type { OnlineMatchConfig } from "../../shared/net/config";
-import { DEFAULT_COLYSEUS_URL } from "../../shared/net/config";
+import { DEFAULT_COLYSEUS_URL } from "../../shared/net/defaultColyseusUrl";
 import type { PlayerInputFrame } from "../../shared/net/input";
 import { RemoteInterpolationBuffer } from "../../shared/net/interpolation";
 import {

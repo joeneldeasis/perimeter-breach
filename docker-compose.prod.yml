@@ -1,0 +1,38 @@
+# Production edge: game server behind Nginx (HTTPS + WSS). Static site is separate — host on S3/CloudFront
+# or the `web` service in docker-compose.yml on another machine.
+
+services:
+  game:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    env_file:
+      - server/.env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 2567
+      BEHIND_PROXY: "true"
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://play.example.com}
+    expose:
+      - "2567"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:2567/ready || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+    stop_grace_period: 25s
+    restart: unless-stopped
+
+  edge:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./deploy/nginx/game-edge.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${TLS_CERT_DIR:-./deploy/certs}:/etc/nginx/certs:ro
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      game:
+        condition: service_healthy
+    restart: unless-stopped

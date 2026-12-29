@@ -49,3 +49,11 @@ Set `BREACHLINE_ADMIN_TOKEN` to enable moderation HTTP routes:
 - `POST /api/admin/kick` — JSON `{ "roomId", "sessionId" }`
 
 See `../SECURITY.md` for the trust model and browser anti-cheat limitations.
+
+## Production
+
+- Docker: `docker build -f server/Dockerfile -t breachline-game ..` from repo root
+- Env: `cp .env.example .env` in this folder (see `server/.env.example`)
+- Health: `GET /health` (liveness), `GET /ready` (readiness)
+- Logs: JSON lines on stdout (`LOG_LEVEL=debug` optional)
+- Deploy guide: `../DEPLOYMENT.md`

@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "cursor/**"]
+  pull_request:
+    branches: [main, "cursor/**"]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Production client build
+        env:
+          VITE_DEFAULT_COLYSEUS_URL: wss://game.example.com
+          VITE_APP_BUILD_ID: ci-${{ github.sha }}
+        run: npm run build
+
+      - name: Scan frontend bundle for secrets
+        run: npm run check:bundle-secrets
+
+      - name: Install server dependencies
+        working-directory: server
+        run: npm ci
+
+      - name: Server typecheck
+        working-directory: server
+        run: npm run typecheck
+
+      - name: Docker build game server image
+        run: docker build -f server/Dockerfile -t breachline-game:ci .
+
+      - name: Docker build frontend image
+        run: |
+          docker build \
+            --build-arg VITE_DEFAULT_COLYSEUS_URL=wss://game.example.com \
+            -f Dockerfile \
+            -t breachline-web:ci .

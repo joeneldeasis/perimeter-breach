@@ -15,7 +15,7 @@ import {
   sessionIsOnline,
   sessionUsesPracticeTargets,
 } from "../shared/session";
-import { DEFAULT_COLYSEUS_URL } from "../shared/net/config";
+import { DEFAULT_COLYSEUS_URL } from "../shared/net/defaultColyseusUrl";
 import type { FootstepEvent, GameSettings, HudState, PlayerSnapshot, RendererBackend } from "../shared/types";
 import { AiRuntime } from "./ai/AiRuntime";
 import { AssetManager } from "./assets/AssetManager";
