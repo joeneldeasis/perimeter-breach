@@ -2,7 +2,7 @@
 
 ## Current phase
 
-**Phase 9 — Production-quality game interface** is in progress. Round gameplay from the prior Phase 9 gameplay pass remains available under Offline match. **Phase 8.8 — Visual Quality Acceptance Testing** completed the visual overhaul (Phases 8.1–8.8). Deathmatch on Foundry remains the default casual mode; round play uses Sirocco sites.
+**Phase 11 — Authoritative multiplayer** is complete: Colyseus server, shared net protocol, client prediction and reconciliation. Offline deathmatch, rounds, and shooting range are unchanged. **Phase 9** covers the production game interface. **Phase 8.8** completed the visual overhaul (Phases 8.1–8.8). Deathmatch on Foundry remains the default offline casual mode; round play uses Sirocco sites.
 
 Permanent visual quality standards for all later work are documented in `AGENTS.md` and summarized under [Visual quality standards](#visual-quality-standards) below.
 
@@ -31,7 +31,7 @@ Established during Phases 8.1–8.8 and binding on every subsequent phase:
 | Regression | `npm run typecheck`, `npm test`, `npm run build`; browser screenshots after major visual changes |
 | Scope | Do not rebuild Phase 8 rendering, characters, Foundry, or deathmatch systems in later phases |
 
-Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-person movement and adds a dedicated Movement Range. Phase 3 adds the data-driven map pipeline and the Sirocco desert compound. Phase 4 adds a modular hitscan weapon framework and two original pistols. Phase 5 adds health, armor, hitboxes, death, and practice targets. Phase 6 adds the Vesper and Aegis character models and animation. Phase 7 adds offline AI opponents. Phase 8 adds offline free-for-all and team deathmatch.
+Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-person movement and adds a dedicated Movement Range. Phase 3 adds the data-driven map pipeline and the Sirocco desert compound. Phase 4 adds a modular hitscan weapon framework and two original pistols. Phase 5 adds health, armor, hitboxes, death, and practice targets. Phase 6 adds the Vesper and Aegis character models and animation. Phase 7 adds offline AI opponents. Phase 8 adds offline free-for-all and team deathmatch. Phase 10 expands the weapon arsenal. Phase 11 adds authoritative online multiplayer (`server/`, `src/shared/net/`).
 
 ## Completed in Phase 1
 
@@ -203,6 +203,17 @@ Multiplayer and the Howler mix are still inactive.
 - Weapon drop (**G**), pickup (**E** near racks), and slot-based inventory without rewriting the hitscan framework
 - **Shooting range** session on Movement Range with lane targets and weapon racks (`public/weapons/shooting-range.json`)
 
+## Completed in Phase 11
+
+- Separate Node.js Colyseus server (`server/`, default `ws://127.0.0.1:2567`) at **64 Hz** simulation
+- Shared protocol in `src/shared/net/` (input frames, reconciliation, interpolation, pose history, wire snapshots)
+- Clients send **inputs only**; server validates movement, ammunition, and hits (bounded lag compensation)
+- Client prediction, server reconciliation, remote interpolation, ping from server time, reconnection token + `allowReconnection`
+- Player poses on the `players` message; match metadata on Colyseus `GameState` schema
+- Main menu **Multiplayer** lobby; URL/query params `net_latency`, `net_jitter`, `net_drop` for testing
+- `npm run dev:mp` runs Vite + server; `node scripts/net-join-smoke.mjs` joins two clients
+- Offline deathmatch, rounds, and shooting range unchanged
+
 ## Known issues
 
 - Sirocco remains a textured architectural blockout for layout and sites; props dress the space but it is not Foundry-tier modular art.
@@ -225,7 +236,7 @@ Multiplayer and the Howler mix are still inactive.
 - Quality and renderer backend changes apply on the next session start.
 - Pointer lock requires a click; some browsers exit lock on Escape before the pause menu appears.
 - Integrated GPUs should use Low quality if shadows hitch.
-- Movement and combat are locally simulated. There is no reconciliation because multiplayer is not in this phase.
+- Offline modes simulate movement and combat locally. Online multiplayer reconciles movement and applies server-authoritative vitals and kills.
 - The first rendered frames can hitch while shaders compile.
 - Default headless Chrome can capture a blank WebGPU canvas even when the simulation is running.
 

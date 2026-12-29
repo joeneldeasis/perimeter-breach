@@ -157,6 +157,46 @@ export class CombatSystem {
     this.onDamage = listener;
   }
 
+  applyServerAuthoritativeVitals(health: number, alive: boolean): void {
+    this.local.health = Math.max(0, health);
+    this.local.alive = alive;
+  }
+
+  pushServerKill(
+    event: {
+      attackerId: string;
+      attackerName: string;
+      victimId: string;
+      victimName: string;
+      weaponId: string;
+      headshot: boolean;
+    },
+    localSessionId: string | null,
+  ): void {
+    this.killFeed.push({
+      attackerId: event.attackerId,
+      attackerName: event.attackerName,
+      victimId: event.victimId,
+      victimName: event.victimName,
+      weaponId: event.weaponId,
+      headshot: event.headshot,
+      time: this.elapsed,
+    });
+    if (!localSessionId) {
+      return;
+    }
+    const localAttacker = event.attackerId === localSessionId;
+    const localVictim = event.victimId === localSessionId;
+    if (localAttacker) {
+      this.lastHitKill = true;
+      this.lastHitHeadshot = event.headshot;
+      this.hitConfirmTimer = HIT_CONFIRM_SECONDS;
+    }
+    if (localVictim) {
+      this.lastHitKill = false;
+    }
+  }
+
   syncLocalPose(position: Vec3, yaw: number, stance: CombatantState["pose"]["stance"]): void {
     this.local.pose = { position, yaw, stance };
   }
@@ -174,6 +214,45 @@ export class CombatSystem {
 
   combatants(): CombatantState[] {
     return [this.local, ...this.targets.values()];
+  }
+
+  syncNetworkPlayers(
+    players: Array<{
+      sessionId: string;
+      name: string;
+      team: CombatantState["team"];
+      position: Vec3;
+      yaw: number;
+      stance: CombatantState["pose"]["stance"];
+      alive: boolean;
+    }>,
+  ): void {
+    const active = new Set<string>();
+    for (const entry of players) {
+      const id = `net:${entry.sessionId}`;
+      active.add(id);
+      if (!this.targets.has(id)) {
+        this.addCombatant({
+          id,
+          name: entry.name,
+          team: entry.team,
+          pose: { position: entry.position, yaw: entry.yaw, stance: entry.stance },
+        });
+      }
+      const combatant = this.targets.get(id);
+      if (!combatant) {
+        continue;
+      }
+      combatant.alive = entry.alive;
+      combatant.pose.position = entry.position;
+      combatant.pose.yaw = entry.yaw;
+      combatant.pose.stance = entry.stance;
+    }
+    for (const id of [...this.targets.keys()]) {
+      if (id.startsWith("net:") && !active.has(id)) {
+        this.targets.delete(id);
+      }
+    }
   }
 
   addCombatant(options: {

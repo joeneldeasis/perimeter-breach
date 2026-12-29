@@ -10,6 +10,8 @@ import { setActiveBindings } from "../engine/input/activeBindings";
 import { DEFAULT_MATCH_CONFIG, type MatchConfig } from "../shared/match";
 import type { RoundConfig } from "../shared/round";
 import type { GameSession } from "../shared/session";
+import type { OnlineMatchConfig } from "../shared/net/config";
+import { MultiplayerLobby } from "./MultiplayerLobby";
 import type { GameSettings, HudState, QualityLevel, RendererPreference } from "../shared/types";
 import { BuyMenu } from "./BuyMenu";
 import { RoundResults } from "./RoundResults";
@@ -23,7 +25,7 @@ import { PauseMenu } from "./PauseMenu";
 import { SettingsModal } from "./settings/SettingsModal";
 import type { MainMenuView } from "./MainMenu";
 
-type Screen = "menu" | "setup" | "round-setup" | "playing" | "paused";
+type Screen = "menu" | "setup" | "round-setup" | "multiplayer" | "playing" | "paused";
 
 declare global {
   interface Window {
@@ -238,9 +240,21 @@ export function App() {
           onShootingRange={() => {
             void startGame({ type: "shooting-range" });
           }}
+          onMultiplayerLobby={() => setScreen("multiplayer")}
           onSettings={() => setShowSettings(true)}
           loading={loading}
           error={error}
+        />
+      ) : null}
+
+      {screen === "multiplayer" ? (
+        <MultiplayerLobby
+          loading={loading}
+          error={error}
+          onBack={() => setScreen("menu")}
+          onJoin={(serverUrl: string, config: OnlineMatchConfig) => {
+            void startGame({ type: "multiplayer", serverUrl, config });
+          }}
         />
       ) : null}
 

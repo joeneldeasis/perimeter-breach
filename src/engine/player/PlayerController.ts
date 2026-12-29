@@ -113,6 +113,24 @@ export class PlayerController {
     this.eyeHeight = expSmooth(this.eyeHeight, targetEye, MOVE.eyeTransitionRate, TICK_DT);
   }
 
+  applyNetworkCorrection(feet: Vec3, velocity: Vec3, stance: Stance): void {
+    this.moveState.velocity = copyVec3(velocity);
+    this.moveState.stance = stance;
+    this.currentPosition.x = feet.x;
+    this.currentPosition.y = feet.y;
+    this.currentPosition.z = feet.z;
+    this.previousPosition.x = feet.x;
+    this.previousPosition.y = feet.y;
+    this.previousPosition.z = feet.z;
+    const center = {
+      x: feet.x,
+      y: feet.y + this.capsuleCenterY(stance),
+      z: feet.z,
+    };
+    this.body.setTranslation(center, true);
+    this.body.setNextKinematicTranslation(center);
+  }
+
   respawn(feet: Vec3): void {
     this.spawn.x = feet.x;
     this.spawn.y = feet.y;

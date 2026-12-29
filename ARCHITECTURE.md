@@ -1,6 +1,6 @@
 # Architecture
 
-Breachline is a client-first TypeScript game with a modular runtime. React owns menus and HUD. The engine owns simulation, physics, and rendering. Later phases will add an authoritative Colyseus server that reuses shared movement, map, combat, animation, and round data.
+Breachline is a client-first TypeScript game with a modular runtime. React owns menus and HUD. The engine owns simulation, physics, and rendering. Offline deathmatch, rounds, and shooting range stay fully playable without a server. Online multiplayer uses a separate **Node.js + Colyseus** process (`server/`) that reuses shared movement, combat, weapon definitions, and net types from `src/shared/net/`.
 
 Phases 8.1–8.8 established permanent visual quality standards (realistic tactical FPS identity, licensed production assets, PBR rendering, graphics presets, fail-closed asset loading, and browser acceptance testing). Every later phase must preserve those standards. See `AGENTS.md` and `VISUAL_OVERHAUL.md`.
 
@@ -24,7 +24,7 @@ src/
     combat/                Combat runtime, practice targets, debug hitboxes
     characters/            Team models, animation playback, LOD, weapon attach, first-person hands
     audio/                 AudioContext unlock, master gain, synthesized weapon and hit cues
-    net/                   Offline session boundary
+    net/                   Offline boundary; Colyseus client session (inputs only)
     ai/                    Bot runtime, line of sight, navigation following
     maps/                  Map registry, document maps, GLB loading, navmesh and A* paths
     modes/                 Deathmatch and round rules, economy hooks, results
@@ -66,7 +66,16 @@ assets/
 6. The viewmodel camera draws animated first-person hands and the equipped weapon on a second pass after the depth buffer is cleared.
 7. HUD state, including ammo, health, armor, hit confirmation, and the kill feed, is published to React at 10 Hz.
 
-Simulation is intentionally separate from rendering so the same movement, hitscan, combat, and animation-state code can later run on the server.
+Simulation is separate from rendering. Offline play runs the full stack in the browser. Online play predicts locally and reconciles against the Colyseus server, which reuses shared combat resolution and weapon definitions.
+
+```
+server/
+  src/index.ts           Express health + Colyseus monitor + deathmatch room
+  src/rooms/             Authoritative match simulation
+  src/sim/               Server movement and weapon authority
+src/shared/net/          Tick rate, input frames, reconciliation, wire types
+src/shared/colyseus/     Client-side match state schema
+```
 
 ## Rendering
 

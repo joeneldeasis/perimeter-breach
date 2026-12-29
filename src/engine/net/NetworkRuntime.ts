@@ -1,18 +1,48 @@
-export type NetworkMode = "offline";
+import type { OnlineMatchConfig } from "../../shared/net/config";
+import type { PlayerInputFrame } from "../../shared/net/input";
+import { OnlineSession, type NetworkDebugSim } from "./OnlineSession";
+
+export type NetworkMode = "offline" | "online";
 
 /**
- * Networking boundary. Phase 1 runs a local offline session only.
- * Authoritative multiplayer is not started.
+ * Client networking boundary. Offline play never opens a socket; online play
+ * sends input frames only and never submits combat outcomes to the server.
  */
 export class NetworkRuntime {
-  readonly mode: NetworkMode = "offline";
-  readonly connected = false;
+  private online: OnlineSession | null = null;
+
+  get mode(): NetworkMode {
+    return this.online ? "online" : "offline";
+  }
+
+  get connected(): boolean {
+    return this.online?.connected ?? false;
+  }
+
+  get onlineSession(): OnlineSession | null {
+    return this.online;
+  }
 
   startOfflineSession(): void {
-    // Local play does not open a socket.
+    void this.online?.disconnect();
+    this.online = null;
+  }
+
+  async startOnlineSession(serverUrl: string, config: OnlineMatchConfig): Promise<void> {
+    this.online = new OnlineSession();
+    await this.online.connect(serverUrl, config);
+  }
+
+  setDebugSim(sim: Partial<NetworkDebugSim>): void {
+    this.online?.setDebugSim(sim);
+  }
+
+  sendInput(frame: Omit<PlayerInputFrame, "seq" | "clientTimeMs">): void {
+    this.online?.queueInput(frame);
   }
 
   dispose(): void {
-    // No connection to close.
+    void this.online?.disconnect();
+    this.online = null;
   }
 }

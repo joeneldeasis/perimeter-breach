@@ -43,6 +43,8 @@ describe("reserved runtimes", () => {
     expect(weapons.getActiveWeaponId()).toBeNull();
     expect(network.mode).toBe("offline");
     expect(network.connected).toBe(false);
+    network.startOfflineSession();
+    expect(network.mode).toBe("offline");
     expect(ai.agentCount).toBe(0);
     expect(mode.mapId).toBe("sirocco");
   });

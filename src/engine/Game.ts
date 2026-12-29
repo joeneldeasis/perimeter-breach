@@ -12,8 +12,10 @@ import {
   sessionBotCount,
   sessionBotDifficulty,
   sessionMapId,
+  sessionIsOnline,
   sessionUsesPracticeTargets,
 } from "../shared/session";
+import { DEFAULT_COLYSEUS_URL } from "../shared/net/config";
 import type { FootstepEvent, GameSettings, HudState, PlayerSnapshot, RendererBackend } from "../shared/types";
 import { AiRuntime } from "./ai/AiRuntime";
 import { AssetManager } from "./assets/AssetManager";
@@ -176,7 +178,7 @@ export class Game {
         killLimit: 0,
         weaponIds: this.roundConfig.weaponIds,
       };
-    } else {
+    } else if (session.type === "shooting-range") {
       this.matchConfig = sanitizeMatchConfig({
         mapId: "movement-range",
         kind: "tdm",
@@ -185,6 +187,11 @@ export class Game {
         durationSeconds: 0,
         killLimit: 0,
         weaponIds: ["kestrel", "cleaver"],
+      });
+    } else {
+      this.matchConfig = sanitizeMatchConfig({
+        ...session.config,
+        botCount: 0,
       });
     }
     this.errors = new ErrorHandler((message) => {
@@ -201,6 +208,22 @@ export class Game {
     bootOptions: GameBootOptions = {},
   ): Promise<Game> {
     const game = new Game(canvas, settings, callbacks, session, bootOptions);
+    if (session.type === "multiplayer") {
+      const params = new URLSearchParams(globalThis.location?.search ?? "");
+      await game.network.startOnlineSession(session.serverUrl ?? DEFAULT_COLYSEUS_URL, session.config);
+      game.network.setDebugSim({
+        latencyMs: Math.max(0, Number(params.get("net_latency")) || 0),
+        jitterMs: Math.max(0, Number(params.get("net_jitter")) || 0),
+        dropRate: Math.min(1, Math.max(0, Number(params.get("net_drop")) || 0)),
+      });
+      game.network.onlineSession?.onServerKill((event) => {
+        const sid = game.network.onlineSession?.hudSync().sessionId ?? null;
+        game.combat?.pushServerKill(event, sid);
+      });
+      game.network.onlineSession?.onDisconnect(() => {
+        void game.network.onlineSession?.tryReconnect();
+      });
+    }
     await game.boot();
     return game;
   }
@@ -270,10 +293,14 @@ export class Game {
     this.running = true;
     this.paused = false;
     this.errors.install();
-    this.network.startOfflineSession();
+    if (this.session.type !== "multiplayer") {
+      this.network.startOfflineSession();
+    }
     if (this.session.type === "shooting-range") {
       this.combat?.setCombatEnabled(true);
       this.combat?.setRespawnsEnabled(true);
+    } else if (this.session.type === "multiplayer") {
+      this.combat?.setCombatEnabled(false);
     } else if (this.deathmatch) {
       this.deathmatch.start(Boolean(this.scenario));
     } else {
@@ -607,7 +634,8 @@ export class Game {
         if (!camera || !this.effects) {
           return;
         }
-        const combatHit = this.combat?.resolvePlayerShot(event);
+        const onlineShot = sessionIsOnline(this.session) && this.network.mode === "online";
+        const combatHit = onlineShot ? null : this.combat?.resolvePlayerShot(event);
         const direction = lookDirection(this.fpCamera?.yaw ?? 0, this.fpCamera?.pitch ?? 0);
         this.effects.onShot(
           combatHit?.hitPoint
@@ -682,7 +710,8 @@ export class Game {
     const locked = this.input.pointerLocked || Boolean(this.scenario);
     const live = this.sessionLive();
     const playing = locked && !this.paused && live;
-    this.combat?.setCombatEnabled(live);
+    const online = sessionIsOnline(this.session) && this.network.mode === "online";
+    this.combat?.setCombatEnabled(online ? false : live);
     const roundFreeze = this.round?.phase === "freeze" || this.round?.phase === "round-ended";
     this.ai.setFrozen(!live || Boolean(roundFreeze));
     const intent = playing
@@ -701,6 +730,37 @@ export class Game {
     const tickDt = 1 / ENGINE_CONFIG.tickRate;
     const weaponIntent = this.input.consumeWeaponIntent();
     const snapshot = this.player.snapshot(this.fpCamera.yaw, this.fpCamera.pitch, 1);
+    if (online && playing && this.network.onlineSession) {
+      const session = this.network.onlineSession;
+      this.network.sendInput({
+        forward: intent.forward,
+        strafe: intent.strafe,
+        jump: intent.jump,
+        crouch: intent.crouch,
+        walk: intent.walk,
+        yaw: this.fpCamera.yaw,
+        pitch: this.fpCamera.pitch,
+        firePressed: weaponIntent.firePressed,
+        fireHeld: weaponIntent.fireHeld,
+        reloadPressed: weaponIntent.reloadPressed,
+        aimHeld: weaponIntent.aimHeld,
+        slot: weaponIntent.slot,
+      });
+      const auth = session.authoritativeLocalPose();
+      if (auth) {
+        const reconciled = session.reconcilePredicted({
+          position: snapshot.position,
+          velocity: snapshot.velocity,
+          yaw: this.fpCamera.yaw,
+          pitch: this.fpCamera.pitch,
+        });
+        this.player.applyNetworkCorrection(reconciled.position, reconciled.velocity, snapshot.stance);
+      }
+      const localWire = session.localWire();
+      if (localWire) {
+        this.combat?.applyServerAuthoritativeVitals(localWire.health, localWire.alive);
+      }
+    }
     this.combat?.syncLocalPose(snapshot.position, snapshot.yaw, snapshot.stance);
     if (this.deathmatch && live && this.combat && !this.combat.localAlive()) {
       const nextSpawn = this.chooseMatchSpawn();
@@ -734,13 +794,13 @@ export class Game {
       this.player.collider,
       this.walking,
     );
-    if (playing && activeWeaponIntent.dropPressed) {
+    if (!online && playing && activeWeaponIntent.dropPressed) {
       const dropped = this.weapons.dropActiveWeapon();
       if (dropped) {
         this.weaponPickups.spawn(snapshot.position, dropped);
       }
     }
-    if (playing && this.input.interactHeld()) {
+    if (!online && playing && this.input.interactHeld()) {
       const pickup = this.weaponPickups.tryPickup(snapshot.position);
       if (pickup) {
         this.weapons.pickupWeapon(pickup.definitionId, pickup.magazine, pickup.reserve);
@@ -766,6 +826,9 @@ export class Game {
       this.round.tickObjective(combatants, tickDt);
       this.round.checkCombatEnd(combatants);
       this.syncRoundPhaseTransitions();
+    }
+    if (online && this.network.onlineSession && this.combat) {
+      this.combat.syncNetworkPlayers(this.network.onlineSession.remotePlayerEntities(performance.now()));
     }
     this.physics.step();
     this.perf.addSimMs(performance.now() - started);
@@ -912,14 +975,16 @@ export class Game {
                 difficulty: this.matchConfig.botDifficulty,
               }
             : null,
-        match: this.deathmatch?.hud() ?? null,
+        match: this.deathmatch?.hud() ?? this.onlineMatchHud(),
         round: this.round?.hud() ?? null,
         scoreboard:
           this.input.scoreboardHeld() ||
           this.deathmatch?.phase === "ended" ||
-          this.round?.phase === "match-ended",
+          this.round?.phase === "match-ended" ||
+          (this.session.type === "multiplayer" &&
+            this.network.onlineSession?.matchPhase() === "ended"),
         radar: this.buildRadar(snapshot),
-        pingMs: 0,
+        pingMs: this.network.onlineSession?.hudSync().pingMs ?? 0,
       });
     }
   };
@@ -973,11 +1038,55 @@ export class Game {
     if (this.session.type === "shooting-range") {
       return true;
     }
+    if (this.session.type === "multiplayer") {
+      if (!this.network.connected) {
+        return false;
+      }
+      const phase = this.network.onlineSession?.matchPhase();
+      return phase === "countdown" || phase === "live";
+    }
     return this.deathmatch?.live ?? this.round?.live ?? false;
   }
 
   private sessionEnded(): boolean {
+    if (this.session.type === "multiplayer") {
+      return this.network.onlineSession?.matchPhase() === "ended";
+    }
     return this.deathmatch?.phase === "ended" || this.round?.phase === "match-ended";
+  }
+
+  private onlineMatchHud(): import("../shared/match/types").MatchHudState | null {
+    if (this.session.type !== "multiplayer") {
+      return null;
+    }
+    const session = this.network.onlineSession;
+    const meta = session?.matchHud();
+    if (!meta || !session) {
+      return null;
+    }
+    const sid = session.hudSync().sessionId;
+    const scores = session.scoreboardEntries(sid);
+    const local = scores.find((entry) => entry.id === "local");
+    const teamScores =
+      meta.kind === "tdm"
+        ? (["attack", "defend"] as const).map((team) => ({
+            team,
+            kills: scores.filter((entry) => entry.team === team).reduce((sum, entry) => sum + entry.kills, 0),
+          }))
+        : [];
+    return {
+      kind: meta.kind,
+      phase: meta.phase === "ended" ? "ended" : meta.phase === "live" ? "live" : "countdown",
+      countdown: meta.countdown,
+      timeLeft: meta.timeLeft > 0 ? meta.timeLeft : this.matchConfig.durationSeconds,
+      durationSeconds: this.matchConfig.durationSeconds,
+      killLimit: meta.killLimit,
+      scores,
+      teamScores,
+      result: null,
+      localKills: local?.kills ?? 0,
+      localDeaths: local?.deaths ?? 0,
+    };
   }
 
   private startSessionMode(): void {

@@ -16,6 +16,7 @@ interface MainMenuProps {
   onOfflineDeathmatch: () => void;
   onOfflineRounds: () => void;
   onShootingRange: () => void;
+  onMultiplayerLobby: () => void;
   onSettings: () => void;
   loading: boolean;
   error: string | null;
@@ -28,6 +29,7 @@ export function MainMenu({
   onOfflineDeathmatch,
   onOfflineRounds,
   onShootingRange,
+  onMultiplayerLobby,
   onSettings,
   loading,
   error,
@@ -44,7 +46,7 @@ export function MainMenu({
             Precision movement, readable gunplay, and production visuals tuned for competitive offline play.
           </p>
         </div>
-        <p className="text-[10px] uppercase tracking-[0.3em] text-slate-600">Phase 10 arsenal · v0.1</p>
+        <p className="text-[10px] uppercase tracking-[0.3em] text-slate-600">Phase 11 multiplayer · v0.1</p>
       </aside>
 
       <main className="flex flex-1 items-center justify-center p-6 sm:p-10">
@@ -72,7 +74,9 @@ export function MainMenu({
               loading={loading}
             />
           ) : null}
-          {view === "multiplayer" ? <MultiplayerPanel onBack={() => onView("root")} /> : null}
+          {view === "multiplayer" ? (
+            <MultiplayerPanel onBack={() => onView("root")} onEnter={onMultiplayerLobby} />
+          ) : null}
           {view === "controls" ? <ControlsPanel onBack={() => onView("root")} /> : null}
           {view === "credits" ? <CreditsPanel onBack={() => onView("root")} /> : null}
           {error ? <p className="mt-4 text-sm text-red-300/90">{error}</p> : null}
@@ -104,7 +108,7 @@ function RootNav({
       <p className="mb-4 text-[10px] uppercase tracking-[0.35em] text-slate-500">Main menu</p>
       <MenuButton primary label="Play" hint="Quick start" disabled={loading} onClick={onPlay} />
       <MenuButton label="Offline match" hint="Configure" disabled={loading} onClick={onOffline} />
-      <MenuButton label="Multiplayer" hint="Phase 10" onClick={onMultiplayer} />
+      <MenuButton label="Multiplayer" hint="Colyseus" onClick={onMultiplayer} />
       <div className="grid grid-cols-1 gap-2 pt-2 sm:grid-cols-2">
         <MenuButton label="Settings" onClick={onSettings} />
         <MenuButton label="Controls" onClick={onControls} />
@@ -155,16 +159,17 @@ function OfflineNav({
   );
 }
 
-function MultiplayerPanel({ onBack }: { onBack: () => void }) {
+function MultiplayerPanel({ onBack, onEnter }: { onBack: () => void; onEnter: () => void }) {
   return (
-    <div
-      className=""
-    >
+    <div className="">
       <Header title="Multiplayer" onBack={onBack} />
       <p className="text-sm leading-relaxed text-slate-300">
-        Authoritative online matches arrive in Phase 10 with Colyseus rooms, prediction, and lag compensation. Offline
-        modes remain fully playable today.
+        Online deathmatch uses an authoritative Colyseus server. Start the Node server with npm run dev:server, then
+        join a room. Offline modes are unchanged.
       </p>
+      <div className="mt-4">
+        <MenuButton primary label="Find match" onClick={onEnter} />
+      </div>
     </div>
   );
 }
