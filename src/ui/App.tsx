@@ -235,6 +235,9 @@ export function App() {
           onQuickDeathmatch={startQuickDeathmatch}
           onOfflineDeathmatch={() => setScreen("setup")}
           onOfflineRounds={() => setScreen("round-setup")}
+          onShootingRange={() => {
+            void startGame({ type: "shooting-range" });
+          }}
           onSettings={() => setShowSettings(true)}
           loading={loading}
           error={error}

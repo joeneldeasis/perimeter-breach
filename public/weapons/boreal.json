@@ -1,0 +1,63 @@
+{
+  "id": "boreal",
+  "name": "Boreal",
+  "category": "carbine",
+  "slot": 1,
+  "kind": "rifle",
+  "fireMode": "burst",
+  "magazineSize": 24,
+  "reserveAmmo": 96,
+  "fireRateRpm": 780,
+  "reloadSeconds": 2.35,
+  "equipSeconds": 0.72,
+  "range": 105,
+  "damage": 31,
+  "burst": {
+    "count": 3
+  },
+  "combat": {
+    "base": 31,
+    "armorPenetration": 0.64,
+    "falloffStart": 24,
+    "falloffEnd": 78,
+    "minFalloff": 0.55,
+    "zones": { "head": 3.5, "torso": 1, "arm": 0.8, "leg": 0.72 }
+  },
+  "spread": {
+    "base": 0.0068,
+    "crouch": 0.0036,
+    "walk": 0.01,
+    "move": 0.021,
+    "air": 0.044
+  },
+  "recoil": {
+    "pitch": 0.026,
+    "yaw": 0.011,
+    "recovery": 8.8
+  },
+  "sway": {
+    "amount": 0.016,
+    "recovery": 9
+  },
+  "viewmodel": {
+    "fov": 56,
+    "scale": 1
+  },
+  "movement": {
+    "speedMultiplier": 0.94,
+    "aimSpeedMultiplier": 0.68
+  },
+  "aim": {
+    "enabled": true,
+    "fov": 50,
+    "spreadMultiplier": 0.48
+  },
+  "audio": {
+    "profile": "carbine",
+    "fireToneHz": 136,
+    "fireNoiseGain": 0.58
+  },
+  "animation": {
+    "profile": "rifle"
+  }
+}

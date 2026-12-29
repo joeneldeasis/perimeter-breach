@@ -12,6 +12,7 @@ import {
   sessionBotCount,
   sessionBotDifficulty,
   sessionMapId,
+  sessionUsesPracticeTargets,
 } from "../shared/session";
 import type { FootstepEvent, GameSettings, HudState, PlayerSnapshot, RendererBackend } from "../shared/types";
 import { AiRuntime } from "./ai/AiRuntime";
@@ -46,8 +47,10 @@ import { CombatSystem, eyeFromPose } from "./combat/CombatSystem";
 import { HitboxDebug } from "./combat/HitboxDebug";
 import { lookDirection } from "./weapons/ballistics";
 import { Viewmodel } from "./weapons/Viewmodel";
-import { loadWeapons } from "./weapons/WeaponCatalog";
+import { loadArsenal, loadShootingRange, loadWeapons } from "./weapons/WeaponCatalog";
 import { WeaponEffects } from "./weapons/WeaponEffects";
+import { WeaponPickupWorld } from "./weapons/WeaponPickups";
+import { aimFov } from "./weapons/WeaponDefinition";
 import { WeaponSystem } from "./weapons/WeaponSystem";
 
 export interface GameCallbacks {
@@ -67,6 +70,8 @@ const EMPTY_WEAPON_INTENT = {
   fireHeld: false,
   firePressed: false,
   reloadPressed: false,
+  aimHeld: false,
+  dropPressed: false,
   slot: null,
 };
 
@@ -109,6 +114,7 @@ export class Game {
   private readonly perf = new FrameProfiler();
   private gpuTimer = new GpuTimer();
   private readonly weapons = new WeaponSystem();
+  private readonly weaponPickups = new WeaponPickupWorld();
   private readonly audio = new AudioEngine();
   private readonly network = new NetworkRuntime();
   private readonly ai = new AiRuntime();
@@ -159,7 +165,7 @@ export class Game {
     if (session.type === "deathmatch") {
       this.matchConfig = sanitizeMatchConfig(session.config);
       this.deathmatch = new DeathmatchMode(this.matchConfig);
-    } else {
+    } else if (session.type === "round") {
       this.roundConfig = sanitizeRoundConfig(session.config);
       this.matchConfig = {
         mapId: this.roundConfig.mapId,
@@ -170,6 +176,16 @@ export class Game {
         killLimit: 0,
         weaponIds: this.roundConfig.weaponIds,
       };
+    } else {
+      this.matchConfig = sanitizeMatchConfig({
+        mapId: "movement-range",
+        kind: "tdm",
+        botCount: 0,
+        botDifficulty: "normal",
+        durationSeconds: 0,
+        killLimit: 0,
+        weaponIds: ["kestrel", "cleaver"],
+      });
     }
     this.errors = new ErrorHandler((message) => {
       this.callbacks.onError?.(message);
@@ -255,7 +271,10 @@ export class Game {
     this.paused = false;
     this.errors.install();
     this.network.startOfflineSession();
-    if (this.deathmatch) {
+    if (this.session.type === "shooting-range") {
+      this.combat?.setCombatEnabled(true);
+      this.combat?.setRespawnsEnabled(true);
+    } else if (this.deathmatch) {
       this.deathmatch.start(Boolean(this.scenario));
     } else {
       this.round?.start(Boolean(this.scenario));
@@ -492,7 +511,8 @@ export class Game {
     this.spawnPose = spawn;
 
     if (wantPlayer && this.physics) {
-      this.combat = new CombatSystem(this.spawnPose, "bots");
+      const combatMode = sessionUsesPracticeTargets(this.session) ? "practice" : "bots";
+      this.combat = new CombatSystem(this.spawnPose, combatMode);
       this.combat.setFriendlyFire(this.settings.friendlyFire);
       this.combat.setFreeForAll(this.matchConfig.kind === "ffa");
       this.combat.setCombatEnabled(false);
@@ -536,18 +556,40 @@ export class Game {
     this.audio.setVolume(this.settings.masterVolume, this.settings.effectsVolume);
 
     if (wantPlayer) {
-      const definitions = await loadWeapons(this.assets, this.matchConfig.weaponIds);
-      this.weaponDefinitions = definitions;
-      this.weapons.load(definitions);
-      this.combat?.setWeapons(definitions);
-      this.characters?.setWeapon(definitions[0] ?? null);
+      const arsenal = await loadArsenal(this.assets);
+      this.weaponDefinitions = arsenal;
+      this.weapons.registerCatalog(arsenal);
+      let equipped = await loadWeapons(this.assets, this.matchConfig.weaponIds);
+      if (this.session.type === "shooting-range") {
+        const range = await loadShootingRange(this.assets);
+        equipped = await loadWeapons(this.assets, range.startingLoadout);
+        this.weaponPickups.clear();
+        for (const rack of range.racks) {
+          const definition = arsenal.find((entry) => entry.id === rack.weaponId);
+          if (!definition) {
+            continue;
+          }
+          this.weaponPickups.spawn(
+            { x: rack.position[0], y: rack.position[1], z: rack.position[2] },
+            {
+              definitionId: rack.weaponId,
+              magazine: rack.magazine ?? definition.magazineSize,
+              reserve: rack.reserve ?? definition.reserveAmmo,
+            },
+          );
+        }
+        this.combat?.loadPracticeLayout("shooting-range", spawn.position, spawn.yaw);
+      }
+      this.weapons.load(equipped);
+      this.combat?.setWeapons(arsenal);
+      this.characters?.setWeapon(equipped[0] ?? null);
       if (this.builtMap?.navmesh && this.physics && this.combat && botCount > 0) {
         this.ai.start({
           combat: this.combat,
           physics: this.physics,
           navmesh: this.builtMap.navmesh,
           spawns: this.builtMap.spawns,
-          weapons: definitions,
+          weapons: arsenal,
           difficulty: botDifficulty,
           count: botCount,
           kind: this.matchConfig.kind,
@@ -555,11 +597,11 @@ export class Game {
       }
       this.seedSessionMode();
       this.ai.setFrozen(!this.scenario);
-      this.weapons.onSound((kind) => {
-        this.audio.playWeapon(kind);
+      this.weapons.onSound((kind, audio) => {
+        this.audio.playWeaponSound(audio, kind);
       });
       this.weapons.onShot((event) => {
-        this.viewmodel?.notifyFire();
+        this.viewmodel?.notifyFire(event.melee);
         this.characters?.notifyLocalWeapon(true, false);
         const camera = this.fpCamera?.camera;
         if (!camera || !this.effects) {
@@ -654,6 +696,7 @@ export class Game {
         };
     this.walking = intent.walk;
     const alive = this.combat?.localAlive() ?? true;
+    this.player.setSpeedScale(this.weapons.movementMultiplier());
     this.player.tick(alive && live ? intent : { ...intent, forward: 0, strafe: 0, jump: false }, this.fpCamera.yaw);
     const tickDt = 1 / ENGINE_CONFIG.tickRate;
     const weaponIntent = this.input.consumeWeaponIntent();
@@ -676,9 +719,11 @@ export class Game {
       this.fpCamera.yaw = respawn.yaw;
       this.fpCamera.pitch = 0;
     }
+    const activeWeaponIntent =
+      playing && (this.combat?.localAlive() ?? true) ? weaponIntent : EMPTY_WEAPON_INTENT;
     this.weapons.tick(
       tickDt,
-      playing && (this.combat?.localAlive() ?? true) ? weaponIntent : EMPTY_WEAPON_INTENT,
+      activeWeaponIntent,
       snapshot,
       {
         x: snapshot.position.x,
@@ -689,6 +734,18 @@ export class Game {
       this.player.collider,
       this.walking,
     );
+    if (playing && activeWeaponIntent.dropPressed) {
+      const dropped = this.weapons.dropActiveWeapon();
+      if (dropped) {
+        this.weaponPickups.spawn(snapshot.position, dropped);
+      }
+    }
+    if (playing && this.input.interactHeld()) {
+      const pickup = this.weaponPickups.tryPickup(snapshot.position);
+      if (pickup) {
+        this.weapons.pickupWeapon(pickup.definitionId, pickup.magazine, pickup.reserve);
+      }
+    }
     this.syncViewmodelWeapon();
     this.ai.update(tickDt);
     this.losRaysTotal += this.ai.losRays;
@@ -759,6 +816,9 @@ export class Game {
     if (death) {
       this.fpCamera.setDeathView(death.position, death.yaw);
     } else {
+      const worldFov =
+        view.definition && view.aiming ? aimFov(view.definition, this.settings.fov) : this.settings.fov;
+      this.fpCamera.setFov(worldFov);
       this.fpCamera.sync(
         snapshot.position,
         snapshot.eyeHeight,
@@ -910,6 +970,9 @@ export class Game {
   }
 
   private sessionLive(): boolean {
+    if (this.session.type === "shooting-range") {
+      return true;
+    }
     return this.deathmatch?.live ?? this.round?.live ?? false;
   }
 

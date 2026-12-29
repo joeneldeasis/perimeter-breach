@@ -10,6 +10,8 @@ export type BindingAction =
   | "interact"
   | "primary"
   | "secondary"
+  | "melee"
+  | "drop"
   | "scoreboard"
   | "pause"
   | "buy";
@@ -28,6 +30,8 @@ export const DEFAULT_KEY_BINDINGS: KeyBindings = {
   interact: "KeyE",
   primary: "Digit1",
   secondary: "Digit2",
+  melee: "Digit3",
+  drop: "KeyG",
   scoreboard: "Tab",
   pause: "Escape",
   buy: "KeyB",
@@ -45,6 +49,8 @@ export const BINDING_LABELS: Record<BindingAction, string> = {
   interact: "Use / plant / defuse",
   primary: "Primary weapon",
   secondary: "Secondary weapon",
+  melee: "Melee",
+  drop: "Drop weapon",
   scoreboard: "Scoreboard",
   pause: "Pause menu",
   buy: "Buy menu",

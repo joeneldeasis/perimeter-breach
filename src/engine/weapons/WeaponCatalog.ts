@@ -21,3 +21,22 @@ export async function loadWeapons(assets: AssetManager, ids: string[]): Promise<
   }
   return definitions;
 }
+
+interface ArsenalFile {
+  weapons: string[];
+}
+
+export async function loadArsenal(assets: AssetManager): Promise<WeaponDefinition[]> {
+  const arsenal = await assets.loadJson<ArsenalFile>("/weapons/arsenal.json");
+  return loadWeapons(assets, arsenal.weapons);
+}
+
+export interface ShootingRangeFile {
+  mapId: string;
+  startingLoadout: string[];
+  racks: Array<{ weaponId: string; position: [number, number, number]; magazine?: number; reserve?: number }>;
+}
+
+export async function loadShootingRange(assets: AssetManager): Promise<ShootingRangeFile> {
+  return assets.loadJson<ShootingRangeFile>("/weapons/shooting-range.json");
+}

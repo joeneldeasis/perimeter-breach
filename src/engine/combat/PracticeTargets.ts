@@ -13,6 +13,61 @@ export interface PracticeTargetDef {
   speed: number;
 }
 
+export function shootingRangeTargetsForSpawn(spawn: Vec3, yaw: number): PracticeTargetDef[] {
+  const forwardX = -Math.sin(yaw);
+  const forwardZ = -Math.cos(yaw);
+  const rightX = Math.cos(yaw);
+  const rightZ = -Math.sin(yaw);
+  const place = (forward: number, right: number): Vec3 => ({
+    x: spawn.x + forwardX * forward + rightX * right,
+    y: spawn.y,
+    z: spawn.z + forwardZ * forward + rightZ * right,
+  });
+
+  return [
+    {
+      id: "range-near",
+      name: "Lane Popper",
+      motion: "stationary",
+      team: "defend",
+      origin: place(7.5, -1.4),
+      yaw: yaw + Math.PI,
+      amplitude: 0,
+      speed: 0,
+    },
+    {
+      id: "range-mid",
+      name: "Lane Mid",
+      motion: "moving",
+      team: "defend",
+      origin: place(12.5, 0.6),
+      yaw: yaw + Math.PI,
+      amplitude: 1.2,
+      speed: 1.05,
+    },
+    {
+      id: "range-far",
+      name: "Lane Far",
+      motion: "stationary",
+      team: "defend",
+      origin: place(18.5, -0.4),
+      yaw: yaw + Math.PI,
+      amplitude: 0,
+      speed: 0,
+    },
+    {
+      id: "range-sentry",
+      name: "Lane Sentry",
+      motion: "sentry",
+      team: "defend",
+      origin: place(15.0, 2.4),
+      yaw: yaw + Math.PI,
+      amplitude: 0,
+      speed: 0,
+    },
+  ];
+}
+
 export function practiceTargetsForSpawn(spawn: Vec3, yaw: number): PracticeTargetDef[] {
   const forwardX = -Math.sin(yaw);
   const forwardZ = -Math.cos(yaw);

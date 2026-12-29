@@ -1,0 +1,55 @@
+{
+  "id": "sting",
+  "name": "Sting",
+  "category": "submachine_gun",
+  "slot": 1,
+  "kind": "smg",
+  "fireMode": "auto",
+  "magazineSize": 32,
+  "reserveAmmo": 128,
+  "fireRateRpm": 820,
+  "reloadSeconds": 2.05,
+  "equipSeconds": 0.66,
+  "range": 68,
+  "damage": 22,
+  "combat": {
+    "base": 22,
+    "armorPenetration": 0.42,
+    "falloffStart": 14,
+    "falloffEnd": 42,
+    "minFalloff": 0.45,
+    "zones": { "head": 3.2, "torso": 1, "arm": 0.78, "leg": 0.7 }
+  },
+  "spread": {
+    "base": 0.0095,
+    "crouch": 0.005,
+    "walk": 0.012,
+    "move": 0.028,
+    "air": 0.052
+  },
+  "recoil": {
+    "pitch": 0.018,
+    "yaw": 0.016,
+    "recovery": 9.4
+  },
+  "sway": {
+    "amount": 0.02,
+    "recovery": 8.2
+  },
+  "viewmodel": {
+    "fov": 57,
+    "scale": 0.96
+  },
+  "movement": {
+    "speedMultiplier": 0.96,
+    "aimSpeedMultiplier": 0.72
+  },
+  "audio": {
+    "profile": "smg",
+    "fireToneHz": 168,
+    "fireNoiseGain": 0.52
+  },
+  "animation": {
+    "profile": "rifle"
+  }
+}

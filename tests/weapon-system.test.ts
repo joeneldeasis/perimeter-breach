@@ -28,6 +28,8 @@ const idleIntent = {
   fireHeld: false,
   firePressed: false,
   reloadPressed: false,
+  aimHeld: false,
+  dropPressed: false,
   slot: null,
 };
 
@@ -42,7 +44,8 @@ describe("weapon definitions", () => {
     expect(kestrel.magazineSize).toBe(7);
     expect(kestrel.reserveAmmo).toBe(35);
     expect(needle.slot).toBe(2);
-    expect(needle.magazineSize).toBe(12);
+    expect(needle.magazineSize).toBe(8);
+    expect(needle.category).toBe("heavy_pistol");
   });
 
   it("rejects incomplete weapon data", () => {
@@ -155,7 +158,26 @@ describe("weapon runtime", () => {
     weapons.load([kestrel, needle]);
     weapons.tick(1 / 64, { ...idleIntent, slot: 2 }, standing, { x: 0, y: 1.64, z: 0 }, physics);
     expect(weapons.getActiveWeaponId()).toBe("needle");
-    expect(weapons.hud()).toMatchObject({ name: "Needle", magazine: 12, reserve: 48 });
+    expect(weapons.hud()).toMatchObject({ name: "Needle", magazine: 8, reserve: 32 });
     physics.dispose();
+  });
+});
+
+describe("arsenal definitions", () => {
+  it("loads all eight weapon categories from data files", () => {
+    const arsenal = JSON.parse(readFileSync("public/weapons/arsenal.json", "utf8")) as { weapons: string[] };
+    expect(arsenal.weapons).toHaveLength(8);
+    const vanguard = parseWeaponDefinition(
+      JSON.parse(readFileSync("public/weapons/vanguard.json", "utf8")),
+    );
+    const breachlock = parseWeaponDefinition(
+      JSON.parse(readFileSync("public/weapons/breachlock.json", "utf8")),
+    );
+    const cleaver = parseWeaponDefinition(JSON.parse(readFileSync("public/weapons/cleaver.json", "utf8")));
+    expect(vanguard.fireMode).toBe("auto");
+    expect(vanguard.category).toBe("assault_rifle");
+    expect(breachlock.shotgun?.pellets).toBeGreaterThan(1);
+    expect(cleaver.fireMode).toBe("melee");
+    expect(cleaver.melee?.range).toBeGreaterThan(1);
   });
 });

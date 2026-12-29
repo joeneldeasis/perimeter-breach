@@ -1,18 +1,19 @@
 {
   "id": "needle",
   "name": "Needle",
+  "category": "heavy_pistol",
   "slot": 2,
   "kind": "pistol",
   "fireMode": "semi",
-  "magazineSize": 12,
-  "reserveAmmo": 48,
-  "fireRateRpm": 360,
-  "reloadSeconds": 1.85,
-  "equipSeconds": 0.48,
-  "range": 70,
-  "damage": 28,
+  "magazineSize": 8,
+  "reserveAmmo": 32,
+  "fireRateRpm": 220,
+  "reloadSeconds": 2.4,
+  "equipSeconds": 0.58,
+  "range": 82,
+  "damage": 64,
   "combat": {
-    "base": 28,
+    "base": 64,
     "armorPenetration": 0.58,
     "falloffStart": 12,
     "falloffEnd": 40,
@@ -37,6 +38,18 @@
   },
   "viewmodel": {
     "fov": 58,
-    "scale": 0.92
+    "scale": 1.05
+  },
+  "movement": {
+    "speedMultiplier": 0.98,
+    "aimSpeedMultiplier": 0.82
+  },
+  "audio": {
+    "profile": "heavy_pistol",
+    "fireToneHz": 118,
+    "fireNoiseGain": 0.58
+  },
+  "animation": {
+    "profile": "pistol"
   }
 }

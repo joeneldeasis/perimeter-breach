@@ -1,6 +1,7 @@
 {
   "id": "kestrel",
   "name": "Kestrel",
+  "category": "standard_pistol",
   "slot": 1,
   "kind": "pistol",
   "fireMode": "semi",
@@ -38,5 +39,17 @@
   "viewmodel": {
     "fov": 58,
     "scale": 1
+  },
+  "movement": {
+    "speedMultiplier": 1,
+    "aimSpeedMultiplier": 0.85
+  },
+  "audio": {
+    "profile": "pistol",
+    "fireToneHz": 150,
+    "fireNoiseGain": 0.48
+  },
+  "animation": {
+    "profile": "pistol"
   }
 }

@@ -164,6 +164,8 @@ export const DEFAULT_SETTINGS: GameSettings = {
     interact: "KeyE",
     primary: "Digit1",
     secondary: "Digit2",
+    melee: "Digit3",
+    drop: "KeyG",
     scoreboard: "Tab",
     pause: "Escape",
     buy: "KeyB",

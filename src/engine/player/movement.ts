@@ -113,9 +113,10 @@ export function integrateMovement(
   intent: MoveIntent,
   yaw: number,
   dt: number,
+  speedScale = 1,
 ): boolean {
   const wish = wishDirection(intent, yaw);
-  const wishSpeed = wishSpeedFor(intent, state.stance) * wish.length;
+  const wishSpeed = wishSpeedFor(intent, state.stance) * wish.length * Math.max(0.25, speedScale);
 
   applyFriction(state.velocity, dt, state.grounded);
 

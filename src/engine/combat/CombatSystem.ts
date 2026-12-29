@@ -18,6 +18,7 @@ import type { WeaponDefinition } from "../weapons/WeaponDefinition";
 import {
   movingTargetPosition,
   practiceTargetsForSpawn,
+  shootingRangeTargetsForSpawn,
   type PracticeTargetDef,
 } from "./PracticeTargets";
 
@@ -100,6 +101,29 @@ export class CombatSystem {
     this.targets.clear();
     this.targetDefs.clear();
     this.targetRespawn.clear();
+  }
+
+  loadPracticeLayout(layout: "default" | "shooting-range", spawn: Vec3, yaw: number): void {
+    if (this.mode !== "practice") {
+      return;
+    }
+    this.clearTargets();
+    const defs =
+      layout === "shooting-range"
+        ? shootingRangeTargetsForSpawn(spawn, yaw)
+        : practiceTargetsForSpawn(spawn, yaw);
+    for (const def of defs) {
+      this.targetDefs.set(def.id, def);
+      this.targets.set(
+        def.id,
+        createCombatant({
+          id: def.id,
+          name: def.name,
+          team: def.team,
+          pose: { position: def.origin, yaw: def.yaw, stance: "stand" },
+        }),
+      );
+    }
   }
 
   resetLocal(): void {

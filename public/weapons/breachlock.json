@@ -1,0 +1,59 @@
+{
+  "id": "breachlock",
+  "name": "Breachlock",
+  "category": "shotgun",
+  "slot": 1,
+  "kind": "shotgun",
+  "fireMode": "semi",
+  "magazineSize": 7,
+  "reserveAmmo": 28,
+  "fireRateRpm": 88,
+  "reloadSeconds": 3.1,
+  "equipSeconds": 0.84,
+  "range": 42,
+  "damage": 14,
+  "shotgun": {
+    "pellets": 9,
+    "spread": 0.038
+  },
+  "combat": {
+    "base": 14,
+    "armorPenetration": 0.35,
+    "falloffStart": 8,
+    "falloffEnd": 22,
+    "minFalloff": 0.35,
+    "zones": { "head": 2.2, "torso": 1, "arm": 0.75, "leg": 0.68 }
+  },
+  "spread": {
+    "base": 0.012,
+    "crouch": 0.008,
+    "walk": 0.015,
+    "move": 0.032,
+    "air": 0.06
+  },
+  "recoil": {
+    "pitch": 0.078,
+    "yaw": 0.022,
+    "recovery": 6.2
+  },
+  "sway": {
+    "amount": 0.022,
+    "recovery": 7.5
+  },
+  "viewmodel": {
+    "fov": 55,
+    "scale": 1.12
+  },
+  "movement": {
+    "speedMultiplier": 0.86,
+    "aimSpeedMultiplier": 0.58
+  },
+  "audio": {
+    "profile": "shotgun",
+    "fireToneHz": 96,
+    "fireNoiseGain": 0.72
+  },
+  "animation": {
+    "profile": "shotgun"
+  }
+}

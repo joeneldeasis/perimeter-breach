@@ -1,0 +1,60 @@
+{
+  "id": "vanguard",
+  "name": "Vanguard",
+  "category": "assault_rifle",
+  "slot": 1,
+  "kind": "rifle",
+  "fireMode": "auto",
+  "magazineSize": 30,
+  "reserveAmmo": 120,
+  "fireRateRpm": 666,
+  "reloadSeconds": 2.65,
+  "equipSeconds": 0.78,
+  "range": 120,
+  "damage": 34,
+  "combat": {
+    "base": 34,
+    "armorPenetration": 0.68,
+    "falloffStart": 28,
+    "falloffEnd": 85,
+    "minFalloff": 0.58,
+    "zones": { "head": 3.8, "torso": 1, "arm": 0.82, "leg": 0.74 }
+  },
+  "spread": {
+    "base": 0.0075,
+    "crouch": 0.0042,
+    "walk": 0.011,
+    "move": 0.024,
+    "air": 0.048
+  },
+  "recoil": {
+    "pitch": 0.028,
+    "yaw": 0.014,
+    "recovery": 8.2
+  },
+  "sway": {
+    "amount": 0.018,
+    "recovery": 8.5
+  },
+  "viewmodel": {
+    "fov": 56,
+    "scale": 1.08
+  },
+  "movement": {
+    "speedMultiplier": 0.9,
+    "aimSpeedMultiplier": 0.62
+  },
+  "aim": {
+    "enabled": true,
+    "fov": 48,
+    "spreadMultiplier": 0.42
+  },
+  "audio": {
+    "profile": "rifle",
+    "fireToneHz": 128,
+    "fireNoiseGain": 0.62
+  },
+  "animation": {
+    "profile": "rifle"
+  }
+}

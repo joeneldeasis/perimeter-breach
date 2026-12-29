@@ -1,0 +1,59 @@
+{
+  "id": "cleaver",
+  "name": "Cleaver",
+  "category": "melee",
+  "slot": 3,
+  "kind": "melee",
+  "fireMode": "melee",
+  "magazineSize": 1,
+  "reserveAmmo": 0,
+  "fireRateRpm": 110,
+  "reloadSeconds": 0.2,
+  "equipSeconds": 0.35,
+  "range": 2.1,
+  "damage": 78,
+  "melee": {
+    "range": 2.35,
+    "damage": 78
+  },
+  "combat": {
+    "base": 78,
+    "armorPenetration": 0.25,
+    "falloffStart": 1,
+    "falloffEnd": 2,
+    "minFalloff": 1,
+    "zones": { "head": 2.5, "torso": 1, "arm": 0.9, "leg": 0.88 }
+  },
+  "spread": {
+    "base": 0,
+    "crouch": 0,
+    "walk": 0,
+    "move": 0,
+    "air": 0
+  },
+  "recoil": {
+    "pitch": 0.012,
+    "yaw": 0.004,
+    "recovery": 12
+  },
+  "sway": {
+    "amount": 0.008,
+    "recovery": 11
+  },
+  "viewmodel": {
+    "fov": 60,
+    "scale": 0.85
+  },
+  "movement": {
+    "speedMultiplier": 1.02,
+    "aimSpeedMultiplier": 1
+  },
+  "audio": {
+    "profile": "melee",
+    "fireToneHz": 88,
+    "fireNoiseGain": 0.35
+  },
+  "animation": {
+    "profile": "melee"
+  }
+}

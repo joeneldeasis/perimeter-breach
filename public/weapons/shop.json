@@ -1,4 +1,10 @@
 {
   "kestrel": 0,
-  "needle": 450
+  "needle": 450,
+  "vanguard": 2700,
+  "boreal": 2400,
+  "sting": 1950,
+  "breachlock": 1600,
+  "longwatch": 4750,
+  "cleaver": 250
 }

@@ -14,7 +14,7 @@ Breachline is an original browser tactical FPS inspired by classic Counter-Strik
 - Do not rewrite working modules without a clear reason.
 - Do not duplicate systems already delivered in Phases 8.1–8.8 (production assets, rendering pipeline, character LODs, Foundry map, deathmatch mode, graphics presets, asset verification, or visual acceptance workflow).
 
-Current completed work: **Phase 8.8 — Visual Quality Acceptance Testing**. **Phase 9 — Production-quality game interface** is the active phase unless the user directs otherwise. Offline round and deathmatch gameplay remain under Play / Offline match. See `DEVELOPMENT.md`, `VISUAL_OVERHAUL.md`, `ASSET_LICENSES.md`, and `PERFORMANCE.md`.
+Current completed work: **Phase 10 — Expanded weapon arsenal**. Phase 9 covers the production game interface and offline round/deathmatch modes. Use **Offline match → Shooting range** to balance all eight data-driven weapons. See `DEVELOPMENT.md`, `public/weapons/`, `VISUAL_OVERHAUL.md`, `ASSET_LICENSES.md`, and `PERFORMANCE.md`.
 
 ## Permanent visual quality standards (Phases 8.1–8.8)
 

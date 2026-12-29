@@ -6,23 +6,27 @@ export interface AccuracyState {
   grounded: boolean;
   stance: Stance;
   walking: boolean;
+  aiming?: boolean;
 }
 
 export function currentSpread(definition: WeaponDefinition, state: AccuracyState): number {
   const spread = definition.spread;
+  let value: number;
   if (!state.grounded) {
-    return spread.air;
+    value = spread.air;
+  } else if (state.stance === "crouch") {
+    value = state.speed > 0.4 ? spread.crouch * 1.35 : spread.crouch;
+  } else if (state.walking) {
+    value = spread.walk;
+  } else if (state.speed > 1.2) {
+    value = spread.move;
+  } else {
+    value = spread.base;
   }
-  if (state.stance === "crouch") {
-    return state.speed > 0.4 ? spread.crouch * 1.35 : spread.crouch;
+  if (state.aiming && definition.aim?.enabled) {
+    value *= definition.aim.spreadMultiplier;
   }
-  if (state.walking) {
-    return spread.walk;
-  }
-  if (state.speed > 1.2) {
-    return spread.move;
-  }
-  return spread.base;
+  return value;
 }
 
 export function applySpread(

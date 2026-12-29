@@ -65,8 +65,19 @@ export class Viewmodel {
   }
 
   attachPistol(model: WeaponModel): void {
-    this.models.set("kestrel", model);
-    this.models.set("needle", model);
+    const pistolIds = [
+      "kestrel",
+      "needle",
+      "vanguard",
+      "boreal",
+      "sting",
+      "breachlock",
+      "longwatch",
+      "cleaver",
+    ];
+    for (const id of pistolIds) {
+      this.models.set(id, model);
+    }
   }
 
   setAspect(aspect: number): void {
@@ -87,14 +98,25 @@ export class Viewmodel {
     this.magazineRest.copy(model.magazine.position);
     this.camera.fov = definition.viewmodel.fov;
     this.camera.updateProjectionMatrix();
-    model.root.scale.setScalar(definition.viewmodel.scale * 1.28);
+    const profileScale =
+      definition.animation.profile === "rifle" || definition.animation.profile === "sniper"
+        ? 1.42
+        : definition.animation.profile === "shotgun"
+          ? 1.24
+          : definition.animation.profile === "melee"
+            ? 0.72
+            : 1.28;
+    model.root.scale.setScalar(definition.viewmodel.scale * profileScale);
+    model.root.visible = definition.animation.profile !== "melee";
     this.attachActiveToHand();
   }
 
-  notifyFire(): void {
-    this.fireKick = 1;
-    this.flashLife = 0.05;
-    this.ejectShell();
+  notifyFire(melee = false): void {
+    this.fireKick = melee ? 0.55 : 1;
+    this.flashLife = melee ? 0 : 0.05;
+    if (!melee) {
+      this.ejectShell();
+    }
   }
 
   update(

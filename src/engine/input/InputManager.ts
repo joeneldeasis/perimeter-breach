@@ -12,6 +12,8 @@ export class InputManager {
   private fireHeld = false;
   private firePressed = false;
   private reloadPressed = false;
+  private dropPressed = false;
+  private aimHeld = false;
   private slotPressed: number | null = null;
   private canvas: HTMLCanvasElement | null = null;
   private locked = false;
@@ -42,6 +44,8 @@ export class InputManager {
     this.fireHeld = false;
     this.firePressed = false;
     this.reloadPressed = false;
+    this.dropPressed = false;
+    this.aimHeld = false;
     this.slotPressed = null;
   }
 
@@ -105,16 +109,21 @@ export class InputManager {
     fireHeld: boolean;
     firePressed: boolean;
     reloadPressed: boolean;
+    aimHeld: boolean;
+    dropPressed: boolean;
     slot: number | null;
   } {
     const intent = {
       fireHeld: this.fireHeld,
       firePressed: this.firePressed,
       reloadPressed: this.reloadPressed,
+      aimHeld: this.aimHeld,
+      dropPressed: this.dropPressed,
       slot: this.slotPressed,
     };
     this.firePressed = false;
     this.reloadPressed = false;
+    this.dropPressed = false;
     this.slotPressed = null;
     return intent;
   }
@@ -143,6 +152,12 @@ export class InputManager {
     if (event.code === b.secondary && !event.repeat) {
       this.slotPressed = 2;
     }
+    if (event.code === b.melee && !event.repeat) {
+      this.slotPressed = 3;
+    }
+    if (event.code === b.drop && !event.repeat) {
+      this.dropPressed = true;
+    }
     this.keys.add(event.code);
   };
 
@@ -169,15 +184,24 @@ export class InputManager {
 
   private readonly onCanvasMouseDown = (event: MouseEvent): void => {
     this.requestLock();
-    if (event.button === 0 && this.pointerLocked) {
+    if (!this.pointerLocked) {
+      return;
+    }
+    if (event.button === 0) {
       this.fireHeld = true;
       this.firePressed = true;
+    }
+    if (event.button === 2) {
+      this.aimHeld = true;
     }
   };
 
   private readonly onMouseUp = (event: MouseEvent): void => {
     if (event.button === 0) {
       this.fireHeld = false;
+    }
+    if (event.button === 2) {
+      this.aimHeld = false;
     }
   };
 }

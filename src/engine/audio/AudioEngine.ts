@@ -1,3 +1,6 @@
+import type { WeaponAudioConfig } from "../weapons/WeaponDefinition";
+import type { WeaponSoundKind } from "../weapons/WeaponSystem";
+
 /**
  * Browser audio foundation. Unlocks an AudioContext after a user gesture
  * and owns master gain. Weapon shots and reloads use short synthesized
@@ -58,18 +61,33 @@ export class AudioEngine {
   }
 
   playWeapon(kind: "fire" | "reload" | "dry" | "switch"): void {
+    this.playWeaponSound(null, kind);
+  }
+
+  playWeaponSound(audio: WeaponAudioConfig | null, kind: WeaponSoundKind): void {
     if (!this.context || !this.master || this.context.state !== "running") {
       return;
     }
+    const profile = audio?.profile ?? "pistol";
+    const toneHz = audio?.fireToneHz ?? 140;
+    const noiseGain = audio?.fireNoiseGain ?? 0.5;
     if (kind === "fire") {
-      this.noiseBurst(0.09, 0.55, 900);
-      this.tone(140, 0.08, 0.28);
+      const cutoff =
+        profile === "sniper" ? 520 : profile === "shotgun" ? 640 : profile === "smg" ? 1100 : 900;
+      this.noiseBurst(profile === "shotgun" ? 0.12 : 0.09, noiseGain, cutoff);
+      this.tone(toneHz, profile === "sniper" ? 0.1 : 0.08, profile === "heavy_pistol" ? 0.32 : 0.26);
+      return;
+    }
+    if (kind === "melee") {
+      this.noiseBurst(0.05, 0.35, 400);
+      this.tone(90, 0.06, 0.2);
       return;
     }
     if (kind === "reload") {
-      this.tone(420, 0.04, 0.12);
-      window.setTimeout(() => this.tone(280, 0.05, 0.1), 180);
-      window.setTimeout(() => this.tone(520, 0.04, 0.12), 420);
+      const pitch = profile === "shotgun" ? 360 : profile === "rifle" || profile === "carbine" ? 480 : 420;
+      this.tone(pitch, 0.04, 0.12);
+      window.setTimeout(() => this.tone(pitch * 0.66, 0.05, 0.1), 180);
+      window.setTimeout(() => this.tone(pitch * 1.2, 0.04, 0.12), profile === "shotgun" ? 520 : 420);
       return;
     }
     if (kind === "dry") {

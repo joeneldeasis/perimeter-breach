@@ -24,6 +24,7 @@ export class PlayerController {
   private jumpLocked = false;
   private walking = false;
   private headBobEnabled = true;
+  private speedScale = 1;
 
   constructor(physics: PhysicsWorld, spawn: Vec3) {
     this.physics = physics;
@@ -62,6 +63,10 @@ export class PlayerController {
     this.headBobEnabled = enabled;
   }
 
+  setSpeedScale(scale: number): void {
+    this.speedScale = Math.max(0.25, Math.min(1.25, scale));
+  }
+
   onFootstep(listener: (event: FootstepEvent) => void): () => void {
     return this.footsteps.onFootstep(listener);
   }
@@ -79,7 +84,7 @@ export class PlayerController {
 
     this.updateStance(intent.crouch);
     const gatedIntent = { ...intent, jump: intent.jump && !this.jumpLocked };
-    const jumped = integrateMovement(this.moveState, gatedIntent, yaw, TICK_DT);
+    const jumped = integrateMovement(this.moveState, gatedIntent, yaw, TICK_DT, this.speedScale);
     if (jumped) {
       this.jumpLocked = true;
     }

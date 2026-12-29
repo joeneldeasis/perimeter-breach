@@ -196,6 +196,13 @@ Multiplayer and the Howler mix are still inactive.
 - Tab scoreboard, pause menu, match results, and tabbed settings (graphics, audio, mouse, key bindings, gameplay)
 - Settings persisted in `localStorage` (`breachline.settings.v1`); HUD still driven by the 10 Hz engine snapshot (React does not run the sim loop)
 
+## Completed in Phase 10
+
+- Eight original weapons in `public/weapons/arsenal.json` (standard/heavy pistol, assault rifle, carbine, SMG, shotgun, sniper, melee)
+- Extended `WeaponDefinition` / `WeaponSystem`: auto, burst, shotgun pellets, melee, ADS spread and FOV, movement speed penalties, per-weapon audio profiles, viewmodel animation profiles
+- Weapon drop (**G**), pickup (**E** near racks), and slot-based inventory without rewriting the hitscan framework
+- **Shooting range** session on Movement Range with lane targets and weapon racks (`public/weapons/shooting-range.json`)
+
 ## Known issues
 
 - Sirocco remains a textured architectural blockout for layout and sites; props dress the space but it is not Foundry-tier modular art.
@@ -230,14 +237,17 @@ Visual overhaul Phases 8.1–8.8 are complete. Reconcile the original gameplay r
 | --- | --- | --- |
 | 1–7 | Done | Engine, movement, maps pipeline, weapons, combat, characters, AI |
 | 8 | Done | Deathmatch, Foundry, rendering, characters, visual acceptance |
-| **9** | **Active** | Round game: buy/loadout, Relay charge objective, round timer, win conditions on Sirocco |
-| 10 | Planned | Authoritative multiplayer: Colyseus, prediction, interpolation, lag compensation |
-| 11 | Planned | Audio and presentation: Howler mix, footsteps, original weapon sounds; **do not** regress Phase 8 PBR art |
-| 12 | Planned | Content and performance: more production maps, settings polish, iGPU budgets |
+| 9 | Done | Production UI, round game, buy/loadout, Relay objective on Sirocco |
+| **10** | **Done** | Eight weapon categories in `public/weapons/`, extended `WeaponSystem` (semi/auto/burst/shotgun pellets/melee/ADS/recoil/move penalties), drop-pickup inventory, Movement Range shooting lane |
+| 11 | Planned | Authoritative multiplayer: Colyseus, prediction, interpolation, lag compensation |
+| 12 | Planned | Audio and presentation: Howler mix, footsteps, per-weapon samples; **do not** regress Phase 8 PBR art |
+| 13 | Planned | Content and performance: more production maps, settings polish, iGPU budgets |
 
 Phase 11 no longer implies a separate “visual reconstruction” pass — presentation upgrades must respect `AGENTS.md`. `VISUAL_RECONSTRUCTION.md` is historical context for what shipped in Phase 8.
 
-Do not start Phase 10 automatically.
+Weapon tuning workflow: **Main menu → Offline match → Shooting range** on Movement Range. Rack weapons spawn at the lane; press **E** to pick up, **G** to drop, **1/2/3** for slots, **Mouse 2** to aim down sights on scoped weapons.
+
+Do not start Phase 11 automatically.
 
 ## Verification
 

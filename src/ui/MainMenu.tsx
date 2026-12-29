@@ -15,6 +15,7 @@ interface MainMenuProps {
   onQuickDeathmatch: () => void;
   onOfflineDeathmatch: () => void;
   onOfflineRounds: () => void;
+  onShootingRange: () => void;
   onSettings: () => void;
   loading: boolean;
   error: string | null;
@@ -26,6 +27,7 @@ export function MainMenu({
   onQuickDeathmatch,
   onOfflineDeathmatch,
   onOfflineRounds,
+  onShootingRange,
   onSettings,
   loading,
   error,
@@ -42,7 +44,7 @@ export function MainMenu({
             Precision movement, readable gunplay, and production visuals tuned for competitive offline play.
           </p>
         </div>
-        <p className="text-[10px] uppercase tracking-[0.3em] text-slate-600">Phase 9 interface · v0.1</p>
+        <p className="text-[10px] uppercase tracking-[0.3em] text-slate-600">Phase 10 arsenal · v0.1</p>
       </aside>
 
       <main className="flex flex-1 items-center justify-center p-6 sm:p-10">
@@ -66,6 +68,7 @@ export function MainMenu({
               onBack={() => onView("root")}
               onDeathmatch={onOfflineDeathmatch}
               onRounds={onOfflineRounds}
+              onShootingRange={onShootingRange}
               loading={loading}
             />
           ) : null}
@@ -133,11 +136,13 @@ function OfflineNav({
   onBack,
   onDeathmatch,
   onRounds,
+  onShootingRange,
   loading,
 }: {
   onBack: () => void;
   onDeathmatch: () => void;
   onRounds: () => void;
+  onShootingRange: () => void;
   loading: boolean;
 }) {
   return (
@@ -145,6 +150,7 @@ function OfflineNav({
       <Header title="Offline match" onBack={onBack} />
       <MenuButton primary label="Deathmatch" hint="Foundry" disabled={loading} onClick={onDeathmatch} />
       <MenuButton label="Round game" hint="Sirocco" disabled={loading} onClick={onRounds} />
+      <MenuButton label="Shooting range" hint="Full arsenal" disabled={loading} onClick={onShootingRange} />
     </div>
   );
 }
@@ -168,8 +174,8 @@ function ControlsPanel({ onBack }: { onBack: () => void }) {
     ["Movement", "W A S D"],
     ["Jump / Crouch", "Space / Ctrl"],
     ["Walk", "Shift"],
-    ["Fire / Reload", "Mouse 1 / R"],
-    ["Weapons", "1 / 2"],
+    ["Fire / Aim / Reload", "Mouse 1 / 2 / R"],
+    ["Weapons / Drop", "1 / 2 / 3 · G"],
     ["Scoreboard", "Hold Tab"],
     ["Pause", "Esc"],
     ["Use / Plant", "Hold E"],
