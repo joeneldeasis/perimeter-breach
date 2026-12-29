@@ -31,6 +31,7 @@ export class Viewmodel {
   private swayY = 0;
   private idleTime = 0;
   private fireKick = 0;
+  private slideKick = 0;
   private flashLife = 0;
   private seenReloadSerial = 0;
   private reloadHold = 0;
@@ -117,7 +118,8 @@ export class Viewmodel {
 
   notifyFire(melee = false): void {
     this.fireKick = melee ? 0.55 : 1;
-    this.flashLife = melee ? 0 : 0.05;
+    this.slideKick = melee ? 0.35 : 1;
+    this.flashLife = melee ? 0 : 0.065;
     if (!melee) {
       this.ejectShell();
     }
@@ -137,7 +139,8 @@ export class Viewmodel {
     },
   ): void {
     this.idleTime += dt;
-    this.fireKick = Math.max(0, this.fireKick - dt * 8);
+    this.fireKick = Math.max(0, this.fireKick - dt * 9.5);
+    this.slideKick = Math.max(0, this.slideKick - dt * 16);
     this.flashLife = Math.max(0, this.flashLife - dt);
     this.updateShells(dt);
 
@@ -171,7 +174,7 @@ export class Viewmodel {
       GRIP_ROTATION.z + reloadTilt * 0.28,
     );
     this.active.slide.position.copy(this.slideRest);
-    this.active.slide.position.x += this.fireKick * 0.028;
+    this.active.slide.position.x -= this.slideKick * 0.042 + this.fireKick * 0.022;
     this.active.magazine.position.copy(this.magazineRest);
     this.active.magazine.position.y -= reloadTilt * 0.22;
     this.active.magazine.position.x += reloadTilt * 0.04;

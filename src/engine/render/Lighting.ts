@@ -30,7 +30,11 @@ export function createLighting(quality: QualityLevel, config?: MapLightingConfig
 
   const sun = new THREE.DirectionalLight(
     config?.sunColor ?? 0xfff1d6,
-    quality === "low" ? (config?.sunIntensity ?? 1.55) * 0.92 : (config?.sunIntensity ?? 1.85),
+    quality === "low"
+      ? (config?.sunIntensity ?? 1.55) * 0.92
+      : quality === "ultra"
+        ? (config?.sunIntensity ?? 1.85) * 1.04
+        : (config?.sunIntensity ?? 1.85),
   );
   const sunPosition = config?.sunPosition ?? [18, 28, 10];
   sun.position.set(sunPosition[0], sunPosition[1], sunPosition[2]);

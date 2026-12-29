@@ -159,3 +159,14 @@ These numbers are not Radeon 680M results. The 60 FPS / 680M target was **not** 
 Low and medium bench windows started after boot, but SwiftShader frame times were still several seconds, so a 20 second sample could record zero completed frames. The HUD samples above were taken from the same sessions that produced the before-and-after screenshots.
 
 On this VM, software rendering skips PMREM, GTAO, and SMAA. Hardware presets keep HDR image-based lighting and the High/Ultra post effects. Medium remains the intended 680M starting preset: production textures and models, 1024 shadows, AgX, fog, and decals, without GTAO or SMAA.
+
+## Phase 14 graphics polish measurement note
+
+Phase 14 adds color grading on all tiers, dynamic resolution scaling (when enabled), configurable render distance, and richer combat VFX. Because post-process cost is quality-gated, re-measure after substantive renderer edits:
+
+```bash
+npm run dev
+BREACHLINE_BENCH_OUT=artifacts/phase14-after.json node scripts/run-benchmarks.mjs
+```
+
+Compare against the prior `artifacts/benchmark-results.json` baseline on the **same machine**. On SwiftShader VMs, expect GTAO/SMAA/bloom to remain disabled; validate High/Ultra on real GPU hardware before treating frame time as production-ready.

@@ -44,6 +44,15 @@ export function sanitizeSettings(input: Partial<GameSettings> | null | undefined
       1,
     ),
     screenEffects: merged.screenEffects !== false,
+    renderDistanceScale: clamp(
+      Number.isFinite(Number(merged.renderDistanceScale))
+        ? Number(merged.renderDistanceScale)
+        : DEFAULT_SETTINGS.renderDistanceScale,
+      0.65,
+      1.35,
+    ),
+    dynamicResolution: merged.dynamicResolution !== false,
+    bloom: merged.bloom !== false,
     keybindings: sanitizeKeyBindings(merged.keybindings),
   };
 }

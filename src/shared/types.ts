@@ -33,6 +33,12 @@ export interface GameSettings {
   flashIntensity: number;
   /** Master toggle for screen-space grenade FX (flash/smoke vignette). */
   screenEffects: boolean;
+  /** Scales preset render distance (fog + camera far). */
+  renderDistanceScale: number;
+  /** Lower render resolution when frame time spikes (quality presets gate min scale). */
+  dynamicResolution: boolean;
+  /** Ultra-only subtle bloom; ignored on lower presets. */
+  bloom: boolean;
   keybindings: KeyBindings;
 }
 
@@ -161,6 +167,9 @@ export const DEFAULT_SETTINGS: GameSettings = {
   hudShowLatency: true,
   flashIntensity: 0.85,
   screenEffects: true,
+  renderDistanceScale: 1,
+  dynamicResolution: true,
+  bloom: true,
   keybindings: {
     forward: "KeyW",
     back: "KeyS",

@@ -1,5 +1,11 @@
 import type { QualityLevel } from "../../shared/types";
 
+export interface ColorGradeSettings {
+  saturation: number;
+  vibrance: number;
+  exposureBias: number;
+}
+
 export interface GraphicsPreset {
   id: QualityLevel;
   pixelRatio: number;
@@ -19,6 +25,18 @@ export interface GraphicsPreset {
   fog: boolean;
   decals: boolean;
   envIntensity: number;
+  /** Perspective camera far plane (meters). */
+  renderDistance: number;
+  /** Exp fog density scaler — higher = thicker haze at distance. */
+  fogDensity: number;
+  dynamicResolution: boolean;
+  dynamicMinScale: number;
+  dynamicTargetFrameMs: number;
+  impactDecals: number;
+  impactParticles: number;
+  muzzleFlare: boolean;
+  colorGrade: ColorGradeSettings;
+  aoMapIntensity: number;
 }
 
 export const GRAPHICS_PRESETS: Record<QualityLevel, GraphicsPreset> = {
@@ -41,6 +59,16 @@ export const GRAPHICS_PRESETS: Record<QualityLevel, GraphicsPreset> = {
     fog: true,
     decals: true,
     envIntensity: 0.85,
+    renderDistance: 140,
+    fogDensity: 0.9,
+    dynamicResolution: true,
+    dynamicMinScale: 0.72,
+    dynamicTargetFrameMs: 18,
+    impactDecals: 24,
+    impactParticles: 0,
+    muzzleFlare: false,
+    colorGrade: { saturation: 0.94, vibrance: 0.04, exposureBias: -0.02 },
+    aoMapIntensity: 0.65,
   },
   medium: {
     id: "medium",
@@ -61,6 +89,16 @@ export const GRAPHICS_PRESETS: Record<QualityLevel, GraphicsPreset> = {
     fog: true,
     decals: true,
     envIntensity: 0.9,
+    renderDistance: 170,
+    fogDensity: 0.78,
+    dynamicResolution: true,
+    dynamicMinScale: 0.78,
+    dynamicTargetFrameMs: 15.5,
+    impactDecals: 48,
+    impactParticles: 6,
+    muzzleFlare: true,
+    colorGrade: { saturation: 1, vibrance: 0.08, exposureBias: 0 },
+    aoMapIntensity: 0.85,
   },
   high: {
     id: "high",
@@ -81,6 +119,16 @@ export const GRAPHICS_PRESETS: Record<QualityLevel, GraphicsPreset> = {
     fog: true,
     decals: true,
     envIntensity: 0.95,
+    renderDistance: 200,
+    fogDensity: 0.68,
+    dynamicResolution: true,
+    dynamicMinScale: 0.82,
+    dynamicTargetFrameMs: 14.5,
+    impactDecals: 72,
+    impactParticles: 10,
+    muzzleFlare: true,
+    colorGrade: { saturation: 1.02, vibrance: 0.1, exposureBias: 0.01 },
+    aoMapIntensity: 1,
   },
   ultra: {
     id: "ultra",
@@ -97,10 +145,20 @@ export const GRAPHICS_PRESETS: Record<QualityLevel, GraphicsPreset> = {
     contactShadows: true,
     antialias: true,
     postAa: "smaa",
-    bloom: 0.06,
+    bloom: 0.045,
     fog: true,
     decals: true,
     envIntensity: 1,
+    renderDistance: 220,
+    fogDensity: 0.62,
+    dynamicResolution: true,
+    dynamicMinScale: 0.85,
+    dynamicTargetFrameMs: 13.8,
+    impactDecals: 96,
+    impactParticles: 14,
+    muzzleFlare: true,
+    colorGrade: { saturation: 1.04, vibrance: 0.12, exposureBias: 0.015 },
+    aoMapIntensity: 1.05,
   },
 };
 

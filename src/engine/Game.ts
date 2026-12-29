@@ -39,6 +39,9 @@ import { createRenderer, resizeRenderer, type RendererHandle } from "./render/cr
 import { applyHdriEnvironment, type HdriEnvironment } from "./render/HdriEnvironment";
 import { detectGraphicsCapabilities, type GraphicsCapabilities } from "./render/GraphicsCapabilities";
 import { graphicsPreset } from "./render/GraphicsPresets";
+import { DynamicResolutionController } from "./render/DynamicResolution";
+import { applyRenderDistance } from "./render/RenderDistance";
+import { applyMapMaterialQuality } from "./render/MaterialQuality";
 import { WorldPipeline } from "./render/WorldPipeline";
 import { applyObjectColorManagement } from "./render/ColorManagement";
 import { setRuntimeAnisotropy, setRuntimeTextureLimit } from "./assets/textureBudget";
@@ -106,6 +109,7 @@ export class Game {
   private scenes: SceneManager | null = null;
   private hdri: HdriEnvironment | null = null;
   private pipeline: WorldPipeline | null = null;
+  private dynamicResolution: DynamicResolutionController | null = null;
   private fpCamera: FirstPersonCamera | null = null;
   private viewmodel: Viewmodel | null = null;
   private effects: WeaponEffects | null = null;
@@ -316,6 +320,21 @@ export class Game {
     this.player?.setHeadBobEnabled(settings.headBob);
     this.combat?.setFriendlyFire(settings.friendlyFire);
     this.ai.setDifficulty(this.matchConfig.botDifficulty);
+    this.dynamicResolution?.setQuality(settings.quality);
+    this.dynamicResolution?.setEnabled(settings.dynamicResolution);
+    this.syncRenderDistance();
+  }
+
+  private syncRenderDistance(): void {
+    if (!this.fpCamera || !this.scenes) {
+      return;
+    }
+    applyRenderDistance(
+      this.fpCamera.camera,
+      this.scenes.scene,
+      graphicsPreset(this.settings.quality),
+      this.settings.renderDistanceScale,
+    );
   }
 
   start(): void {
@@ -539,6 +558,11 @@ export class Game {
     }
 
     const preset = graphicsPreset(this.settings.quality);
+    this.dynamicResolution = new DynamicResolutionController(
+      this.settings.quality,
+      Boolean(this.capabilities?.softwareRenderer),
+      this.settings.dynamicResolution,
+    );
     this.scenes = new SceneManager(this.settings.quality, lighting, this.shadowsEnabled(), preset.fog);
     this.hdri = await applyHdriEnvironment(
       this.scenes.scene,
@@ -549,12 +573,13 @@ export class Game {
     handle.renderer.toneMappingExposure = this.settings.exposure;
     if (this.builtMap) {
       applyObjectColorManagement(this.builtMap.group);
+      applyMapMaterialQuality(this.builtMap.group, preset);
       if (this.builtMap.id === "foundry" && preset.decals) {
         await addFoundryDecals(this.builtMap.group, this.assets);
       }
       this.scenes.add(this.builtMap.group);
     }
-    this.effects = new WeaponEffects(this.scenes.scene);
+    this.effects = await WeaponEffects.create(this.scenes.scene, this.assets, preset);
 
     if (wantPlayer || botCount > 0) {
       this.characters = new CharacterSystem();
@@ -602,6 +627,7 @@ export class Game {
     this.fpCamera = new FirstPersonCamera(aspect, this.settings.fov);
     this.fpCamera.yaw = spawn.yaw;
     this.fpCamera.sync(spawn.position, PLAYER.standEye);
+    this.syncRenderDistance();
 
     if (wantViewmodel) {
       this.viewmodel = new Viewmodel(aspect);
@@ -711,6 +737,7 @@ export class Game {
             y: camera.position.y + direction.y * 0.42 - 0.08,
             z: camera.position.z + direction.z * 0.42,
           },
+          direction,
         );
       });
       this.syncViewmodelWeapon();
@@ -723,6 +750,7 @@ export class Game {
         this.fpCamera.camera,
         graphicsPreset(this.settings.quality),
         Boolean(this.capabilities?.softwareRenderer),
+        { bloomEnabled: this.settings.bloom },
       );
       if (this.capabilities?.softwareRenderer) {
         await this.rendererHandle.renderer.compileAsync(this.scenes.scene, this.fpCamera.camera);
@@ -1047,6 +1075,9 @@ export class Game {
     this.perf.setGpuMs(this.gpuTimer.lastMs);
     this.perf.setAiCounters(this.ai.losRays, this.ai.pathfinds);
     this.perf.endFrame();
+    if (this.dynamicResolution && this.rendererHandle) {
+      this.dynamicResolution.update(this.perf.frameMs, this.rendererHandle, this.canvas);
+    }
 
     this.hudAccum += dt;
     if (this.hudAccum >= 1 / ENGINE_CONFIG.hudHz) {

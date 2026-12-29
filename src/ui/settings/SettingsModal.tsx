@@ -144,6 +144,27 @@ function GraphicsTab({
         checked={settings.shadows}
         onChange={(checked) => onChange({ ...settings, shadows: checked })}
       />
+      <Field label={`Render distance · ${Math.round(settings.renderDistanceScale * 100)}%`}>
+        <input
+          className="w-full"
+          type="range"
+          min={65}
+          max={135}
+          step={5}
+          value={Math.round(settings.renderDistanceScale * 100)}
+          onChange={(e) => onChange({ ...settings, renderDistanceScale: Number(e.target.value) / 100 })}
+        />
+      </Field>
+      <Toggle
+        label="Dynamic resolution (keeps frame time stable)"
+        checked={settings.dynamicResolution}
+        onChange={(checked) => onChange({ ...settings, dynamicResolution: checked })}
+      />
+      <Toggle
+        label="Subtle bloom (Ultra preset only)"
+        checked={settings.bloom}
+        onChange={(checked) => onChange({ ...settings, bloom: checked })}
+      />
       <Toggle
         label="Show detailed performance overlay"
         checked={settings.showPerf}

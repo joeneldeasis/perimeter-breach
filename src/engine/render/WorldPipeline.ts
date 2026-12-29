@@ -1,5 +1,5 @@
 import * as THREE from "three/webgpu";
-import { builtinAOContext, mrt, normalView, pass, screenUV } from "three/tsl";
+import { builtinAOContext, float, mrt, normalView, pass, saturation, screenUV, vec3, vec4, vibrance } from "three/tsl";
 import { ao } from "three/addons/tsl/display/GTAONode.js";
 import { bloom } from "three/addons/tsl/display/BloomNode.js";
 import { smaa } from "three/addons/tsl/display/SMAANode.js";
@@ -14,14 +14,16 @@ export class WorldPipeline {
     camera: THREE.Camera,
     preset: GraphicsPreset,
     softwareRenderer: boolean,
+    options?: { bloomEnabled?: boolean },
   ) {
+    const bloomStrength = options?.bloomEnabled === false ? 0 : preset.bloom;
     const useAo = preset.ao && !softwareRenderer;
     const useSmaa = preset.postAa === "smaa" && !softwareRenderer;
-    const useBloom = preset.bloom > 0 && !softwareRenderer;
-    if (!useAo && !useSmaa && !useBloom) {
-      this.pipeline = null;
-      return;
-    }
+    const useBloom = bloomStrength > 0 && !softwareRenderer;
+    const useGrade =
+      preset.colorGrade.saturation !== 1 ||
+      preset.colorGrade.vibrance > 0 ||
+      preset.colorGrade.exposureBias !== 0;
 
     const scenePass = pass(scene, camera);
     let colorNode: THREE.Node = scenePass;
@@ -38,11 +40,31 @@ export class WorldPipeline {
       scenePass.contextNode = builtinAOContext(aoPass.getTextureNode().sample(screenUV).r);
     }
 
-    if (useBloom) {
-      colorNode = scenePass.add(bloom(scenePass, preset.bloom, 0.28, 0.94));
+    if (useGrade) {
+      const warm = vec3(
+        1 + preset.colorGrade.exposureBias,
+        1 + preset.colorGrade.exposureBias * 0.55,
+        1 - preset.colorGrade.exposureBias * 0.15,
+      );
+      const gradedRgb = vibrance(
+        saturation(scenePass.rgb, float(preset.colorGrade.saturation)),
+        float(preset.colorGrade.vibrance),
+      ).mul(warm);
+      const gradedBase = vec4(gradedRgb, float(1));
+      colorNode = useBloom
+        ? gradedBase.add(bloom(scenePass, bloomStrength, 0.26, 0.92))
+        : gradedBase;
+    } else if (useBloom) {
+      colorNode = scenePass.add(bloom(scenePass, bloomStrength, 0.26, 0.92));
     }
 
-    this.pipeline = new THREE.RenderPipeline(renderer, useSmaa ? smaa(colorNode) : colorNode);
+    const output = useSmaa ? smaa(colorNode) : colorNode;
+    const needsPipeline = useAo || useSmaa || useBloom || useGrade;
+    if (!needsPipeline) {
+      this.pipeline = null;
+      return;
+    }
+    this.pipeline = new THREE.RenderPipeline(renderer, output);
   }
 
   get enabled(): boolean {
