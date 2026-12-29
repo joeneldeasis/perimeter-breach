@@ -40,7 +40,7 @@ import { defaultOwnedWeapons } from "../../../src/shared/round/economy.js";
 import { PhysicsWorld } from "../../../src/engine/physics/PhysicsWorld.js";
 import { length2 } from "../../../src/shared/math.js";
 import type { PlayerSnapshotWire } from "../../../src/shared/net/wire.js";
-import { GameState } from "../schema/BreachlineState.js";
+import { GameState } from "../schema/PerimeterBreachState.js";
 import { createMoveAuthority, eyeHeight, tickMoveAuthority } from "../sim/moveAuthority.js";
 import { loadWeaponCatalog } from "../sim/loadWeapons.js";
 import { ServerWeaponAuthority } from "../sim/ServerWeaponAuthority.js";

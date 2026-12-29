@@ -1,4 +1,4 @@
-# Breachline authoritative server
+# Perimeter Breach authoritative server
 
 Node.js + Colyseus at **64 Hz**: **`deathmatch`** (FFA/TDM) and **`competitive`** (attack/defend rounds on Sirocco). Shared rules live in `../src/shared/round/sim.ts` for the competitive room. Clients send inputs and buy/switch messages only — never positions, damage, or round outcomes.
 
@@ -42,7 +42,7 @@ Rooms start in a **lobby** phase (`lobby:ready`, `lobby:team`, `lobby:config`, `
 
 Wire parsers and policy limits live in `../src/shared/net/`. Room handlers use `ClientSecurityGate` for rate limiting, sequence replay rejection, movement and fire validation, and abuse strikes.
 
-Set `BREACHLINE_ADMIN_TOKEN` to enable moderation HTTP routes:
+Set `PERIMETER_BREACH_ADMIN_TOKEN` to enable moderation HTTP routes:
 
 - `GET /api/admin/security-log`
 - `POST /api/admin/ban-ip` — JSON `{ "ip", "reason?" }`
@@ -52,7 +52,7 @@ See `../SECURITY.md` for the trust model and browser anti-cheat limitations.
 
 ## Production
 
-- Docker: `docker build -f server/Dockerfile -t breachline-game ..` from repo root
+- Docker: `docker build -f server/Dockerfile -t perimeter-breach-game ..` from repo root
 - Env: `cp .env.example .env` in this folder (see `server/.env.example`)
 - Health: `GET /health` (liveness), `GET /ready` (readiness)
 - Logs: JSON lines on stdout (`LOG_LEVEL=debug` optional)

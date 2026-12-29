@@ -4,7 +4,8 @@ import { banIp } from "./ConnectionPolicy.js";
 import { logSecurity, recentSecurityEvents } from "./SecurityLog.js";
 
 function authorized(req: { headers: Record<string, unknown> }): boolean {
-  const secret = process.env.BREACHLINE_ADMIN_TOKEN;
+  const secret =
+    process.env.PERIMETER_BREACH_ADMIN_TOKEN ?? process.env.BREACHLINE_ADMIN_TOKEN;
   if (!secret) {
     return false;
   }

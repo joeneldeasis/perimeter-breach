@@ -1,6 +1,6 @@
 # Multiplayer security (Phase 18)
 
-Breachline multiplayer is designed for **server authority**: clients send **inputs and intent only**. Health, position, ammunition, damage, scores, and economy outcomes are computed on the Colyseus server.
+Perimeter Breach multiplayer is designed for **server authority**: clients send **inputs and intent only**. Health, position, ammunition, damage, scores, and economy outcomes are computed on the Colyseus server.
 
 ## Client → server messages (audited)
 
@@ -23,7 +23,7 @@ Clients **cannot** send health, armor, position, speed, ammo counts, damage, or 
 - **Ammunition** — `ServerWeaponAuthority` / `WeaponSystem` on server only
 - **Session expiration** — idle (12 min) and max session (3 h)
 - **Connection limits** — per-IP connections and room joins
-- **IP bans** — admin API (`BREACHLINE_ADMIN_TOKEN`)
+- **IP bans** — admin API (`PERIMETER_BREACH_ADMIN_TOKEN`)
 - **Structured security log** — JSON lines via `SecurityLog.ts`; `GET /api/admin/security-log`
 - **Moderation** — `POST /api/admin/kick`, lobby host kick, report endpoint (Phase 16)
 
@@ -34,13 +34,13 @@ Clients **cannot** send health, armor, position, speed, ammo counts, damage, or 
 
 ## Administrative API
 
-Set `BREACHLINE_ADMIN_TOKEN` on the server process.
+Set `PERIMETER_BREACH_ADMIN_TOKEN` on the server process.
 
 ```bash
-curl -H "Authorization: Bearer $BREACHLINE_ADMIN_TOKEN" \
+curl -H "Authorization: Bearer $PERIMETER_BREACH_ADMIN_TOKEN" \
   http://127.0.0.1:2567/api/admin/security-log
 
-curl -X POST -H "Authorization: Bearer $BREACHLINE_ADMIN_TOKEN" \
+curl -X POST -H "Authorization: Bearer $PERIMETER_BREACH_ADMIN_TOKEN" \
   -H "content-type: application/json" \
   -d '{"roomId":"...","sessionId":"..."}' \
   http://127.0.0.1:2567/api/admin/kick

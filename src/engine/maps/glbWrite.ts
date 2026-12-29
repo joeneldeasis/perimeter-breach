@@ -136,7 +136,7 @@ export function writeGlb(
 
   align();
   const json = {
-    asset: { version: "2.0", generator: "Breachline map compiler" },
+    asset: { version: "2.0", generator: "Perimeter Breach map compiler" },
     scene: 0,
     scenes: [{ nodes: nodes.map((_, index) => index) }],
     nodes,

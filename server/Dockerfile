@@ -1,4 +1,4 @@
-# Breachline authoritative game server
+# Perimeter Breach authoritative game server
 # Build from repository root:
 #   docker build -f server/Dockerfile .
 

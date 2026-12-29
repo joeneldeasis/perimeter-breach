@@ -9,7 +9,7 @@ function write(level: LogLevel, message: string, fields?: LogFields): void {
     ts: new Date().toISOString(),
     level,
     message,
-    service: "breachline-game-server",
+    service: "perimeter-breach-game-server",
     ...fields,
   });
   if (level === "error") {

@@ -10,7 +10,7 @@ const assetsDir = path.resolve(rootDir, "assets");
 
 function productionAssets(): Plugin {
   return {
-    name: "breachline-production-assets",
+    name: "perimeter-breach-production-assets",
     configureServer(server) {
       server.middlewares.use("/assets", (req, res) => {
         const urlPath = decodeURIComponent((req.url ?? "/").split("?")[0] ?? "/");

@@ -2,13 +2,22 @@ import type { GuestProfile, MatchHistoryEntry } from "../../shared/lobby/types";
 import { cryptoGuestId, sanitizeDisplayName } from "../../shared/lobby/validation";
 import type { GameSettings } from "../../shared/types";
 
-const PROFILE_KEY = "breachline.profile.v1";
-const HISTORY_KEY = "breachline.matchHistory.v1";
+const PROFILE_KEY = "perimeter-breach.profile.v1";
+const HISTORY_KEY = "perimeter-breach.matchHistory.v1";
+const LEGACY_PROFILE_KEY = "breachline.profile.v1";
+const LEGACY_HISTORY_KEY = "breachline.matchHistory.v1";
 const HISTORY_LIMIT = 24;
 
 export function loadGuestProfile(): GuestProfile {
   try {
-    const raw = localStorage.getItem(PROFILE_KEY);
+    let raw = localStorage.getItem(PROFILE_KEY);
+    if (!raw) {
+      raw = localStorage.getItem(LEGACY_PROFILE_KEY);
+      if (raw) {
+        localStorage.setItem(PROFILE_KEY, raw);
+        localStorage.removeItem(LEGACY_PROFILE_KEY);
+      }
+    }
     if (raw) {
       const parsed = JSON.parse(raw) as GuestProfile;
       if (parsed.guestId && parsed.displayName) {
@@ -51,7 +60,14 @@ export function touchProfileSettings(_settings: GameSettings): void {
 
 export function loadMatchHistory(): MatchHistoryEntry[] {
   try {
-    const raw = localStorage.getItem(HISTORY_KEY);
+    let raw = localStorage.getItem(HISTORY_KEY);
+    if (!raw) {
+      raw = localStorage.getItem(LEGACY_HISTORY_KEY);
+      if (raw) {
+        localStorage.setItem(HISTORY_KEY, raw);
+        localStorage.removeItem(LEGACY_HISTORY_KEY);
+      }
+    }
     if (!raw) {
       return [];
     }

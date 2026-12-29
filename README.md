@@ -1,6 +1,6 @@
-# Breachline
+# Perimeter Breach
 
-Breachline is an original browser-based tactical first-person shooter. The long-term target is Counter-Strike-like round play: precise movement, readable maps, authoritative multiplayer, and responsive gunplay. The repo includes offline and online modes through **Phase 20** (see [AGENTS.md](AGENTS.md), [DEVELOPMENT.md](DEVELOPMENT.md), [QA_REPORT.md](QA_REPORT.md)). Visual and performance notes: [VISUAL_RECONSTRUCTION.md](VISUAL_RECONSTRUCTION.md), [PERFORMANCE.md](PERFORMANCE.md). Production hosting: [DEPLOYMENT.md](DEPLOYMENT.md).
+Perimeter Breach is an original browser-based tactical first-person shooter. The long-term target is Counter-Strike-like round play: precise movement, readable maps, authoritative multiplayer, and responsive gunplay. The repo includes offline and online modes through **Phase 20** (see [AGENTS.md](AGENTS.md), [DEVELOPMENT.md](DEVELOPMENT.md), [QA_REPORT.md](QA_REPORT.md)). Visual and performance notes: [VISUAL_RECONSTRUCTION.md](VISUAL_RECONSTRUCTION.md), [PERFORMANCE.md](PERFORMANCE.md). Production hosting: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 No Counter-Strike or other commercial game assets are used. Production models, textures, and the HDRI are licensed third-party assets listed in `assets/manifest.json`. Gameplay code, maps, UI, and weapon definitions remain original.
 

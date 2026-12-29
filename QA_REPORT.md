@@ -1,4 +1,4 @@
-# Breachline QA report — Phase 20
+# Perimeter Breach QA report — Phase 20
 
 **Branch:** `cursor/phase20-qa-e09a`  
 **Audit date:** 2026-12-29 (Asia/Manila)  
@@ -141,7 +141,7 @@ Full guide: **`DEPLOYMENT.md`**.
    `VITE_DEFAULT_COLYSEUS_URL=wss://game.example.com npm run build`
 2. **Host static** via Docker `Dockerfile`, or S3 + CloudFront (`scripts/sync-static-to-s3.sh`).
 3. **Run game server** via `server/Dockerfile` or `docker compose -f docker-compose.prod.yml`.
-4. Set `CORS_ORIGINS`, `BREACHLINE_ADMIN_TOKEN` (server env only), TLS at Nginx edge.
+4. Set `CORS_ORIGINS`, `PERIMETER_BREACH_ADMIN_TOKEN` (server env only), TLS at Nginx edge.
 5. Health: `GET /health`, `GET /ready` on game server.
 
 ---

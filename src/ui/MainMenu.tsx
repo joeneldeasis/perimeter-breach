@@ -41,7 +41,7 @@ export function MainMenu({
           className=""
         >
           <p className="text-[10px] font-medium tracking-[0.45em] text-[#c9a227]/80">TACTICAL FPS</p>
-          <h1 className="mt-3 text-5xl font-semibold tracking-tight text-[#f4f0e6] sm:text-6xl">Breachline</h1>
+          <h1 className="mt-3 text-5xl font-semibold tracking-tight text-[#f4f0e6] sm:text-6xl">Perimeter Breach</h1>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
             Precision movement, readable gunplay, and production visuals tuned for competitive offline play.
           </p>
@@ -215,7 +215,7 @@ function CreditsPanel({ onBack }: { onBack: () => void }) {
       <Header title="Credits" onBack={onBack} />
       <ul className="space-y-3 text-sm leading-relaxed text-slate-300">
         <li>
-          <span className="text-[#c9a227]/90">Breachline</span> — original game by the project authors.
+          <span className="text-[#c9a227]/90">Perimeter Breach</span> — original game by the project authors.
         </li>
         <li>Microsoft Rocketbox characters and tactical arms (MIT).</li>
         <li>Poly Haven models, HDRIs, and textures (CC0).</li>

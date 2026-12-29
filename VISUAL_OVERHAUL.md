@@ -1,6 +1,6 @@
 # Visual overhaul
 
-Phase 8.8 reviewed Breachline as a playable tactical FPS. Foundry is the default deathmatch map. The review used a real Chrome session, ten bots, and the production character, weapon, and environment assets.
+Phase 8.8 reviewed Perimeter Breach as a playable tactical FPS. Foundry is the default deathmatch map. The review used a real Chrome session, ten bots, and the production character, weapon, and environment assets.
 
 Phase 9 was not started.
 

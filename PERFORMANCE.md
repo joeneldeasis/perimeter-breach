@@ -166,7 +166,7 @@ Phase 14 adds color grading on all tiers, dynamic resolution scaling (when enabl
 
 ```bash
 npm run dev
-BREACHLINE_BENCH_OUT=artifacts/phase14-after.json node scripts/run-benchmarks.mjs
+PERIMETER_BREACH_BENCH_OUT=artifacts/phase14-after.json node scripts/run-benchmarks.mjs
 ```
 
 Compare against the prior `artifacts/benchmark-results.json` baseline on the **same machine**. On SwiftShader VMs, expect GTAO/SMAA/bloom to remain disabled; validate High/Ultra on real GPU hardware before treating frame time as production-ready.
@@ -196,7 +196,7 @@ Existing systems retained: **sector + frustum culling** (`MapCulling.ts`), **dyn
 npm run dev
 # Single scenario (WebGPU or WebGL 2):
 # http://127.0.0.1:5173/?bench=bots10&backend=webgl2&quality=medium&shadows=0&seconds=5
-BREACHLINE_BENCH_OUT=artifacts/phase17-after.json node scripts/run-benchmarks.mjs
+PERIMETER_BREACH_BENCH_OUT=artifacts/phase17-after.json node scripts/run-benchmarks.mjs
 npm run bench:compare artifacts/benchmark-results.json artifacts/phase17-after.json
 ```
 

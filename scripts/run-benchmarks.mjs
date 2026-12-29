@@ -2,9 +2,9 @@ import { chromium } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { cpus, freemem, totalmem } from "node:os";
 
-const BASE = process.env.BREACHLINE_URL ?? "http://127.0.0.1:5173";
-const SECONDS = Number(process.env.BREACHLINE_BENCH_SECONDS ?? 4);
-const OUT = process.env.BREACHLINE_BENCH_OUT ?? "benchmark-results.json";
+const BASE = process.env.PERIMETER_BREACH_URL ?? process.env.BREACHLINE_URL ?? "http://127.0.0.1:5173";
+const SECONDS = Number(process.env.PERIMETER_BREACH_BENCH_SECONDS ?? process.env.BREACHLINE_BENCH_SECONDS ?? 4);
+const OUT = process.env.PERIMETER_BREACH_BENCH_OUT ?? process.env.BREACHLINE_BENCH_OUT ?? "benchmark-results.json";
 
 const scenarios = ["empty", "environment", "player", "bots5", "bots10", "foundry10"];
 const backends = ["webgpu", "webgl2"];
@@ -46,8 +46,8 @@ for (const backend of backends) {
         const url = `${BASE}/?bench=${scenario}&backend=${backend}&shadows=${shadow ? "1" : "0"}&quality=${quality}&seconds=${SECONDS}`;
       const started = Date.now();
       await page.goto(url, { waitUntil: "domcontentloaded" });
-      await page.waitForFunction(() => window.__BREACHLINE_BENCH__?.ready === true, null, { timeout: 90000 });
-      const payload = await page.evaluate(() => window.__BREACHLINE_BENCH__);
+      await page.waitForFunction(() => window.__PERIMETER_BREACH_BENCH__?.ready === true, null, { timeout: 90000 });
+      const payload = await page.evaluate(() => window.__PERIMETER_BREACH_BENCH__);
       results.push({
         url,
         elapsedMs: Date.now() - started,

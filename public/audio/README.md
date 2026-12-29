@@ -1,4 +1,4 @@
-# Breachline audio
+# Perimeter Breach audio
 
 All gameplay sounds in Phase 15 are **procedural syntheses** generated at runtime (Web Audio API). No copyrighted samples are shipped in this folder.
 

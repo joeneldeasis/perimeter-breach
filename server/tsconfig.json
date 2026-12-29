@@ -10,8 +10,8 @@
     "verbatimModuleSyntax": true,
     "types": ["node"],
     "paths": {
-      "@breachline/shared/*": ["../src/shared/*"],
-      "@breachline/engine/*": ["../src/engine/*"]
+      "@perimeter-breach/shared/*": ["../src/shared/*"],
+      "@perimeter-breach/engine/*": ["../src/engine/*"]
     }
   },
   "include": ["src/**/*"]

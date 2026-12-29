@@ -1,6 +1,6 @@
 # Production deployment (Phase 19)
 
-Breachline splits **static frontend** (Vite build → Nginx, S3, or CloudFront) from the **authoritative game server** (Node.js + Colyseus). Only the game server holds secrets (`BREACHLINE_ADMIN_TOKEN`); the browser bundle uses public `VITE_*` variables at build time.
+Perimeter Breach splits **static frontend** (Vite build → Nginx, S3, or CloudFront) from the **authoritative game server** (Node.js + Colyseus). Only the game server holds secrets (`PERIMETER_BREACH_ADMIN_TOKEN`); the browser bundle uses public `VITE_*` variables at build time.
 
 ## Architecture
 
@@ -15,7 +15,7 @@ flowchart LR
   end
   subgraph game_host [Game VPS / EC2]
     NGX[Nginx edge TLS]
-    GS[breachline-game container]
+    GS[perimeter-breach-game container]
   end
   B -->|HTTPS| CF
   CF --> S3
@@ -45,7 +45,7 @@ flowchart LR
    ```
 2. Set **`VITE_DEFAULT_COLYSEUS_URL`** to the public WebSocket URL players will use, e.g. `wss://game.example.com`.
 3. Set **`CORS_ORIGINS`** on the game server to your static origin(s), e.g. `https://play.example.com`.
-4. Set **`BREACHLINE_ADMIN_TOKEN`** only in `server/.env` (never prefix with `VITE_`).
+4. Set **`PERIMETER_BREACH_ADMIN_TOKEN`** only in `server/.env` (never prefix with `VITE_`).
 
 See `.env.example` and `server/.env.example` for all options.
 
@@ -64,7 +64,7 @@ Build the frontend image with the correct server URL:
 ```bash
 docker build \
   --build-arg VITE_DEFAULT_COLYSEUS_URL=ws://127.0.0.1:2567 \
-  -f Dockerfile -t breachline-web .
+  -f Dockerfile -t perimeter-breach-web .
 ```
 
 ## Docker (production game edge)
@@ -163,6 +163,6 @@ npx vite preview --host 0.0.0.0 --port 8080
 
 ## Logging
 
-Game server logs are **JSON lines** (`service: breachline-game-server`). Ship stdout to CloudWatch, Datadog, or journald on the VPS.
+Game server logs are **JSON lines** (`service: perimeter-breach-game-server`). Ship stdout to CloudWatch, Datadog, or journald on the VPS.
 
 Structured security events remain in-memory (`/api/admin/security-log`); persist via log shipping in production.

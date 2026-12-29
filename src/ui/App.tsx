@@ -34,7 +34,7 @@ type Screen = "menu" | "setup" | "round-setup" | "multiplayer" | "playing" | "pa
 
 declare global {
   interface Window {
-    __BREACHLINE_BENCH__?: {
+    __PERIMETER_BREACH_BENCH__?: {
       ready: boolean;
       sample: BenchmarkSample | null;
       error: string | null;
@@ -167,15 +167,15 @@ export function App() {
       game.start();
       setScreen("playing");
       if (bench) {
-        window.__BREACHLINE_BENCH__ = { ready: false, sample: null, error: null };
+        window.__PERIMETER_BREACH_BENCH__ = { ready: false, sample: null, error: null };
         const sample = await game.collectBenchmarkSample(bench.seconds);
-        window.__BREACHLINE_BENCH__ = { ready: true, sample, error: null };
+        window.__PERIMETER_BREACH_BENCH__ = { ready: true, sample, error: null };
       }
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "Failed to start the renderer.";
       setError(message);
       if (bench) {
-        window.__BREACHLINE_BENCH__ = { ready: true, sample: null, error: message };
+        window.__PERIMETER_BREACH_BENCH__ = { ready: true, sample: null, error: message };
       }
       stopGame();
       setScreen("setup");

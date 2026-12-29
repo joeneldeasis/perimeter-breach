@@ -4,11 +4,11 @@ import { describe, expect, it } from "vitest";
 describe("deployment artifacts", () => {
   it("ships env templates without admin token defaults", () => {
     const serverEnv = readFileSync("server/.env.example", "utf8");
-    expect(serverEnv).toContain("BREACHLINE_ADMIN_TOKEN=");
-    expect(serverEnv).not.toMatch(/BREACHLINE_ADMIN_TOKEN=.+$/m);
+    expect(serverEnv).toContain("PERIMETER_BREACH_ADMIN_TOKEN=");
+    expect(serverEnv).not.toMatch(/PERIMETER_BREACH_ADMIN_TOKEN=.+$/m);
     const rootEnv = readFileSync(".env.example", "utf8");
     expect(rootEnv).toContain("VITE_DEFAULT_COLYSEUS_URL");
-    expect(rootEnv).not.toContain("BREACHLINE_ADMIN_TOKEN");
+    expect(rootEnv).not.toContain("PERIMETER_BREACH_ADMIN_TOKEN");
   });
 
   it("includes docker and nginx configs", () => {

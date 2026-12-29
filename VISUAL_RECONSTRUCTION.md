@@ -111,7 +111,7 @@ Do this only when a visual reconstruction is explicitly requested. Do not start 
 - Keep a separate collision mesh or simplified hulls for Rapier.
 - Keep navmesh generation from collision, not from the render mesh.
 - Use realistic meters: door height near 2.1–2.4 m, wall thickness, stair rise/run, cover heights that match player stance.
-- Replace procedural 512 px noise textures with authored or properly licensed PBR sets, still original to Breachline.
+- Replace procedural 512 px noise textures with authored or properly licensed PBR sets, still original to Perimeter Breach.
 
 ### 3. Replace characters and hands
 

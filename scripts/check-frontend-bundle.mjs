@@ -3,6 +3,7 @@ import path from "node:path";
 
 const distDir = path.resolve("dist");
 const forbidden = [
+  /PERIMETER_BREACH_ADMIN_TOKEN/i,
   /BREACHLINE_ADMIN_TOKEN/i,
   /x-access-token/i,
   /BEGIN (RSA |OPENSSH )?PRIVATE KEY/i,

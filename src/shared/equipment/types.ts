@@ -1,4 +1,4 @@
-/** Tactical consumables and wearable gear (fictional breachline names). */
+/** Tactical consumables and wearable gear (fictional in-universe names). */
 export type GrenadeEquipmentId = "frag" | "flash" | "smoke" | "decoy" | "incendiary";
 
 export type WearableEquipmentId = "armor" | "defuse_kit";

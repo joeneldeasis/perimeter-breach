@@ -1,4 +1,4 @@
-# Breachline static frontend (production)
+# Perimeter Breach static frontend (production)
 # Build: docker build --build-arg VITE_DEFAULT_COLYSEUS_URL=wss://game.example.com -f Dockerfile .
 
 FROM node:22-bookworm-slim AS build

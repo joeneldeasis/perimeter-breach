@@ -5,7 +5,8 @@ import { clamp } from "../../shared/math";
 import { parseDifficulty } from "../../shared/ai";
 import { isQualityLevel } from "../render/GraphicsPresets";
 
-const STORAGE_KEY = "breachline.settings.v1";
+const STORAGE_KEY = "perimeter-breach.settings.v1";
+const LEGACY_STORAGE_KEY = "breachline.settings.v1";
 
 export function parseRendererPreference(value: unknown, forceWebGL = false): RendererPreference {
   if (value === "webgpu" || value === "webgl2" || value === "auto") {
@@ -86,7 +87,14 @@ export function sanitizeSettings(input: Partial<GameSettings> | null | undefined
 
 export function loadSettings(): GameSettings {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    let raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      raw = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (raw) {
+        localStorage.setItem(STORAGE_KEY, raw);
+        localStorage.removeItem(LEGACY_STORAGE_KEY);
+      }
+    }
     if (!raw) {
       return { ...DEFAULT_SETTINGS };
     }

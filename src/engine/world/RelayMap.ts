@@ -15,7 +15,7 @@ function box(
 
 /**
  * Original two-site industrial relay yard. Layout, callouts, and geometry are
- * authored for Breachline and do not reuse any commercial map.
+ * authored for Perimeter Breach and do not reuse any commercial map.
  *
  * Coordinates: Y up, attack spawn south (+Z), defend spawn north (-Z).
  */

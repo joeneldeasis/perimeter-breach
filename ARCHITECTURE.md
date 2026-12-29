@@ -1,6 +1,6 @@
 # Architecture
 
-Breachline is a client-first TypeScript game with a modular runtime. React owns menus and HUD. The engine owns simulation, physics, and rendering. Offline deathmatch, rounds, and shooting range stay fully playable without a server. Online multiplayer uses a separate **Node.js + Colyseus** process (`server/`) that reuses shared movement, combat, weapon definitions, and net types from `src/shared/net/`.
+Perimeter Breach is a client-first TypeScript game with a modular runtime. React owns menus and HUD. The engine owns simulation, physics, and rendering. Offline deathmatch, rounds, and shooting range stay fully playable without a server. Online multiplayer uses a separate **Node.js + Colyseus** process (`server/`) that reuses shared movement, combat, weapon definitions, and net types from `src/shared/net/`.
 
 Phases 8.1–8.8 established permanent visual quality standards (realistic tactical FPS identity, licensed production assets, PBR rendering, graphics presets, fail-closed asset loading, and browser acceptance testing). Every later phase must preserve those standards. See `AGENTS.md` and `VISUAL_OVERHAUL.md`.
 

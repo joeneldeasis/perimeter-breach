@@ -1,10 +1,10 @@
 # AGENTS.md
 
-Instructions for agents working on Breachline.
+Instructions for agents working on Perimeter Breach.
 
 ## Product
 
-Breachline is an original browser tactical FPS inspired by classic Counter-Strike pacing. Do not use Counter-Strike names, maps, weapons, logos, sounds, or other copyrighted assets.
+Perimeter Breach is an original browser tactical FPS inspired by classic Counter-Strike pacing. Do not use Counter-Strike names, maps, weapons, logos, sounds, or other copyrighted assets.
 
 ## Phase discipline
 
