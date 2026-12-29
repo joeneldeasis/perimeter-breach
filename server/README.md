@@ -37,3 +37,15 @@ http://127.0.0.1:2567/colyseus
 - `POST /api/lobby/report` — JSON `{ roomName, reporterGuestId, targetSessionId, reason }` (rate limited; logged server-side).
 
 Rooms start in a **lobby** phase (`lobby:ready`, `lobby:team`, `lobby:config`, `lobby:start`, `lobby:kick`) before countdown.
+
+## Security (Phase 18)
+
+Wire parsers and policy limits live in `../src/shared/net/`. Room handlers use `ClientSecurityGate` for rate limiting, sequence replay rejection, movement and fire validation, and abuse strikes.
+
+Set `BREACHLINE_ADMIN_TOKEN` to enable moderation HTTP routes:
+
+- `GET /api/admin/security-log`
+- `POST /api/admin/ban-ip` — JSON `{ "ip", "reason?" }`
+- `POST /api/admin/kick` — JSON `{ "roomId", "sessionId" }`
+
+See `../SECURITY.md` for the trust model and browser anti-cheat limitations.

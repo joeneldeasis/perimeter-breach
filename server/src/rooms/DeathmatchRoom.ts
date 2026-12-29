@@ -8,7 +8,17 @@ import {
   NET_TICK_DT,
   NET_TICK_RATE,
 } from "../../../src/shared/net/config.js";
-import { moveIntentFromFrame, sanitizeInputFrame } from "../../../src/shared/net/input.js";
+import { moveIntentFromFrame, type PlayerInputFrame } from "../../../src/shared/net/input.js";
+import {
+  parseInputEnvelope,
+  parseTacticalThrowMessage,
+  validateInputLead,
+} from "../../../src/shared/net/messages.js";
+import { sanitizeGuestId } from "../../../src/shared/lobby/validation.js";
+import { ClientSecurityGate } from "../security/ClientSecurityGate.js";
+import { admitConnection, clientIp, releaseConnection } from "../security/ConnectionPolicy.js";
+import { exposePlayerList } from "../security/wireExposure.js";
+import { logSecurity } from "../security/SecurityLog.js";
 import { PoseHistory } from "../../../src/shared/net/poseHistory.js";
 import { PhysicsWorld } from "../../../src/engine/physics/PhysicsWorld.js";
 import { length2 } from "../../../src/shared/math.js";
@@ -46,7 +56,7 @@ interface ConnectedPlayer {
   move: ReturnType<typeof createMoveAuthority>;
   weapons: ServerWeaponAuthority;
   history: PoseHistory;
-  inputQueue: Array<ReturnType<typeof sanitizeInputFrame> & object>;
+  inputQueue: PlayerInputFrame[];
   rttMs: number;
   name: string;
 }
@@ -67,6 +77,20 @@ export class DeathmatchRoom extends Room {
   private deaths = new Map<string, number>();
   private readonly tactical = new TacticalEquipmentSystem();
   private lobbyHost: RoomLobbyHost | null = null;
+  private readonly security = new ClientSecurityGate();
+
+  async onAuth(
+    client: Client,
+    options: RoomOptions,
+    context: import("@colyseus/core").AuthContext,
+  ): Promise<{ guestId: string; ip: string }> {
+    const ip = clientIp(context.req ?? undefined);
+    if (!admitConnection(ip, this.roomId)) {
+      throw new Error("Connection denied.");
+    }
+    const guestId = sanitizeGuestId(options.guestId) ?? client.sessionId;
+    return { guestId, ip };
+  }
 
   async onCreate(options: RoomOptions = {}) {
     const created = sanitizeCreateOptions(options, "Operator");
@@ -112,33 +136,64 @@ export class DeathmatchRoom extends Room {
     this.setSimulationInterval((dt) => this.tickSimulation(dt / 1000), 1000 / NET_TICK_RATE);
 
     this.onMessage("input", (client, payload: unknown) => {
-      const frame = sanitizeInputFrame((payload as { frame?: Partial<import("../../../src/shared/net/input.js").PlayerInputFrame> })?.frame ?? {});
-      if (!frame) {
+      const parsed = parseInputEnvelope(payload);
+      if (!parsed) {
+        logSecurity({
+          kind: "schema_reject",
+          sessionId: client.sessionId,
+          roomId: this.roomId,
+          detail: "input",
+        });
         return;
       }
       const player = this.players.get(client.sessionId);
       if (!player) {
         return;
       }
-      const lead = frame.seq - player.wire.lastProcessedSeq;
-      if (lead > MAX_INPUT_LEAD_TICKS + 32) {
+      if (!validateInputLead(parsed.frame, player.wire.lastProcessedSeq)) {
         return;
       }
-      player.inputQueue.push(frame);
-      if (typeof (payload as { clientTimeMs?: number }).clientTimeMs === "number") {
-        const now = Date.now();
-        player.rttMs = Math.max(0, now - (payload as { clientTimeMs: number }).clientTimeMs);
+      if (
+        !this.security.acceptInput(
+          client.sessionId,
+          parsed.frame,
+          player.wire.lastProcessedSeq,
+          player.inputQueue.length,
+        )
+      ) {
+        this.maybeKick(client);
+        return;
       }
+      player.inputQueue.push(parsed.frame);
+      const now = Date.now();
+      player.rttMs = Math.max(0, now - parsed.clientTimeMs);
     });
 
-    this.onMessage("tactical_throw", (client, payload: ThrowRequest) => {
-      if (!payload || payload.ownerId !== client.sessionId) {
+    this.onMessage("tactical_throw", (client, payload: unknown) => {
+      const parsed = parseTacticalThrowMessage(payload, client.sessionId);
+      if (!parsed || !this.security.acceptTactical(client.sessionId)) {
+        if (!parsed) {
+          logSecurity({
+            kind: "schema_reject",
+            sessionId: client.sessionId,
+            roomId: this.roomId,
+            detail: "tactical_throw",
+          });
+        }
+        this.maybeKick(client);
         return;
       }
+      const throwReq: ThrowRequest = {
+        type: parsed.type,
+        origin: parsed.origin,
+        direction: parsed.direction,
+        ownerId: client.sessionId,
+        seq: parsed.seq,
+      };
       const combatants = [...this.players.values()].map((player) => player.combatant);
-      this.tactical.applyServerThrow(payload, combatants);
+      this.tactical.applyServerThrow(throwReq, combatants);
       for (const player of this.players.values()) {
-        if (player.combatant.id === payload.ownerId) {
+        if (player.combatant.id === client.sessionId) {
           continue;
         }
         player.wire.health = player.combatant.health;
@@ -159,7 +214,16 @@ export class DeathmatchRoom extends Room {
     });
   }
 
+  adminKick(sessionId: string): void {
+    const target = this.clients.find((client) => client.sessionId === sessionId);
+    if (target) {
+      target.leave(4001);
+    }
+  }
+
   onJoin(client: Client, options: RoomOptions & { name?: string }): void {
+    const auth = client.auth as { guestId?: string; ip?: string } | undefined;
+    this.security.register(client, auth?.guestId ?? client.sessionId);
     const joinOpts: Record<string, unknown> = {
       displayName: options.displayName ?? options.name,
       guestId: options.guestId,
@@ -193,6 +257,11 @@ export class DeathmatchRoom extends Room {
   }
 
   async onLeave(client: Client, consented: boolean): Promise<void> {
+    const auth = client.auth as { ip?: string } | undefined;
+    if (auth?.ip) {
+      releaseConnection(auth.ip, this.roomId);
+    }
+    this.security.remove(client.sessionId);
     if (!consented) {
       try {
         await this.allowReconnection(client, 30);
@@ -210,9 +279,20 @@ export class DeathmatchRoom extends Room {
     this.physics?.dispose();
   }
 
+  private maybeKick(client: Client): void {
+    if (this.security.shouldKick(client.sessionId)) {
+      client.leave(4002);
+    }
+  }
+
   private tickSimulation(dt: number): void {
     if (!this.physics) {
       return;
+    }
+    for (const client of this.clients) {
+      if (this.security.sessionExpired(client.sessionId)) {
+        client.leave(4003);
+      }
     }
     this.serverElapsed += dt;
     this.simAccumulator += dt;
@@ -277,7 +357,11 @@ export class DeathmatchRoom extends Room {
       player.wire.rttMs = player.rttMs;
       return { ...player.wire };
     });
-    this.broadcast("players", { players });
+    for (const client of this.clients) {
+      client.send("players", {
+        players: exposePlayerList(players, client.sessionId),
+      });
+    }
   }
 
   private simulatePlayer(player: ConnectedPlayer, dt: number): void {
@@ -333,6 +417,11 @@ export class DeathmatchRoom extends Room {
     player.combatant.pose.position = { ...player.move.position };
     player.combatant.pose.yaw = frame.yaw;
     player.combatant.pose.stance = stance;
+    if (!this.security.validateMovement(player.wire.sessionId, player.move.position, dt)) {
+      player.move.position.x = player.wire.x;
+      player.move.position.y = player.wire.y;
+      player.move.position.z = player.wire.z;
+    }
 
     const now = this.serverElapsed;
     player.history.record(now, player.move.position, frame.yaw);
@@ -463,6 +552,10 @@ export class DeathmatchRoom extends Room {
     }
     const definition = this.catalog.get(shot.weaponId);
     if (!definition) {
+      return;
+    }
+    const maxRps = definition.fireRateRpm / 60 + 1;
+    if (!this.security.recordShot(shooterSessionId, Math.ceil(maxRps))) {
       return;
     }
 

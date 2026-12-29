@@ -19,7 +19,19 @@ import {
   type RoundCombatant,
 } from "../../../src/shared/round/sim.js";
 import { MAX_INPUT_LEAD_TICKS, NET_TICK_RATE } from "../../../src/shared/net/config.js";
-import { moveIntentFromFrame, sanitizeInputFrame } from "../../../src/shared/net/input.js";
+import { moveIntentFromFrame, type PlayerInputFrame } from "../../../src/shared/net/input.js";
+import {
+  parseBuyMessage,
+  parseInputEnvelope,
+  parseSwitchTeamMessage,
+  parseTacticalThrowMessage,
+  validateInputLead,
+} from "../../../src/shared/net/messages.js";
+import { sanitizeGuestId } from "../../../src/shared/lobby/validation.js";
+import { ClientSecurityGate } from "../security/ClientSecurityGate.js";
+import { admitConnection, clientIp, releaseConnection } from "../security/ConnectionPolicy.js";
+import { exposePlayerList } from "../security/wireExposure.js";
+import { logSecurity } from "../security/SecurityLog.js";
 import {
   createPlayerInventory,
   type EquipmentId,
@@ -57,7 +69,7 @@ interface ConnectedPlayer {
   combatant: CombatantState;
   move: ReturnType<typeof createMoveAuthority>;
   weapons: ServerWeaponAuthority;
-  inputQueue: Array<ReturnType<typeof sanitizeInputFrame> & object>;
+  inputQueue: PlayerInputFrame[];
   rttMs: number;
   name: string;
 }
@@ -72,6 +84,20 @@ export class CompetitiveRoundRoom extends Room {
   private weaponIds = ["kestrel", "needle"];
   private readonly tactical = new TacticalEquipmentSystem();
   private lobbyHost: RoomLobbyHost | null = null;
+  private readonly security = new ClientSecurityGate();
+
+  async onAuth(
+    client: Client,
+    options: RoomOptions,
+    context: import("@colyseus/core").AuthContext,
+  ): Promise<{ guestId: string; ip: string }> {
+    const ip = clientIp(context.req ?? undefined);
+    if (!admitConnection(ip, this.roomId)) {
+      throw new Error("Connection denied.");
+    }
+    const guestId = sanitizeGuestId(options.guestId) ?? client.sessionId;
+    return { guestId, ip };
+  }
 
   async onCreate(options: RoomOptions = {}) {
     const created = sanitizeCreateOptions(
@@ -142,55 +168,103 @@ export class CompetitiveRoundRoom extends Room {
     this.setSimulationInterval((dt) => this.tickSimulation(dt / 1000), 1000 / NET_TICK_RATE);
 
     this.onMessage("input", (client, payload: unknown) => {
-      const frame = sanitizeInputFrame(
-        (payload as { frame?: Partial<import("../../../src/shared/net/input.js").PlayerInputFrame> })?.frame ??
-          {},
-      );
-      if (!frame || !this.sim) {
+      const parsed = parseInputEnvelope(payload);
+      if (!parsed || !this.sim) {
+        if (!parsed) {
+          logSecurity({
+            kind: "schema_reject",
+            sessionId: client.sessionId,
+            roomId: this.roomId,
+            detail: "input",
+          });
+        }
         return;
       }
       const player = this.players.get(client.sessionId);
       if (!player) {
         return;
       }
-      this.sim.localInteract.set(client.sessionId, frame.interact);
-      const lead = frame.seq - player.wire.lastProcessedSeq;
-      if (lead > MAX_INPUT_LEAD_TICKS + 32) {
+      if (!validateInputLead(parsed.frame, player.wire.lastProcessedSeq)) {
         return;
       }
-      player.inputQueue.push(frame);
-      if (typeof (payload as { clientTimeMs?: number }).clientTimeMs === "number") {
-        player.rttMs = Math.max(0, Date.now() - (payload as { clientTimeMs: number }).clientTimeMs);
+      if (
+        !this.security.acceptInput(
+          client.sessionId,
+          parsed.frame,
+          player.wire.lastProcessedSeq,
+          player.inputQueue.length,
+        )
+      ) {
+        this.maybeKick(client);
+        return;
       }
+      this.sim.localInteract.set(client.sessionId, parsed.frame.interact);
+      player.inputQueue.push(parsed.frame);
+      player.rttMs = Math.max(0, Date.now() - parsed.clientTimeMs);
     });
 
-    this.onMessage("buy", (client, payload: { weaponId?: string; equipmentId?: EquipmentId }) => {
+    this.onMessage("buy", (client, payload: unknown) => {
       if (!this.sim) {
         return;
       }
-      if (payload.weaponId) {
-        simPurchaseWeapon(this.sim, client.sessionId, payload.weaponId);
+      const parsed = parseBuyMessage(payload);
+      if (!parsed || !this.security.acceptBuy(client.sessionId)) {
+        logSecurity({
+          kind: "schema_reject",
+          sessionId: client.sessionId,
+          roomId: this.roomId,
+          detail: "buy",
+        });
+        this.maybeKick(client);
+        return;
       }
-      if (payload.equipmentId) {
-        simPurchaseEquipment(this.sim, client.sessionId, payload.equipmentId);
+      if (parsed.weaponId) {
+        simPurchaseWeapon(this.sim, client.sessionId, parsed.weaponId);
+      }
+      if (parsed.equipmentId) {
+        simPurchaseEquipment(this.sim, client.sessionId, parsed.equipmentId);
       }
       this.broadcastRoundState();
     });
 
-    this.onMessage("tactical_throw", (client, payload: ThrowRequest) => {
-      if (!payload || payload.ownerId !== client.sessionId) {
+    this.onMessage("tactical_throw", (client, payload: unknown) => {
+      const parsed = parseTacticalThrowMessage(payload, client.sessionId);
+      if (!parsed || !this.security.acceptTactical(client.sessionId)) {
+        logSecurity({
+          kind: "schema_reject",
+          sessionId: client.sessionId,
+          roomId: this.roomId,
+          detail: "tactical_throw",
+        });
+        this.maybeKick(client);
         return;
       }
+      const throwReq: ThrowRequest = {
+        type: parsed.type,
+        origin: parsed.origin,
+        direction: parsed.direction,
+        ownerId: client.sessionId,
+        seq: parsed.seq,
+      };
       const combatants = [...this.players.values()].map((player) => player.combatant);
-      this.tactical.applyServerThrow(payload, combatants);
+      this.tactical.applyServerThrow(throwReq, combatants);
       for (const player of this.players.values()) {
         player.wire.health = player.combatant.health;
         player.wire.alive = player.combatant.alive;
       }
     });
 
-    this.onMessage("switch_team", (client) => {
+    this.onMessage("switch_team", (client, payload: unknown) => {
       if (!this.sim) {
+        return;
+      }
+      if (!parseSwitchTeamMessage(payload)) {
+        logSecurity({
+          kind: "schema_reject",
+          sessionId: client.sessionId,
+          roomId: this.roomId,
+          detail: "switch_team",
+        });
         return;
       }
       const next = simSwitchTeam(this.sim, client.sessionId);
@@ -216,7 +290,16 @@ export class CompetitiveRoundRoom extends Room {
     });
   }
 
+  adminKick(sessionId: string): void {
+    const target = this.clients.find((client) => client.sessionId === sessionId);
+    if (target) {
+      target.leave(4001);
+    }
+  }
+
   onJoin(client: Client, options: RoomOptions & { name?: string }): void {
+    const auth = client.auth as { guestId?: string } | undefined;
+    this.security.register(client, auth?.guestId ?? client.sessionId);
     if (!this.sim) {
       return;
     }
@@ -355,6 +438,11 @@ export class CompetitiveRoundRoom extends Room {
   }
 
   onLeave(client: Client): void {
+    const auth = client.auth as { ip?: string } | undefined;
+    if (auth?.ip) {
+      releaseConnection(auth.ip, this.roomId);
+    }
+    this.security.remove(client.sessionId);
     this.lobbyHost?.leave(client.sessionId);
     this.players.delete(client.sessionId);
     this.sim?.teams.delete(client.sessionId);
@@ -362,9 +450,22 @@ export class CompetitiveRoundRoom extends Room {
     this.broadcastRoundState();
   }
 
+  private maybeKick(client: Client): void {
+    if (this.security.shouldKick(client.sessionId)) {
+      client.leave(4002);
+    }
+  }
+
   private tickSimulation(dt: number): void {
     if (!this.physics || !this.sim) {
       return;
+    }
+    for (const client of this.clients) {
+      if (this.security.sessionExpired(client.sessionId)) {
+        client.leave(4003);
+        continue;
+      }
+      this.maybeKick(client);
     }
     if (this.state.phase === "lobby") {
       this.physics.step();
@@ -456,6 +557,12 @@ export class CompetitiveRoundRoom extends Room {
     player.wire.serverTimeMs = Date.now();
     player.combatant.pose.position = { ...player.move.position };
     player.combatant.pose.yaw = frame.yaw;
+    if (!this.security.validateMovement(player.wire.sessionId, player.move.position, dt)) {
+      player.move.position.x = player.wire.x;
+      player.move.position.y = player.wire.y;
+      player.move.position.z = player.wire.z;
+      player.combatant.pose.position = { ...player.move.position };
+    }
     player.wire.health = player.combatant.health;
     player.wire.alive = player.combatant.alive;
     const hud = player.weapons.hud();
@@ -479,6 +586,10 @@ export class CompetitiveRoundRoom extends Room {
     }
     const definition = this.catalog.get(shot.weaponId);
     if (!definition) {
+      return;
+    }
+    const maxRps = definition.fireRateRpm / 60 + 1;
+    if (!this.security.recordShot(shooterSessionId, Math.ceil(maxRps))) {
       return;
     }
     const victims: CombatantState[] = [];
@@ -544,27 +655,37 @@ export class CompetitiveRoundRoom extends Room {
       player.wire.rttMs = player.rttMs;
       return { ...player.wire };
     });
-    this.broadcast("players", { players });
+    for (const client of this.clients) {
+      client.send("players", {
+        players: exposePlayerList(players, client.sessionId),
+      });
+    }
   }
 
   private broadcastRoundState(): void {
     if (!this.sim) {
       return;
     }
-    const hudByPlayer: Record<string, ReturnType<typeof simHud>> = {};
-    for (const id of this.sim.teams.keys()) {
-      hudByPlayer[id] = simHud(this.sim, id, {
-        spectator: this.sim.phase === "live" && !(this.players.get(id)?.combatant.alive ?? false),
-      });
-    }
-    this.broadcast("round", {
+    const base = {
       phase: this.sim.phase,
-      charge: this.sim.charge,
+      charge: {
+        ...this.sim.charge,
+        carrierId: null as string | null,
+      },
       attackRounds: this.sim.attackRounds,
       defendRounds: this.sim.defendRounds,
       roundNumber: this.sim.roundNumber,
-      hudByPlayer,
-    });
+    };
+    for (const client of this.clients) {
+      const hud = simHud(this.sim, client.sessionId, {
+        spectator: this.sim.phase === "live" && !(this.players.get(client.sessionId)?.combatant.alive ?? false),
+      });
+      client.send("round", {
+        ...base,
+        charge: this.sim.charge,
+        hudByPlayer: { [client.sessionId]: hud },
+      });
+    }
   }
 
   private syncSchemaPhase(): void {
