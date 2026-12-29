@@ -10,13 +10,15 @@ import {
 import type { CombatantState } from "../../shared/combat";
 import type { Vec3 } from "../../shared/math";
 import type { CombatSystem } from "../combat/CombatSystem";
-import { findNavPath, navNearestWalkable, navWorldCenter, type NavMesh } from "../maps/NavMesh";
+import { navNearestWalkable, navWorldCenter, type NavMesh } from "../maps/NavMesh";
+import { disposePathfindWorker, requestNavPath } from "./PathfindWorkerBridge";
 import type { MapSpawn } from "../maps/mapDocument";
 import { pickSpawn, teamForBot, type MatchKind } from "../../shared/match";
 import type { PhysicsWorld } from "../physics/PhysicsWorld";
 import type { WeaponDefinition } from "../weapons/WeaponDefinition";
 import type { BotState } from "./Bot";
 import { hasLineOfSight } from "./LineOfSight";
+import { CombatantSpatialIndex } from "./CombatantSpatialIndex";
 
 export const BOT_COUNT = 10;
 export const THINK_BUDGET = 3;
@@ -47,6 +49,7 @@ export class AiRuntime {
   private freeForAll = false;
   private matchKind: MatchKind = "tdm";
   private spawns: MapSpawn[] = [];
+  private readonly spatial = new CombatantSpatialIndex();
 
   get activeCount(): number {
     return this.bots.filter((bot) => bot.alive).length;
@@ -214,12 +217,14 @@ export class AiRuntime {
       }
     }
 
+    this.spatial.rebuild(combatants);
+
     if (!this.frozen) {
       for (let n = 0; n < THINK_BUDGET; n += 1) {
         const bot = this.bots[this.thinkCursor % this.bots.length];
         this.thinkCursor += 1;
         if (bot?.alive) {
-          this.think(bot, combatants);
+          this.think(bot);
           this.lastThinkCount += 1;
         }
       }
@@ -237,6 +242,7 @@ export class AiRuntime {
   }
 
   dispose(): void {
+    disposePathfindWorker();
     this.bots = [];
     this.agentCount = 0;
     this.lastThinkCount = 0;
@@ -249,12 +255,13 @@ export class AiRuntime {
     this.reloading.clear();
   }
 
-  private think(bot: BotState, combatants: CombatantState[]): void {
+  private think(bot: BotState): void {
     if (!this.physics || !this.navmesh) {
       return;
     }
     const profile = DIFFICULTY[this.difficulty];
-    const visible = combatants.map((combatant) => {
+    const candidates = this.spatial.nearby(bot.position.x, bot.position.z, profile.viewDistance + 2);
+    const visible = candidates.map((combatant) => {
       const eye = eyeOf(bot.position);
       const targetEye = eyeOf(combatant.pose.position);
       const inFov = inFieldOfView(bot.yaw, bot.position, combatant.pose.position, profile.fovDegrees);
@@ -454,8 +461,17 @@ export class AiRuntime {
     this.pathBudget -= 1;
     this.pathfinds += 1;
     bot.goal = { ...goal };
-    bot.path = findNavPath(this.navmesh, bot.position, goal);
-    bot.pathIndex = 0;
+    const botId = bot.id;
+    const from = { x: bot.position.x, z: bot.position.z };
+    const to = { x: goal.x, z: goal.z };
+    requestNavPath(this.navmesh, from, to, (path) => {
+      const live = this.bots.find((entry) => entry.id === botId);
+      if (!live) {
+        return;
+      }
+      live.path = path;
+      live.pathIndex = 0;
+    });
   }
 
   private pathFinished(bot: BotState): boolean {

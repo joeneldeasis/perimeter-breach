@@ -28,6 +28,8 @@ import { RenderLoop } from "./core/RenderLoop";
 import { SimulationLoop } from "./core/SimulationLoop";
 import { average, FrameProfiler, percentile } from "./debug/FrameProfiler";
 import { detectGpuTimer, GpuTimer } from "./debug/GpuTimer";
+import { PerformanceMonitor } from "./debug/PerformanceMonitor";
+import { readJsHeap, estimateTextureMemoryMb } from "./debug/ResourceMetrics";
 import { setActiveBindings } from "./input/activeBindings";
 import { InputManager } from "./input/InputManager";
 import { loadMap, type LoadedMap } from "./maps/MapLoader";
@@ -123,6 +125,7 @@ export class Game {
   private readonly simulation = new SimulationLoop();
   private readonly renderLoop = new RenderLoop();
   private readonly perf = new FrameProfiler();
+  private readonly performanceMonitor = new PerformanceMonitor();
   private gpuTimer = new GpuTimer();
   private readonly weapons = new WeaponSystem();
   private readonly tactical = new TacticalEquipmentSystem();
@@ -470,9 +473,15 @@ export class Game {
     this.losRaysTotal = 0;
     this.pathfindsTotal = 0;
     this.perf.startCapture();
+    this.performanceMonitor.startCapture();
     const started = performance.now();
     await wait(seconds * 1000);
     const captured = this.perf.stopCapture();
+    const perfCaptured = this.performanceMonitor.stopCapture();
+    const heap = readJsHeap();
+    const textureMemoryMb = this.builtMap?.group
+      ? estimateTextureMemoryMb(this.builtMap.group)
+      : 0;
     const elapsed = (performance.now() - started) / 1000;
     const rendered = Math.max(0, this.renderedFrames - startFrames);
     const fps = elapsed > 0 ? rendered / elapsed : 0;
@@ -500,6 +509,11 @@ export class Game {
       losRays: this.losRaysTotal,
       pathfinds: this.pathfindsTotal,
       fallbackReason: this.fallbackReason,
+      quality: this.settings.quality,
+      physicsMsAvg: average(perfCaptured.physics),
+      aiMsAvg: average(perfCaptured.ai),
+      jsHeapMb: heap.usedMb,
+      textureMemoryMb,
     };
   }
 
@@ -551,6 +565,7 @@ export class Game {
     this.fallbackReason = handle.fallbackReason;
     this.capabilities = handle.capabilities;
     this.gpuTimer = detectGpuTimer(handle.renderer);
+    this.assets.bindKtx2Transcoder(handle.renderer);
     this.canvas.addEventListener("webglcontextlost", this.onContextLost);
 
     const wantMap = this.scenario ? this.scenario.mapId : sessionMapId(this.session);
@@ -826,7 +841,9 @@ export class Game {
       }
     }
 
+    const physicsStarted = performance.now();
     this.physics?.step();
+    this.performanceMonitor.addPhysicsMs(performance.now() - physicsStarted);
     this.input.attach(this.canvas);
     window.addEventListener("resize", this.onResize);
     window.addEventListener("keydown", this.onGlobalKey);
@@ -845,7 +862,9 @@ export class Game {
   private readonly simulate = (): void => {
     const started = performance.now();
     if (!this.player || !this.physics || !this.fpCamera) {
+      const physicsOnly = performance.now();
       this.physics?.step();
+      this.performanceMonitor.addPhysicsMs(performance.now() - physicsOnly);
       this.perf.addSimMs(performance.now() - started);
       return;
     }
@@ -978,7 +997,9 @@ export class Game {
       }
     }
     this.syncViewmodelWeapon();
+    const aiStarted = performance.now();
     this.ai.update(tickDt);
+    this.performanceMonitor.addAiMs(performance.now() - aiStarted);
     this.losRaysTotal += this.ai.losRays;
     this.pathfindsTotal += this.ai.pathfinds;
     if (this.deathmatch) {
@@ -1000,7 +1021,9 @@ export class Game {
     if (online && this.network.onlineSession && this.combat) {
       this.combat.syncNetworkPlayers(this.network.onlineSession.remotePlayerEntities(performance.now()));
     }
+    const physicsStep = performance.now();
     this.physics.step();
+    this.performanceMonitor.addPhysicsMs(performance.now() - physicsStep);
     this.perf.addSimMs(performance.now() - started);
   };
 
@@ -1165,6 +1188,13 @@ export class Game {
     if (this.dynamicResolution && this.rendererHandle) {
       this.dynamicResolution.update(this.perf.frameMs, this.rendererHandle, this.canvas);
     }
+    const renderScale = this.rendererHandle?.renderer.getPixelRatio() ?? 1;
+    this.performanceMonitor.renderScale = renderScale;
+    const netBytes = this.network.onlineSession?.consumeNetworkBytesSent() ?? 0;
+    if (netBytes > 0) {
+      this.performanceMonitor.addNetworkBytes(netBytes);
+    }
+    this.performanceMonitor.tickFrame(this.perf.frameMs, dt, this.builtMap?.group ?? null);
 
     this.hudAccum += dt;
     if (this.hudAccum >= 1 / ENGINE_CONFIG.hudHz) {
@@ -1208,6 +1238,10 @@ export class Game {
         radar: this.buildRadar(snapshot),
         pingMs: this.network.onlineSession?.hudSync().pingMs ?? 0,
         lobby: this.network.onlineSession?.lobbyWire() ?? null,
+        perf: this.performanceMonitor.hud(this.backend, renderScale, {
+          losRays: this.ai.losRays,
+          pathfinds: this.ai.pathfinds,
+        }),
         tactical: this.tactical.hud(),
         flashOverlay:
           this.settings.screenEffects && this.settings.flashIntensity > 0

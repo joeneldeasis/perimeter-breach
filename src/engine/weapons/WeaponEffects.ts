@@ -2,6 +2,7 @@ import * as THREE from "three/webgpu";
 import type { AssetManager } from "../assets/AssetManager";
 import type { GraphicsPreset } from "../render/GraphicsPresets";
 import type { ShotEvent } from "./WeaponSystem";
+import { EffectObjectPool } from "./EffectObjectPool";
 
 type ImpactSurface = "metal" | "masonry" | "dirt";
 
@@ -25,6 +26,9 @@ export class WeaponEffects {
   private readonly maxParticles: number;
   private readonly muzzleFlare: boolean;
   private readonly impactMaterials: ImpactMaterials;
+  private readonly sparkPool: EffectObjectPool<THREE.Mesh>;
+  private readonly dustPool: EffectObjectPool<THREE.Mesh>;
+  private readonly decalGeometry = new THREE.CircleGeometry(0.1, 14);
 
   private constructor(
     private readonly scene: THREE.Scene,
@@ -48,6 +52,24 @@ export class WeaponEffects {
     );
     this.muzzleSprite.visible = false;
     scene.add(this.flash, this.muzzleSprite);
+    const sparkMaterial = new THREE.MeshBasicMaterial({ color: 0xffc978 });
+    this.sparkPool = new EffectObjectPool(
+      () => new THREE.Mesh(new THREE.SphereGeometry(0.018, 5, 5), sparkMaterial.clone()),
+      24,
+    );
+    this.dustPool = new EffectObjectPool(
+      () =>
+        new THREE.Mesh(
+          new THREE.SphereGeometry(0.04, 5, 5),
+          new THREE.MeshBasicMaterial({
+            color: 0x8a7d6c,
+            transparent: true,
+            opacity: 0.35,
+            depthWrite: false,
+          }),
+        ),
+      16,
+    );
   }
 
   static async create(
@@ -116,7 +138,13 @@ export class WeaponEffects {
       }
       if (item.life <= 0) {
         this.scene.remove(item.object);
-        disposeObject(item.object);
+        if (item.object.userData.pooled === "spark") {
+          this.sparkPool.release(item.object as THREE.Mesh);
+        } else if (item.object.userData.pooled === "dust") {
+          this.dustPool.release(item.object as THREE.Mesh);
+        } else {
+          disposeObject(item.object);
+        }
         this.items.splice(i, 1);
         if (item.object.userData.decal) {
           this.decalCount = Math.max(0, this.decalCount - 1);
@@ -131,6 +159,9 @@ export class WeaponEffects {
       disposeObject(item.object);
     }
     this.items.length = 0;
+    this.sparkPool.dispose(disposeObject);
+    this.dustPool.dispose(disposeObject);
+    this.decalGeometry.dispose();
     this.scene.remove(this.flash, this.muzzleSprite);
     disposeObject(this.muzzleSprite);
     for (const material of Object.values(this.impactMaterials)) {
@@ -156,8 +187,10 @@ export class WeaponEffects {
     material.polygonOffsetFactor = -2;
     material.opacity = surface === "metal" ? 0.92 : 0.88;
     const size = surface === "metal" ? 0.09 : 0.11;
-    const mark = new THREE.Mesh(new THREE.CircleGeometry(size, 14), material);
+    const mark = new THREE.Mesh(this.decalGeometry, material);
+    mark.scale.set(size / 0.1, size / 0.1, 1);
     mark.userData.decal = true;
+    mark.userData.sharedGeometry = true;
     mark.userData.fade = 7.5;
     mark.position.set(
       point.x + normal.x * 0.014,
@@ -179,10 +212,9 @@ export class WeaponEffects {
     const sparks = surface === "metal" ? 6 : 4;
     const sparkColor = surface === "metal" ? 0xffc978 : 0xc4b49a;
     for (let i = 0; i < sparks; i += 1) {
-      const spark = new THREE.Mesh(
-        new THREE.SphereGeometry(0.018, 5, 5),
-        new THREE.MeshBasicMaterial({ color: sparkColor }),
-      );
+      const spark = this.sparkPool.acquire();
+      (spark.material as THREE.MeshBasicMaterial).color.setHex(sparkColor);
+      spark.userData.pooled = "spark";
       spark.position.set(point.x, point.y, point.z);
       spark.userData.velocity = new THREE.Vector3(
         normal.x * 2.2 + (Math.random() - 0.5) * 1.2,
@@ -200,15 +232,8 @@ export class WeaponEffects {
   ): void {
     const puffs = Math.min(5, Math.round(this.maxParticles * 0.35));
     for (let i = 0; i < puffs; i += 1) {
-      const dust = new THREE.Mesh(
-        new THREE.SphereGeometry(0.035 + Math.random() * 0.02, 5, 5),
-        new THREE.MeshBasicMaterial({
-          color: 0x8a7d6c,
-          transparent: true,
-          opacity: 0.35,
-          depthWrite: false,
-        }),
-      );
+      const dust = this.dustPool.acquire();
+      dust.userData.pooled = "dust";
       dust.position.set(point.x, point.y, point.z);
       dust.userData.velocity = new THREE.Vector3(
         normal.x * 0.6 + (Math.random() - 0.5) * 0.8,
@@ -285,7 +310,9 @@ function disposeObject(object: THREE.Object3D): void {
   if (!(object instanceof THREE.Mesh)) {
     return;
   }
-  object.geometry.dispose();
+  if (!object.userData.sharedGeometry) {
+    object.geometry.dispose();
+  }
   const material = object.material;
   if (Array.isArray(material)) {
     material.forEach((entry) => entry.dispose());

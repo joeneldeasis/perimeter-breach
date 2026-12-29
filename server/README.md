@@ -29,3 +29,11 @@ Append query params (or use the lobby tuning fields):
 ## Monitor
 
 http://127.0.0.1:2567/colyseus
+
+## Lobby HTTP API
+
+- `GET /api/lobby/rooms` — list **public** rooms for the in-game browser.
+- `GET /api/lobby/invite/:code` — resolve invite codes for private rooms.
+- `POST /api/lobby/report` — JSON `{ roomName, reporterGuestId, targetSessionId, reason }` (rate limited; logged server-side).
+
+Rooms start in a **lobby** phase (`lobby:ready`, `lobby:team`, `lobby:config`, `lobby:start`, `lobby:kick`) before countdown.

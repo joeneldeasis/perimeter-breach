@@ -72,7 +72,8 @@ export const GRAPHICS_PRESETS: Record<QualityLevel, GraphicsPreset> = {
   },
   medium: {
     id: "medium",
-    pixelRatio: 1.25,
+    /** Tuned for 1080p on Radeon 680M class iGPUs (Phase 17). */
+    pixelRatio: 1,
     anisotropy: 4,
     shadows: true,
     shadowMapSize: 1024,

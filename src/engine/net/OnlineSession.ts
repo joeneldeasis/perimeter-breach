@@ -56,6 +56,7 @@ export class OnlineSession {
   private lobbyState: LobbyWireState | null = null;
   private lobbyHandlers = new Set<(state: LobbyWireState) => void>();
   private lobbyPingTimer: number | null = null;
+  private bytesSent = 0;
 
   readonly mode = "online" as const;
 
@@ -65,6 +66,16 @@ export class OnlineSession {
 
   setDebugSim(sim: Partial<NetworkDebugSim>): void {
     this.debug = { ...this.debug, ...sim };
+  }
+
+  networkBytesSent(): number {
+    return this.bytesSent;
+  }
+
+  consumeNetworkBytesSent(): number {
+    const value = this.bytesSent;
+    this.bytesSent = 0;
+    return value;
   }
 
   hudSync(): OnlineHudSync {
@@ -293,6 +304,8 @@ export class OnlineSession {
       if (!this.room) {
         return;
       }
+      const payload = JSON.stringify({ frame: full, clientTimeMs: full.clientTimeMs });
+      this.bytesSent += payload.length;
       this.room.send("input", { frame: full, clientTimeMs: full.clientTimeMs });
     };
     if (this.debug.dropRate > 0 && Math.random() < this.debug.dropRate) {

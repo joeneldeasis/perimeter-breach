@@ -44,7 +44,7 @@ export async function assembleFoundry(
     if (needsDoubleSide(placement.kit)) {
       enableDoubleSided(source);
     }
-    if (placements.length >= 4 && canInstance(source)) {
+    if (placements.length >= 3 && canInstance(source)) {
       group.add(instanceBatch(source, placements));
       continue;
     }

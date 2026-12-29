@@ -244,7 +244,8 @@ export function PerfStrip({ hud, settings }: { hud: HudState; settings: GameSett
       {settings.hudShowLatency ? <span>{hud.pingMs === 0 ? "local 0ms" : `${hud.pingMs}ms`}</span> : null}
       {settings.showPerf ? (
         <span className="hidden sm:inline">
-          {hud.cpuFrameMs.toFixed(1)}ms · {hud.drawCalls} dc
+          {hud.cpuFrameMs.toFixed(1)}ms · {hud.drawCalls} dc · p95{" "}
+          {(hud.perf?.frameTimeP95Ms ?? hud.frameMs).toFixed(0)}ms
         </span>
       ) : null}
     </div>

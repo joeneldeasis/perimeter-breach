@@ -2,7 +2,8 @@ import type RAPIER from "@dimforge/rapier3d-compat";
 import * as THREE from "three/webgpu";
 import { quatFromAxisAngle } from "../../shared/math";
 import type { PhysicsWorld } from "../physics/PhysicsWorld";
-import type { Brush, BrushKind, MapDefinition } from "./mapTypes";
+import type { BrushKind, MapDefinition } from "./mapTypes";
+import { batchBrushMeshes } from "./BrushBatcher";
 
 const KIND_COLOR: Record<BrushKind, number> = {
   floor: 0x8a8376,
@@ -24,9 +25,10 @@ export function buildMap(map: MapDefinition, physics: PhysicsWorld): BuiltMap {
   const colliders: RAPIER.Collider[] = [];
   const materials = new Map<BrushKind, THREE.MeshStandardMaterial>();
 
-  for (const brush of map.brushes) {
-    const mesh = createBrushMesh(brush, materials);
+  for (const mesh of batchBrushMeshes(map.brushes, (kind) => materialFor(kind, materials))) {
     group.add(mesh);
+  }
+  for (const brush of map.brushes) {
     colliders.push(createBrushCollider(brush, physics));
   }
 
@@ -51,23 +53,7 @@ function materialFor(
   return material;
 }
 
-function createBrushMesh(
-  brush: Brush,
-  cache: Map<BrushKind, THREE.MeshStandardMaterial>,
-): THREE.Mesh {
-  const geometry = new THREE.BoxGeometry(brush.size[0], brush.size[1], brush.size[2]);
-  const mesh = new THREE.Mesh(geometry, materialFor(brush.kind, cache));
-  mesh.position.set(brush.position[0], brush.position[1], brush.position[2]);
-  if (brush.rotation) {
-    mesh.rotation.set(brush.rotation[0], brush.rotation[1], brush.rotation[2]);
-  }
-  mesh.castShadow = brush.kind !== "floor";
-  mesh.receiveShadow = true;
-  mesh.name = brush.id;
-  return mesh;
-}
-
-function createBrushCollider(brush: Brush, physics: PhysicsWorld): RAPIER.Collider {
+function createBrushCollider(brush: import("./mapTypes").Brush, physics: PhysicsWorld): RAPIER.Collider {
   const bodyDesc = physics.rapier.RigidBodyDesc.fixed().setTranslation(
     brush.position[0],
     brush.position[1],

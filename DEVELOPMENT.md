@@ -2,6 +2,8 @@
 
 ## Current phase
 
+**Phase 17 — Performance** adds brush mesh batching, AI spatial culling, optional pathfind worker, effect pooling, extended benchmark metrics, and the **Performance overlay** (Settings → Development). See `PERFORMANCE.md` and `npm run bench:compare`.
+
 **Phase 16 — Multiplayer lobby** adds guest profiles (local storage), server browser (`GET /api/lobby/rooms`), invite codes, password/private/public rooms, pre-match lobby (ready, team, host config, kick/report), and HTTP report intake. Rooms start in `lobby` phase before countdown. Client UI: menu **Multiplayer** tabs and in-match `MatchLobbyOverlay`.
 
 **Phase 15 — Immersive spatial audio** adds `SpatialAudioEngine`: HRTF panners, distance attenuation, occlusion filtering, indoor/outdoor ambience beds, surface-aware footsteps, weapon/reload/impact/tactical/UI/announcement buses, and autoplay unlock. Tune volumes under Settings → Audio. Sounds are procedural (see `public/audio/README.md`).

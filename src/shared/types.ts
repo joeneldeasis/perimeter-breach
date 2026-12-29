@@ -5,6 +5,7 @@ import type { RoundHudState } from "./round";
 import type { TacticalHudState } from "./equipment/types";
 import type { CombatTeam } from "./combat";
 import type { LobbyWireState } from "./lobby/types";
+import type { PerfHudMetrics } from "./perf";
 
 export type QualityLevel = "low" | "medium" | "high" | "ultra";
 export type BotDifficulty = "easy" | "normal" | "hard" | "expert";
@@ -153,6 +154,7 @@ export interface HudState {
   tactical: TacticalHudState | null;
   flashOverlay: number;
   lobby: LobbyWireState | null;
+  perf: PerfHudMetrics | null;
 }
 
 export const DEFAULT_SETTINGS: GameSettings = {

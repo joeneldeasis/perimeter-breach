@@ -11,6 +11,7 @@ import {
   TacticalPanel,
   VitalsPanel,
 } from "./hud/HudComponents";
+import { PerformanceOverlayPanel } from "./hud/PerformanceOverlay";
 
 interface HudProps {
   hud: HudState | null;
@@ -32,6 +33,7 @@ export function Hud({ hud, settings, locked, paused }: HudProps) {
 
       <MatchBanner hud={hud} />
       <PerfStrip hud={hud} settings={settings} />
+      <PerformanceOverlayPanel hud={hud} settings={settings} />
 
       {hud.round?.phase === "freeze" ? (
         <HudBanner freeze={Math.ceil(hud.round.freezeLeft)} />

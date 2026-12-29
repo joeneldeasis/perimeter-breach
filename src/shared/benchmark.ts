@@ -93,6 +93,11 @@ export interface BenchmarkSample {
   losRays: number;
   pathfinds: number;
   fallbackReason: string | null;
+  quality: string;
+  physicsMsAvg: number;
+  aiMsAvg: number;
+  jsHeapMb: number | null;
+  textureMemoryMb: number;
 }
 
 export function isBenchmarkScenarioId(value: string | null): value is BenchmarkScenarioId {

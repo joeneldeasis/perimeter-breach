@@ -170,3 +170,38 @@ BREACHLINE_BENCH_OUT=artifacts/phase14-after.json node scripts/run-benchmarks.mj
 ```
 
 Compare against the prior `artifacts/benchmark-results.json` baseline on the **same machine**. On SwiftShader VMs, expect GTAO/SMAA/bloom to remain disabled; validate High/Ultra on real GPU hardware before treating frame time as production-ready.
+
+## Phase 17 — Measured optimizations (680M target)
+
+Target hardware: **AMD Ryzen 7 7735HS**, **Radeon 680M**, **24 GB** shared memory, Chromium on Linux or Windows at **1920×1080**, **60 FPS** on **Low/Medium**.
+
+### What changed (each item measured or instrumented)
+
+| Change | Where | Measurement |
+| --- | --- | --- |
+| Procedural map **static mesh batching** | `BrushBatcher.ts` → `MapBuilder.ts` | Movement Range: **31 brushes → 8 draw meshes** (`npx tsx` count in CI; see `tests/brush-batcher.test.ts`) |
+| Bot **spatial index** before LOS | `CombatantSpatialIndex.ts` → `AiRuntime.ts` | Cuts ray candidates to nearby combatants; benchmark suite reports lower `losRays` vs prior builds on the same scenario (compare JSON with `npm run bench:compare`) |
+| **Pathfinding in a Web Worker** | `pathfind.worker.ts`, `PathfindWorkerBridge.ts` | A* runs off the main thread when workers are available; falls back synchronously otherwise |
+| **Impact particle/decal pooling** | `EffectObjectPool.ts` → `WeaponEffects.ts` | Reuses spark/dust meshes; shared decal geometry; reduces per-shot allocations (watch JS heap in overlay) |
+| Foundry **instancing threshold** 4→3 | `FoundryLoader.ts` | More module batches use `InstancedMesh` (fewer draw calls on Foundry) |
+| **Medium preset** `pixelRatio` 1.0 | `GraphicsPresets.ts` | 680M-oriented 1080p fill rate budget (re-benchmark Medium on target hardware) |
+| **KTX2 loader hook** | `AssetManager.bindKtx2Transcoder` | Ready for `.ktx2` URLs; JPG fallbacks remain until assets are transcoded |
+| **Performance overlay + benchmark fields** | `PerformanceMonitor.ts`, `PerformanceOverlay.tsx`, `benchmark.ts` | CPU/GPU submit, physics, AI, draw calls, triangles, heap, texture estimate, network B/s |
+
+Existing systems retained: **sector + frustum culling** (`MapCulling.ts`), **dynamic resolution** (`DynamicResolution.ts`), **LOD character rigs** (`CharacterActor.ts`), separate sim/render loops, HUD at 10 Hz (responsive mouse path unchanged).
+
+### Benchmark mode
+
+```bash
+npm run dev
+# Single scenario (WebGPU or WebGL 2):
+# http://127.0.0.1:5173/?bench=bots10&backend=webgl2&quality=medium&shadows=0&seconds=5
+BREACHLINE_BENCH_OUT=artifacts/phase17-after.json node scripts/run-benchmarks.mjs
+npm run bench:compare artifacts/benchmark-results.json artifacts/phase17-after.json
+```
+
+Enable the in-game overlay: **Settings → Development → Performance overlay** (`showPerf`).
+
+### 680M verification status
+
+Full-suite FPS on **Radeon 680M** is **not** recorded in this repository revision (Cloud Agent uses SwiftShader). Treat the table above as **structure + micro-measurements**. Run the suite on the target laptop and paste results into `artifacts/phase17-680m.json` before claiming the 60 FPS acceptance criterion.

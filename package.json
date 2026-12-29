@@ -12,6 +12,7 @@
     "maps": "node scripts/generate-textures.mjs && tsx scripts/build-maps.ts",
     "characters": "tsx scripts/verify-production-assets.ts",
     "bench:cpu": "tsx scripts/cpu-profile.mjs",
+    "bench:compare": "node scripts/compare-benchmarks.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
