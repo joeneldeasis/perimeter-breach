@@ -4,6 +4,7 @@ import { monitor } from "@colyseus/monitor";
 import { createServer } from "node:http";
 import express from "express";
 import { DeathmatchRoom } from "./rooms/DeathmatchRoom.js";
+import { CompetitiveRoundRoom } from "./rooms/CompetitiveRoundRoom.js";
 
 const port = Number(process.env.PORT ?? 2567);
 const app = express();
@@ -18,6 +19,7 @@ const gameServer = new Server({
 });
 
 gameServer.define("deathmatch", DeathmatchRoom).filterBy(["roomName"]);
+gameServer.define("competitive", CompetitiveRoundRoom).filterBy(["roomName"]);
 
 app.use("/colyseus", monitor());
 httpServer.listen(port, () => {

@@ -150,6 +150,7 @@ export class Game {
   private renderLoopStarts = 0;
   private simulationStarts = 0;
   private renderedFrames = 0;
+  private spectatorIndex = 0;
 
   private constructor(
     canvas: HTMLCanvasElement,
@@ -230,6 +231,14 @@ export class Game {
 
   purchaseRoundWeapon(weaponId: string): boolean {
     return this.round?.purchaseLocal(weaponId) ?? false;
+  }
+
+  purchaseRoundEquipment(item: import("../shared/round/competitive").EquipmentId): boolean {
+    return this.round?.purchaseEquipmentLocal(item) ?? false;
+  }
+
+  switchRoundTeam(): boolean {
+    return this.round?.switchTeamLocal() !== null;
   }
 
   restartMatch(): void {
@@ -424,7 +433,8 @@ export class Game {
       ? (this.builtMap.document as { views?: typeof spawns }).views ?? []
       : [];
     const view = viewId ? views.find((spawn) => spawn.id === viewId) : undefined;
-    const spawn = view ?? pickSpawn(spawns, this.matchConfig.kind, "attack", occupied);
+    const team = this.round?.teamFor("local") ?? "attack";
+    const spawn = view ?? pickSpawn(spawns, this.matchConfig.kind, team, occupied);
     return {
       position: { x: spawn.position[0], y: spawn.position[1], z: spawn.position[2] },
       yaw: spawn.yaw,
@@ -465,15 +475,6 @@ export class Game {
     const botCount = this.scenario ? this.scenario.bots : sessionBotCount(this.session);
     const botDifficulty = sessionBotDifficulty(this.session);
 
-    if (this.session.type === "round" && this.roundConfig && this.builtMap) {
-      this.shop = await this.assets.loadJson<ShopCatalog>("/weapons/shop.json");
-      this.round = new RoundMode(
-        this.roundConfig,
-        this.builtMap.document?.sites ?? [],
-        this.shop,
-      );
-    }
-
     let lighting:
       | {
           sky: number;
@@ -493,6 +494,14 @@ export class Game {
       const physics = await PhysicsWorld.create();
       this.physics = physics;
       this.builtMap = await loadMap(wantMap, physics, this.assets);
+      if (this.session.type === "round" && this.roundConfig) {
+        this.shop = await this.assets.loadJson<ShopCatalog>("/weapons/shop.json");
+        this.round = new RoundMode(
+          this.roundConfig,
+          this.builtMap.document?.sites ?? [],
+          this.shop,
+        );
+      }
       lighting = this.builtMap.document
         ? {
             ...this.builtMap.document.lighting,
@@ -546,6 +555,10 @@ export class Game {
       this.combat.onKillEvent((event) => {
         this.deathmatch?.recordKill(event);
         this.round?.recordKill(event);
+        const victim = this.combat?.combatants().find((entry) => entry.id === event.victimId);
+        if (victim) {
+          this.round?.onPlayerDeath(event.victimId, victim.pose.position);
+        }
       });
       this.combat.onDamageEvent((event) => {
         if (event.victimId === "local" && event.healthDamage > 0) {
@@ -745,6 +758,7 @@ export class Game {
         reloadPressed: weaponIntent.reloadPressed,
         aimHeld: weaponIntent.aimHeld,
         slot: weaponIntent.slot,
+        interact: this.input.interactHeld(),
       });
       const auth = session.authoritativeLocalPose();
       if (auth) {
@@ -824,7 +838,6 @@ export class Game {
           position: entry.pose.position,
         })) ?? [];
       this.round.tickObjective(combatants, tickDt);
-      this.round.checkCombatEnd(combatants);
       this.syncRoundPhaseTransitions();
     }
     if (online && this.network.onlineSession && this.combat) {
@@ -852,7 +865,12 @@ export class Game {
     }
 
     const alive = this.combat?.localAlive() ?? true;
-    if (!this.paused && locked && alive && !this.sessionEnded()) {
+    const roundSpectate =
+      this.session.type === "round" &&
+      Boolean(this.round?.live) &&
+      !alive &&
+      this.round?.phase === "live";
+    if (!this.paused && locked && (alive || roundSpectate) && !this.sessionEnded()) {
       const look = this.input.consumeLook();
       this.lookDx = look.dx;
       this.lookDy = look.dy;
@@ -876,7 +894,22 @@ export class Game {
         };
     const view = this.weapons.viewState();
     const death = this.combat?.deathView();
-    if (death) {
+    if (roundSpectate) {
+      const team = this.round?.teamFor("local") ?? "attack";
+      const mates = (this.combat?.combatants() ?? []).filter(
+        (entry) => entry.team === team && entry.alive && entry.id !== "local",
+      );
+      if (this.input.consumeWeaponIntent().firePressed && mates.length > 1) {
+        this.spectatorIndex = (this.spectatorIndex + 1) % mates.length;
+      }
+      const target = mates[this.spectatorIndex % Math.max(1, mates.length)];
+      if (target) {
+        const eye = eyeFromPose(target.pose.position, 1.62);
+        this.fpCamera.setDeathView({ x: eye.x, y: eye.y, z: eye.z }, target.pose.yaw);
+      } else if (death) {
+        this.fpCamera.setDeathView(death.position, death.yaw);
+      }
+    } else if (death) {
       this.fpCamera.setDeathView(death.position, death.yaw);
     } else {
       const worldFov =
@@ -976,7 +1009,7 @@ export class Game {
               }
             : null,
         match: this.deathmatch?.hud() ?? this.onlineMatchHud(),
-        round: this.round?.hud() ?? null,
+        round: this.round?.hud(this.combat?.localAlive() ?? true) ?? null,
         scoreboard:
           this.input.scoreboardHeld() ||
           this.deathmatch?.phase === "ended" ||
@@ -1146,6 +1179,9 @@ export class Game {
     this.player.respawn(spawn.position);
     this.fpCamera.yaw = spawn.yaw;
     this.fpCamera.pitch = 0;
+    this.combat.setLocalTeam(this.round.teamFor("local"));
+    const roundHud = this.round.hud(true);
+    this.combat.setLocalArmor(roundHud.hasArmor ? 100 : 0);
     const owned = this.round.loadoutFor("local");
     const defs = this.weaponDefinitions.filter((definition) => owned.includes(definition.id));
     if (defs.length > 0) {

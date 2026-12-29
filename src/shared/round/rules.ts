@@ -2,6 +2,7 @@ import { parseDifficulty } from "../ai";
 import { MATCH_WEAPONS } from "../match";
 import type { CombatTeam } from "../combat";
 import type { KillEvent } from "../combat";
+import { DEFAULT_COMPETITIVE_ECONOMY } from "./competitive";
 import {
   DEFAULT_ROUND_CONFIG,
   ROUND_MAPS,
@@ -30,6 +31,38 @@ export function sanitizeRoundConfig(input: Partial<RoundConfig> | null | undefin
     chargeFuseSeconds: clampInt(merged.chargeFuseSeconds, 20, 60, DEFAULT_ROUND_CONFIG.chargeFuseSeconds),
     roundsToWin: clampInt(merged.roundsToWin, 3, 13, DEFAULT_ROUND_CONFIG.roundsToWin),
     weaponIds: weaponIds.length > 0 ? weaponIds : [...DEFAULT_ROUND_CONFIG.weaponIds],
+    preferredTeam:
+      merged.preferredTeam === "attack" || merged.preferredTeam === "defend"
+        ? merged.preferredTeam
+        : "auto",
+    halftimeRound: clampInt(
+      merged.halftimeRound,
+      1,
+      24,
+      clampInt(merged.roundsToWin, 3, 13, DEFAULT_ROUND_CONFIG.roundsToWin),
+    ),
+    teamSwitchAllowance: clampInt(
+      merged.teamSwitchAllowance,
+      0,
+      3,
+      DEFAULT_ROUND_CONFIG.teamSwitchAllowance,
+    ),
+    economy: sanitizeEconomy(merged.economy),
+  };
+}
+
+function sanitizeEconomy(raw: Partial<RoundConfig["economy"]> | undefined): RoundConfig["economy"] {
+  const base = DEFAULT_COMPETITIVE_ECONOMY;
+  const merged = { ...base, ...raw };
+  return {
+    startMoney: clampInt(merged.startMoney, 0, 20000, base.startMoney),
+    maxMoney: clampInt(merged.maxMoney, 1000, 50000, base.maxMoney),
+    killReward: clampInt(merged.killReward, 0, 10000, base.killReward),
+    winReward: clampInt(merged.winReward, 0, 20000, base.winReward),
+    lossReward: clampInt(merged.lossReward, 0, 20000, base.lossReward),
+    plantReward: clampInt(merged.plantReward, 0, 5000, base.plantReward),
+    lossBonusPerStreak: clampInt(merged.lossBonusPerStreak, 0, 5000, base.lossBonusPerStreak),
+    maxLossStreak: clampInt(merged.maxLossStreak, 0, 10, base.maxLossStreak),
   };
 }
 

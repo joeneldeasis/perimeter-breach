@@ -9,6 +9,10 @@ export interface ChargeState {
   plantProgress: number;
   defuseProgress: number;
   planterId: string | null;
+  /** Player id carrying the Relay charge (attackers only). */
+  carrierId: string | null;
+  dropped: boolean;
+  dropPosition: Vec3 | null;
 }
 
 export function createChargeState(): ChargeState {
@@ -19,7 +23,62 @@ export function createChargeState(): ChargeState {
     plantProgress: 0,
     defuseProgress: 0,
     planterId: null,
+    carrierId: null,
+    dropped: false,
+    dropPosition: null,
   };
+}
+
+const BOMB_PICKUP_RADIUS = 1.65;
+
+export function assignBombCarrier(carrierId: string, state: ChargeState = createChargeState()): ChargeState {
+  return {
+    ...state,
+    carrierId,
+    dropped: false,
+    dropPosition: null,
+  };
+}
+
+export function dropBomb(carrierId: string, position: Vec3, state: ChargeState): ChargeState {
+  if (state.planted || state.carrierId !== carrierId) {
+    return state;
+  }
+  return {
+    ...state,
+    carrierId: null,
+    dropped: true,
+    dropPosition: { ...position },
+    plantProgress: 0,
+    planterId: null,
+    siteId: null,
+  };
+}
+
+export function tryPickupBomb(
+  pickerId: string,
+  position: Vec3,
+  state: ChargeState,
+): ChargeState {
+  if (state.planted || !state.dropped || !state.dropPosition || state.carrierId) {
+    return state;
+  }
+  const dx = position.x - state.dropPosition.x;
+  const dy = position.y - state.dropPosition.y;
+  const dz = position.z - state.dropPosition.z;
+  if (Math.hypot(dx, dy, dz) > BOMB_PICKUP_RADIUS) {
+    return state;
+  }
+  return {
+    ...state,
+    carrierId: pickerId,
+    dropped: false,
+    dropPosition: null,
+  };
+}
+
+export function playerHasBomb(playerId: string, state: ChargeState): boolean {
+  return state.carrierId === playerId;
 }
 
 export function distanceToSite(position: Vec3, site: RoundSite): number {
@@ -54,7 +113,7 @@ export function advancePlant(
   planterId: string,
   fuseSeconds: number,
 ): ChargeState {
-  if (state.planted) {
+  if (state.planted || state.carrierId !== planterId) {
     return state;
   }
   const plantProgress =
@@ -69,6 +128,9 @@ export function advancePlant(
       plantProgress: 0,
       defuseProgress: 0,
       planterId: null,
+      carrierId: null,
+      dropped: false,
+      dropPosition: null,
     };
   }
   return {

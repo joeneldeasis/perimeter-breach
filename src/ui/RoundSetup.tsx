@@ -18,12 +18,32 @@ export function RoundSetup({ loading, onBack, onStart }: RoundSetupProps) {
   return (
     <div className="absolute inset-0 z-20 flex items-center justify-center bg-[radial-gradient(circle_at_top,_#243044,_#0c0e12_58%)] p-6">
       <div className="w-full max-w-xl rounded-xl border border-white/10 bg-[#141820] p-6 shadow-2xl">
-        <p className="text-xs uppercase tracking-[0.35em] text-amber-300/80">Offline round game</p>
-        <h2 className="mt-2 text-3xl font-semibold text-white">Relay charge</h2>
+        <p className="text-xs uppercase tracking-[0.35em] text-amber-300/80">Competitive tactical · offline</p>
+        <h2 className="mt-2 text-3xl font-semibold text-white">Attack / defend rounds</h2>
         <p className="mt-2 text-sm leading-6 text-slate-300">
-          Attack as Vesper, plant the Relay charge on Sirocco, and win {config.roundsToWin} rounds. Defenders play as
-          Aegis bots.
+          Buy phase, bomb carrier, plant/defuse on Sirocco, economy rewards, and {config.roundsToWin}-round match victory.
+          Bots fill the enemy team.
         </p>
+
+        <label className="mt-6 block text-sm text-slate-300">
+          Your team
+          <select
+            className="mt-2 w-full rounded border border-white/15 bg-[#0f1319] px-3 py-2"
+            value={config.preferredTeam}
+            onChange={(event) =>
+              setConfig(
+                sanitizeRoundConfig({
+                  ...config,
+                  preferredTeam: event.target.value as RoundConfig["preferredTeam"],
+                }),
+              )
+            }
+          >
+            <option value="auto">Auto balance</option>
+            <option value="attack">Vesper (attack)</option>
+            <option value="defend">Aegis (defend)</option>
+          </select>
+        </label>
 
         <label className="mt-6 block text-sm text-slate-300">
           Map

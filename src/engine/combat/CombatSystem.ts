@@ -130,7 +130,7 @@ export class CombatSystem {
     this.local = createCombatant({
       id: "local",
       name: "You",
-      team: "attack",
+      team: this.local.team === "defend" || this.local.team === "attack" ? this.local.team : "attack",
       pose: { position: this.spawn.position, yaw: this.spawn.yaw, stance: "stand" },
       spawnProtection: this.spawnProtectionSeconds,
     });
@@ -139,6 +139,16 @@ export class CombatSystem {
     this.respawnTimer = 0;
     this.killFeed = [];
     this.damageLog = [];
+  }
+
+  setLocalTeam(team: CombatantState["team"]): void {
+    if (team === "attack" || team === "defend") {
+      this.local = { ...this.local, team };
+    }
+  }
+
+  setLocalArmor(armor: number): void {
+    this.local = { ...this.local, armor: Math.max(0, armor) };
   }
 
   setFriendlyFire(enabled: boolean): void {

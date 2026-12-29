@@ -56,6 +56,7 @@ async function main() {
       reloadPressed: false,
       aimHeld: false,
       slot: null,
+      interact: false,
     };
     roomA.send("input", { frame, clientTimeMs: frame.clientTimeMs });
   }, 1000 / 64);

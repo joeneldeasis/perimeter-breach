@@ -1,6 +1,6 @@
 # Breachline authoritative server
 
-Node.js + Colyseus deathmatch room at **64 Hz**. The server imports shared gameplay math and weapon definitions from `../src/shared` and `../src/engine` (movement, weapons, combat) — clients never send positions, damage, or kills.
+Node.js + Colyseus at **64 Hz**: **`deathmatch`** (FFA/TDM) and **`competitive`** (attack/defend rounds on Sirocco). Shared rules live in `../src/shared/round/sim.ts` for the competitive room. Clients send inputs and buy/switch messages only — never positions, damage, or round outcomes.
 
 ## Commands
 

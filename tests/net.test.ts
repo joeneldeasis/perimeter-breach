@@ -27,6 +27,7 @@ describe("net protocol", () => {
       reloadPressed: false,
       aimHeld: true,
       slot: 1,
+      interact: true,
     });
     expect(frame?.forward).toBe(1);
     expect(frame?.strafe).toBe(-1);

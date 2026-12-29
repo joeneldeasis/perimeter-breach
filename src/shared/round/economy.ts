@@ -1,10 +1,16 @@
-export const START_MONEY = 800;
-export const MAX_MONEY = 16000;
+import {
+  DEFAULT_COMPETITIVE_ECONOMY,
+  payoutAfterRound,
+  type CompetitiveEconomyRules,
+} from "./competitive";
 
-export const REWARD_KILL = 300;
-export const REWARD_ROUND_WIN = 3250;
-export const REWARD_ROUND_LOSS = 1400;
-export const REWARD_CHARGE_PLANTED = 300;
+export const START_MONEY = DEFAULT_COMPETITIVE_ECONOMY.startMoney;
+export const MAX_MONEY = DEFAULT_COMPETITIVE_ECONOMY.maxMoney;
+
+export const REWARD_KILL = DEFAULT_COMPETITIVE_ECONOMY.killReward;
+export const REWARD_ROUND_WIN = DEFAULT_COMPETITIVE_ECONOMY.winReward;
+export const REWARD_ROUND_LOSS = DEFAULT_COMPETITIVE_ECONOMY.lossReward;
+export const REWARD_CHARGE_PLANTED = DEFAULT_COMPETITIVE_ECONOMY.plantReward;
 
 export interface ShopCatalog {
   prices: Record<string, number>;
@@ -44,13 +50,13 @@ export function purchaseWeapon(
 
 export function applyRoundPayout(
   money: number,
-  options: { won: boolean; plantedCharge: boolean; kills: number },
+  options: { won: boolean; plantedCharge: boolean; kills: number; lossStreak?: number },
+  rules: CompetitiveEconomyRules = DEFAULT_COMPETITIVE_ECONOMY,
 ): number {
-  let next = money;
-  next += options.kills * REWARD_KILL;
-  if (options.plantedCharge) {
-    next += REWARD_CHARGE_PLANTED;
-  }
-  next += options.won ? REWARD_ROUND_WIN : REWARD_ROUND_LOSS;
-  return Math.min(MAX_MONEY, next);
+  return payoutAfterRound(money, rules, {
+    won: options.won,
+    plantedCharge: options.plantedCharge,
+    kills: options.kills,
+    lossStreak: options.lossStreak ?? 0,
+  }).money;
 }

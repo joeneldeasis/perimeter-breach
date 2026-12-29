@@ -1,0 +1,17 @@
+{
+  "economy": {
+    "startMoney": 800,
+    "maxMoney": 16000,
+    "killReward": 300,
+    "winReward": 3250,
+    "lossReward": 1400,
+    "plantReward": 300,
+    "lossBonusPerStreak": 500,
+    "maxLossStreak": 4
+  },
+  "equipment": {
+    "prices": { "armor": 650, "defuse_kit": 400 },
+    "armorReduction": 0.35,
+    "defuseSpeedMultiplier": 2
+  }
+}

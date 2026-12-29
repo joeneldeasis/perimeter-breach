@@ -1,292 +1,134 @@
 import type { CombatTeam, KillEvent } from "../../shared/combat";
 import type { ShopCatalog } from "../../shared/round/economy";
+import { DEFAULT_EQUIPMENT_CATALOG, type EquipmentCatalog, type EquipmentId } from "../../shared/round/competitive";
 import {
-  applyRoundPayout,
-  defaultOwnedWeapons,
-  purchaseWeapon,
-  START_MONEY,
-} from "../../shared/round/economy";
-import {
-  advanceDefuse,
-  advancePlant,
-  createChargeState,
-  siteAt,
-  tickCharge,
-  type ChargeState,
-} from "../../shared/round/objective";
-import {
-  buildMatchResult,
-  evaluateRoundEnd,
-  matchWinner,
-  roundKillCredits,
-  siteName,
-  type RoundConfig,
-  type RoundHudState,
-  type RoundPhase,
-  type RoundSite,
-} from "../../shared/round";
+  createCompetitiveRoundSim,
+  pickHumanTeam,
+  seedCompetitiveSim,
+  simHud,
+  simLoadoutFor,
+  simOnCombatantDeath,
+  simPrimeBotInteract,
+  simPurchaseEquipment,
+  simPurchaseWeapon,
+  simRecordKill,
+  simStartMatch,
+  simSwitchTeam,
+  simTeamFor,
+  simTick,
+  simArmorReduction,
+  type CompetitiveSimState,
+  type RoundCombatant,
+} from "../../shared/round/sim";
+import type { RoundConfig, RoundHudState, RoundPhase, RoundSite } from "../../shared/round";
+import type { Vec3 } from "../../shared/math";
 import type { GameMode } from "./GameMode";
 
 export class RoundMode implements GameMode {
   readonly id = "round";
   readonly mapId: string;
   readonly config: RoundConfig;
+  private readonly sim: CompetitiveSimState;
 
-  phase: RoundPhase = "freeze";
-  roundNumber = 1;
-  freezeLeft: number;
-  roundTimeLeft: number;
-  attackRounds = 0;
-  defendRounds = 0;
-  charge: ChargeState = createChargeState();
-  result: ReturnType<typeof buildMatchResult> | null = null;
-
-  private readonly sites: RoundSite[];
-  private readonly shop: ShopCatalog;
-  private money = new Map<string, number>();
-  private loadouts = new Map<string, Set<string>>();
-  private roundKills = new Map<string, number>();
-  private plantedThisRound = false;
-  private roundEndDelay = 0;
-  private readonly localTeam: CombatTeam = "attack";
-  private localInteract = false;
-  private combatantTeams = new Map<string, CombatTeam>();
-
-  constructor(config: RoundConfig, sites: RoundSite[], shop: ShopCatalog) {
+  constructor(config: RoundConfig, sites: RoundSite[], shop: ShopCatalog, equipment?: EquipmentCatalog) {
     this.config = config;
     this.mapId = config.mapId;
-    this.sites = sites.length > 0 ? sites : [];
-    this.shop = shop;
-    this.freezeLeft = config.freezeSeconds;
-    this.roundTimeLeft = config.roundSeconds;
+    this.sim = createCompetitiveRoundSim(config, sites, shop, equipment ?? DEFAULT_EQUIPMENT_CATALOG);
+  }
+
+  get phase(): RoundPhase {
+    return this.sim.phase;
   }
 
   get live(): boolean {
-    return this.phase === "live";
+    return this.sim.phase === "live";
   }
 
   start(_immediate = false): void {
-    this.roundNumber = 1;
-    this.attackRounds = 0;
-    this.defendRounds = 0;
-    this.result = null;
-    this.beginRoundFreeze();
+    simStartMatch(this.sim);
   }
 
-  seed(combatants: Array<{ id: string; team: CombatTeam }>): void {
-    this.combatantTeams = new Map(combatants.map((entry) => [entry.id, entry.team]));
-    for (const entry of combatants) {
-      this.money.set(entry.id, START_MONEY);
-      this.loadouts.set(entry.id, new Set(defaultOwnedWeapons(this.shop)));
-      this.roundKills.set(entry.id, 0);
-    }
+  seed(combatants: Array<{ id: string; team: CombatTeam; name?: string }>): void {
+    const attack = combatants.filter((c) => c.team === "attack").length;
+    const defend = combatants.filter((c) => c.team === "defend").length;
+    const humanTeam = pickHumanTeam(this.config, attack, defend);
+    const mapped = combatants.map((entry) =>
+      entry.id === "local" ? { ...entry, team: humanTeam } : entry,
+    );
+    seedCompetitiveSim(this.sim, mapped);
   }
 
   setInteract(held: boolean): void {
-    this.localInteract = held;
+    this.sim.localInteract.set("local", held);
   }
 
   purchaseLocal(weaponId: string): boolean {
-    if (this.phase !== "freeze") {
-      return false;
-    }
-    const money = this.money.get("local") ?? START_MONEY;
-    const owned = this.loadouts.get("local") ?? new Set(defaultOwnedWeapons(this.shop));
-    const outcome = purchaseWeapon(money, weaponId, this.shop, owned);
-    if (!outcome.ok) {
-      return false;
-    }
-    this.money.set("local", outcome.money);
-    this.loadouts.set("local", outcome.owned);
-    return true;
+    return simPurchaseWeapon(this.sim, "local", weaponId);
+  }
+
+  purchaseEquipmentLocal(item: EquipmentId): boolean {
+    return simPurchaseEquipment(this.sim, "local", item);
+  }
+
+  switchTeamLocal(): CombatTeam | null {
+    return simSwitchTeam(this.sim, "local");
   }
 
   loadoutFor(id: string): string[] {
-    return [...(this.loadouts.get(id) ?? new Set(defaultOwnedWeapons(this.shop)))];
+    return simLoadoutFor(this.sim, id);
+  }
+
+  teamFor(id: string): CombatTeam {
+    return simTeamFor(this.sim, id);
+  }
+
+  armorReductionFor(id: string): number {
+    return simArmorReduction(this.sim, id);
   }
 
   recordKill(event: KillEvent): void {
-    if (this.phase !== "live") {
-      return;
-    }
-    this.roundKills = roundKillCredits(this.roundKills, event);
+    simRecordKill(this.sim, event);
+  }
+
+  onPlayerDeath(playerId: string, position: Vec3): void {
+    simOnCombatantDeath(this.sim, playerId, position);
   }
 
   update(dt: number): void {
-    if (this.phase === "match-ended") {
+    if (this.sim.phase === "live") {
       return;
     }
-    if (this.phase === "round-ended") {
-      this.roundEndDelay -= dt;
-      if (this.roundEndDelay <= 0) {
-        const winner = matchWinner(this.attackRounds, this.defendRounds, this.config.roundsToWin);
-        if (winner) {
-          this.phase = "match-ended";
-          this.result = buildMatchResult(this.attackRounds, this.defendRounds, this.config.roundsToWin);
-        } else {
-          this.roundNumber += 1;
-          this.beginRoundFreeze();
-        }
-      }
-      return;
-    }
-    if (this.phase === "freeze") {
-      this.freezeLeft = Math.max(0, this.freezeLeft - dt);
-      if (this.freezeLeft <= 0) {
-        this.phase = "live";
-        this.roundTimeLeft = this.config.roundSeconds;
-        this.charge = createChargeState();
-        this.plantedThisRound = false;
-        this.roundKills = new Map();
-        for (const id of this.money.keys()) {
-          this.roundKills.set(id, 0);
-        }
-      }
-      return;
-    }
-
-    this.roundTimeLeft = Math.max(0, this.roundTimeLeft - dt);
-    this.charge = tickCharge(this.charge, dt, this.config.chargeFuseSeconds);
+    simTick(this.sim, dt, []);
   }
 
   tickObjective(
-    combatants: Array<{ id: string; team: CombatTeam; alive: boolean; position: { x: number; y: number; z: number } }>,
+    combatants: Array<{ id: string; team: CombatTeam; alive: boolean; position: Vec3 }>,
     dt: number,
   ): void {
-    if (this.phase !== "live") {
+    if (this.sim.phase !== "live") {
       return;
     }
-
-    if (this.charge.planted) {
-      const site = this.sites.find((entry) => entry.id === this.charge.siteId);
-      if (site) {
-        for (const combatant of combatants) {
-          if (!combatant.alive || combatant.team !== "defend") {
-            continue;
-          }
-          if (!siteAt(combatant.position, [site])) {
-            continue;
-          }
-          if (combatant.id === "local" && !this.localInteract) {
-            continue;
-          }
-          const rate = combatant.id === "local" ? 1 : 0.35;
-          const wasPlanted = this.charge.planted;
-          const next = advanceDefuse(this.charge, dt * rate, this.config.defuseSeconds, site);
-          if (wasPlanted && !next.planted) {
-            this.charge = createChargeState();
-            this.finishRound("defend");
-            return;
-          }
-          this.charge = next;
-        }
-      }
-      this.checkCombatEnd(combatants);
-      return;
-    }
-
-    for (const combatant of combatants) {
-      if (!combatant.alive || combatant.team !== "attack") {
-        continue;
-      }
-      const site = siteAt(combatant.position, this.sites);
-      if (!site) {
-        continue;
-      }
-      if (combatant.id === "local" && !this.localInteract) {
-        continue;
-      }
-      const rate = combatant.id === "local" ? 1 : 0.4;
-      this.charge = advancePlant(
-        this.charge,
-        dt * rate,
-        this.config.plantSeconds,
-        site,
-        combatant.id,
-        this.config.chargeFuseSeconds,
-      );
-      if (this.charge.planted) {
-        this.plantedThisRound = true;
-        break;
-      }
-    }
-    this.checkCombatEnd(combatants);
+    const list: RoundCombatant[] = combatants.map((entry) => ({
+      ...entry,
+      name: entry.id,
+      position: entry.position,
+    }));
+    simPrimeBotInteract(this.sim, list);
+    simTick(this.sim, dt, list);
   }
 
-  checkCombatEnd(
-    combatants: Array<{ id: string; team: CombatTeam; alive: boolean }>,
-  ): void {
-    const verdict = evaluateRoundEnd(this.charge, this.roundTimeLeft, combatants);
-    if (verdict?.roundWinner) {
-      this.finishRound(verdict.roundWinner);
-    }
-  }
-
-  hud(): RoundHudState {
-    const loadout = this.loadoutFor("local");
-    const site = siteName(this.sites, this.charge.siteId);
-    let interactHint: string | null = null;
-    if (this.phase === "live" && this.charge.planted) {
-      interactHint = "Hold E to disarm the Relay charge";
-    } else if (this.phase === "live" && !this.charge.planted && this.localTeam === "attack") {
-      interactHint = "Hold E on site to plant the Relay charge";
-    } else if (this.phase === "freeze") {
-      interactHint = "Buy weapons — press B";
-    }
-    return {
-      phase: this.phase,
-      roundNumber: this.roundNumber,
-      freezeLeft: this.freezeLeft,
-      roundTimeLeft: this.roundTimeLeft,
-      attackRounds: this.attackRounds,
-      defendRounds: this.defendRounds,
-      roundsToWin: this.config.roundsToWin,
-      money: this.money.get("local") ?? START_MONEY,
-      loadout,
-      chargePlanted: this.charge.planted,
-      chargeSiteName: site,
-      fuseLeft: this.charge.planted ? this.charge.fuseLeft : null,
-      plantProgress: this.charge.plantProgress,
-      defuseProgress: this.charge.defuseProgress,
-      localTeam: this.localTeam,
-      result: this.result,
-      interactHint,
-    };
+  hud(localAlive: boolean): RoundHudState {
+    return simHud(this.sim, "local", { spectator: this.sim.phase === "live" && !localAlive });
   }
 
   dispose(): void {
-    this.money.clear();
-    this.loadouts.clear();
-    this.roundKills.clear();
-    this.combatantTeams.clear();
-    this.result = null;
-  }
-
-  private beginRoundFreeze(): void {
-    this.phase = "freeze";
-    this.freezeLeft = this.config.freezeSeconds;
-    this.charge = createChargeState();
-    this.plantedThisRound = false;
-    this.localInteract = false;
-  }
-
-  private finishRound(winner: CombatTeam): void {
-    if (this.phase !== "live") {
-      return;
-    }
-    if (winner === "attack") {
-      this.attackRounds += 1;
-    } else {
-      this.defendRounds += 1;
-    }
-    for (const [id, team] of this.combatantTeams) {
-      const won = team === winner;
-      const kills = this.roundKills.get(id) ?? 0;
-      const planted = this.plantedThisRound && team === "attack";
-      const money = this.money.get(id) ?? START_MONEY;
-      this.money.set(id, applyRoundPayout(money, { won, plantedCharge: planted, kills }));
-    }
-    this.phase = "round-ended";
-    this.roundEndDelay = 4;
+    this.sim.money.clear();
+    this.sim.inventory.clear();
+    this.sim.roundKills.clear();
+    this.sim.teams.clear();
+    this.sim.lossStreak.clear();
+    this.sim.teamSwitchRemaining.clear();
+    this.sim.localInteract.clear();
+    this.sim.result = null;
   }
 }

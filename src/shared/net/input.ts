@@ -16,6 +16,7 @@ export interface PlayerInputFrame {
   reloadPressed: boolean;
   aimHeld: boolean;
   slot: number | null;
+  interact: boolean;
 }
 
 export interface PlayerInputMessage {
@@ -62,6 +63,7 @@ export function sanitizeInputFrame(raw: Partial<PlayerInputFrame>): PlayerInputF
     reloadPressed: Boolean(raw.reloadPressed),
     aimHeld: Boolean(raw.aimHeld),
     slot: raw.slot === null || raw.slot === undefined ? null : Math.floor(Number(raw.slot)),
+    interact: Boolean(raw.interact),
   };
 }
 
@@ -84,6 +86,15 @@ export function moveIntentFromFrame(frame: PlayerInputFrame): {
     crouch: frame.crouch,
     walk: frame.walk,
   };
+}
+
+export interface RoundBuyMessage {
+  weaponId?: string;
+  equipmentId?: "armor" | "defuse_kit";
+}
+
+export interface RoundTeamSwitchMessage {
+  type: "switch_team";
 }
 
 export function distance3(a: Vec3, b: Vec3): number {

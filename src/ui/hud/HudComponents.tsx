@@ -94,15 +94,24 @@ export function MatchBanner({ hud }: { hud: HudState }) {
         <div>
           R{r.roundNumber} · VES {r.attackRounds} · AEG {r.defendRounds}
         </div>
-        <div
-          className="mt-0.5 text-[10px] tracking-[0.16em] text-slate-400"
-        >
-          {r.phase === "freeze"
-            ? `Buy ${Math.ceil(r.freezeLeft)}s`
-            : r.chargePlanted
-              ? `Fuse ${formatClock(r.fuseLeft ?? 0)} · ${r.chargeSiteName}`
-              : `Round ${formatClock(r.roundTimeLeft)}`}
+        <div className="mt-0.5 text-[10px] tracking-[0.16em] text-slate-400">
+          {r.roundBanner
+            ? r.roundBanner
+            : r.phase === "freeze"
+              ? `Buy ${Math.ceil(r.freezeLeft)}s`
+              : r.chargePlanted
+                ? `Fuse ${formatClock(r.fuseLeft ?? 0)} · ${r.chargeSiteName}`
+                : r.bombDropped
+                  ? `Charge dropped · Round ${formatClock(r.roundTimeLeft)}`
+                  : r.bombCarrierName
+                    ? `Carrier: ${r.bombCarrierName} · ${formatClock(r.roundTimeLeft)}`
+                    : `Round ${formatClock(r.roundTimeLeft)}`}
         </div>
+        {r.spectator ? (
+          <div className="mt-1 text-[9px] normal-case tracking-normal text-sky-300/90">
+            Spectating — shoot to cycle teammates
+          </div>
+        ) : null}
       </div>
     );
   }

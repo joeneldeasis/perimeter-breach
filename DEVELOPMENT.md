@@ -2,7 +2,7 @@
 
 ## Current phase
 
-**Phase 11 — Authoritative multiplayer** is complete: Colyseus server, shared net protocol, client prediction and reconciliation. Offline deathmatch, rounds, and shooting range are unchanged. **Phase 9** covers the production game interface. **Phase 8.8** completed the visual overhaul (Phases 8.1–8.8). Deathmatch on Foundry remains the default offline casual mode; round play uses Sirocco sites.
+**Phase 12 — Competitive tactical mode** is complete: shared `CompetitiveRoundSim`, offline Sirocco rounds with bots, bomb carrier/drop/pickup, equipment buys, loss bonus, halftime swap, spectators. Authoritative **`competitive`** Colyseus room validates buys, plant/defuse, and round wins. Deathmatch multiplayer and shooting range unchanged. **Phase 9** covers the production game interface. **Phase 8.8** completed the visual overhaul (Phases 8.1–8.8). Deathmatch on Foundry remains the default offline casual mode; round play uses Sirocco sites.
 
 Permanent visual quality standards for all later work are documented in `AGENTS.md` and summarized under [Visual quality standards](#visual-quality-standards) below.
 
@@ -202,6 +202,16 @@ Multiplayer and the Howler mix are still inactive.
 - Extended `WeaponDefinition` / `WeaponSystem`: auto, burst, shotgun pellets, melee, ADS spread and FOV, movement speed penalties, per-weapon audio profiles, viewmodel animation profiles
 - Weapon drop (**G**), pickup (**E** near racks), and slot-based inventory without rewriting the hitscan framework
 - **Shooting range** session on Movement Range with lane targets and weapon racks (`public/weapons/shooting-range.json`)
+
+## Completed in Phase 12
+
+- Shared competitive round engine (`src/shared/round/sim.ts`, `competitive.ts`) used offline and on the server
+- Configurable economy, round/freeze/plant/defuse/fuse timers, halves, and team-switch allowance on `RoundConfig`
+- Bomb carrier assignment, drop on death, pickup, plant at sites, fuse countdown, defuse (defuse kit speeds defuse)
+- Buy phase UI: weapons + armor/defuse kit; team selection and freeze-time team switch
+- Spectator camera when eliminated mid-round (cycle teammates)
+- Server `CompetitiveRoundRoom` (`joinOrCreate("competitive", ...)`) with `buy`, `switch_team`, and `input.interact`
+- Defaults in `public/round/competitive-default.json`; shop still in `public/weapons/shop.json`
 
 ## Completed in Phase 11
 

@@ -46,7 +46,7 @@ export function MainMenu({
             Precision movement, readable gunplay, and production visuals tuned for competitive offline play.
           </p>
         </div>
-        <p className="text-[10px] uppercase tracking-[0.3em] text-slate-600">Phase 11 multiplayer · v0.1</p>
+        <p className="text-[10px] uppercase tracking-[0.3em] text-slate-600">Phase 12 competitive · v0.1</p>
       </aside>
 
       <main className="flex flex-1 items-center justify-center p-6 sm:p-10">

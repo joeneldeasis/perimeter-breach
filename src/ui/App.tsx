@@ -310,6 +310,12 @@ export function App() {
           onBuy={(weaponId) => {
             gameRef.current?.purchaseRoundWeapon(weaponId);
           }}
+          onBuyEquipment={(item) => {
+            gameRef.current?.purchaseRoundEquipment(item);
+          }}
+          onSwitchTeam={() => {
+            gameRef.current?.switchRoundTeam();
+          }}
           onClose={() => setShowBuyMenu(false)}
         />
       ) : null}
