@@ -37,7 +37,20 @@ export function Hud({ hud, settings, locked, paused }: HudProps) {
         </div>
       ) : null}
 
-      {hud?.match ? (
+      {hud?.round ? (
+        <div className="absolute left-1/2 top-4 -translate-x-1/2 rounded bg-black/50 px-3 py-1 text-center font-mono text-xs uppercase tracking-[0.18em] text-amber-100">
+          <div>
+            ROUND {hud.round.roundNumber} · Vesper {hud.round.attackRounds} · Aegis {hud.round.defendRounds}
+          </div>
+          <div className="mt-1 text-[10px] tracking-[0.16em] text-slate-300">
+            {hud.round.phase === "freeze"
+              ? `Buy ${Math.ceil(hud.round.freezeLeft)}s · $${hud.round.money}`
+              : hud.round.chargePlanted
+                ? `Charge ${hud.round.chargeSiteName} · fuse ${formatTime(hud.round.fuseLeft ?? 0)}`
+                : `Live ${formatTime(hud.round.roundTimeLeft)}`}
+          </div>
+        </div>
+      ) : hud?.match ? (
         <div className="absolute left-1/2 top-4 -translate-x-1/2 rounded bg-black/50 px-3 py-1 text-center font-mono text-xs uppercase tracking-[0.18em] text-amber-100">
           <div>
             {hud.match.kind === "ffa"
@@ -64,6 +77,23 @@ export function Hud({ hud, settings, locked, paused }: HudProps) {
         </div>
       ) : null}
 
+      {hud?.round?.phase === "freeze" ? (
+        <div className="absolute left-1/2 top-1/3 -translate-x-1/2 text-center">
+          <div className="text-4xl font-semibold text-amber-200">{Math.max(1, Math.ceil(hud.round.freezeLeft))}</div>
+          <p className="mt-2 text-sm text-slate-300">Buy phase — press B</p>
+        </div>
+      ) : null}
+
+      {hud?.round?.interactHint && hud.round.phase === "live" ? (
+        <div className="absolute bottom-24 left-1/2 -translate-x-1/2 rounded bg-black/55 px-3 py-1 text-xs text-slate-200">
+          {hud.round.interactHint}
+          {hud.round.plantProgress > 0 && !hud.round.chargePlanted
+            ? ` · ${Math.round(hud.round.plantProgress * 100)}%`
+            : ""}
+          {hud.round.defuseProgress > 0 ? ` · ${Math.round(hud.round.defuseProgress * 100)}%` : ""}
+        </div>
+      ) : null}
+
       {hud?.scoreboard && hud.match && hud.match.phase !== "ended" ? <Scoreboard match={hud.match} /> : null}
 
       {hud?.combat ? (
@@ -74,7 +104,9 @@ export function Hud({ hud, settings, locked, paused }: HudProps) {
             <span className="ml-3 text-base text-sky-200">AR {hud.combat.alive ? hud.combat.armor : 0}</span>
           </div>
           {hud.combat.spawnProtected ? <div className="text-xs text-sky-200">Spawn protection</div> : null}
-          {!hud.combat.alive ? <div className="text-xs text-red-300">Dead — respawning</div> : null}
+          {!hud.combat.alive ? (
+            <div className="text-xs text-red-300">{hud.round ? "Dead — wait for next round" : "Dead — respawning"}</div>
+          ) : null}
         </div>
       ) : null}
 

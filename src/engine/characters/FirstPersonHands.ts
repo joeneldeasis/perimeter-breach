@@ -6,7 +6,7 @@ export class FirstPersonHands {
   readonly root = new THREE.Group();
   private mixer: THREE.AnimationMixer | null = null;
   private actions = new Map<string, THREE.AnimationAction>();
-  private current = "idle";
+  private current = "hold";
   private model: THREE.Object3D | null = null;
 
   attach(gltf: GLTF): void {
@@ -18,9 +18,11 @@ export class FirstPersonHands {
     for (const clip of gltf.animations) {
       const action = this.mixer.clipAction(clip);
       action.play();
-      action.setEffectiveWeight(clip.name === "idle" ? 1 : 0);
+      action.setEffectiveWeight(0);
       this.actions.set(clip.name, action);
     }
+    this.current = this.actions.has("hold") ? "hold" : "idle";
+    this.actions.get(this.current)?.setEffectiveWeight(1);
     this.root.traverse((object) => {
       if (object instanceof THREE.Mesh) {
         object.frustumCulled = false;
@@ -38,13 +40,14 @@ export class FirstPersonHands {
     if (!this.mixer) {
       return;
     }
-    const next = state.reload > 0 ? "reload" : state.fire > 0.02 ? "shoot" : "idle";
+    const next = this.actions.has("hold") ? "hold" : "idle";
     if (next !== this.current) {
       this.actions.get(this.current)?.fadeOut(0.12);
       this.actions.get(next)?.reset().fadeIn(0.12).play();
       this.current = next;
     }
-    this.mixer.update(dt);
+    this.mixer.update(Math.min(dt, 1 / 30));
+    void state;
   }
 }
 

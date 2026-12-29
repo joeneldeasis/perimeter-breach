@@ -24,6 +24,9 @@ export function detectGraphicsCapabilities(
   const maxTextureSize = gl ? Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)) || 0 : 0;
   const rendererName = readRendererName(gl);
   const softwareRenderer = isSoftwareRenderer(rendererName);
+  if (!canvas && gl && typeof gl.getExtension === "function") {
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+  }
 
   let preferredBackend: RendererBackend = "unknown";
   if (!forceWebGL && webgpu) {

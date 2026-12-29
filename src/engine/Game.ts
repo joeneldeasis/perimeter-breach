@@ -5,6 +5,14 @@ import {
   type BenchmarkScenario,
 } from "../shared/benchmark";
 import { pickSpawn, sanitizeMatchConfig, type MatchConfig } from "../shared/match";
+import { sanitizeRoundConfig, type RoundConfig } from "../shared/round";
+import type { ShopCatalog } from "../shared/round/economy";
+import {
+  type GameSession,
+  sessionBotCount,
+  sessionBotDifficulty,
+  sessionMapId,
+} from "../shared/session";
 import type { FootstepEvent, GameSettings, HudState, PlayerSnapshot, RendererBackend } from "../shared/types";
 import { AiRuntime } from "./ai/AiRuntime";
 import { AssetManager } from "./assets/AssetManager";
@@ -18,6 +26,7 @@ import { detectGpuTimer, GpuTimer } from "./debug/GpuTimer";
 import { InputManager } from "./input/InputManager";
 import { loadMap, type LoadedMap } from "./maps/MapLoader";
 import { DeathmatchMode } from "./modes/DeathmatchMode";
+import { RoundMode } from "./modes/RoundMode";
 import { NetworkRuntime } from "./net/NetworkRuntime";
 import { PhysicsWorld } from "./physics/PhysicsWorld";
 import { FirstPersonCamera } from "./player/FirstPersonCamera";
@@ -102,8 +111,13 @@ export class Game {
   private readonly audio = new AudioEngine();
   private readonly network = new NetworkRuntime();
   private readonly ai = new AiRuntime();
-  private readonly mode: DeathmatchMode;
+  private readonly session: GameSession;
+  private deathmatch: DeathmatchMode | null = null;
+  private round: RoundMode | null = null;
   private matchConfig: MatchConfig;
+  private roundConfig: RoundConfig | null = null;
+  private shop: ShopCatalog | null = null;
+  private lastRoundPhase: string | null = null;
   private weaponDefinitions: Awaited<ReturnType<typeof loadWeapons>> = [];
   private unsubscribeFootsteps: (() => void) | null = null;
   private readonly errors: ErrorHandler;
@@ -111,6 +125,7 @@ export class Game {
   private running = false;
   private paused = true;
   private disposed = false;
+  private deviceLost = false;
   private hudAccum = 0;
   private lastLocked = false;
   private walking = false;
@@ -131,7 +146,7 @@ export class Game {
     canvas: HTMLCanvasElement,
     settings: GameSettings,
     callbacks: GameCallbacks,
-    matchConfig: MatchConfig,
+    session: GameSession,
     bootOptions: GameBootOptions,
   ) {
     this.canvas = canvas;
@@ -139,8 +154,22 @@ export class Game {
     this.callbacks = callbacks;
     this.bootOptions = bootOptions;
     this.scenario = bootOptions.benchmark ?? null;
-    this.matchConfig = sanitizeMatchConfig(matchConfig);
-    this.mode = new DeathmatchMode(this.matchConfig);
+    this.session = session;
+    if (session.type === "deathmatch") {
+      this.matchConfig = sanitizeMatchConfig(session.config);
+      this.deathmatch = new DeathmatchMode(this.matchConfig);
+    } else {
+      this.roundConfig = sanitizeRoundConfig(session.config);
+      this.matchConfig = {
+        mapId: this.roundConfig.mapId,
+        kind: "tdm",
+        botCount: this.roundConfig.botCount,
+        botDifficulty: this.roundConfig.botDifficulty,
+        durationSeconds: 180,
+        killLimit: 0,
+        weaponIds: this.roundConfig.weaponIds,
+      };
+    }
     this.errors = new ErrorHandler((message) => {
       this.callbacks.onError?.(message);
     });
@@ -150,12 +179,16 @@ export class Game {
     canvas: HTMLCanvasElement,
     settings: GameSettings,
     callbacks: GameCallbacks,
-    matchConfig: MatchConfig,
+    session: GameSession,
     bootOptions: GameBootOptions = {},
   ): Promise<Game> {
-    const game = new Game(canvas, settings, callbacks, matchConfig, bootOptions);
+    const game = new Game(canvas, settings, callbacks, session, bootOptions);
     await game.boot();
     return game;
+  }
+
+  purchaseRoundWeapon(weaponId: string): boolean {
+    return this.round?.purchaseLocal(weaponId) ?? false;
   }
 
   restartMatch(): void {
@@ -186,8 +219,8 @@ export class Game {
         kind: this.matchConfig.kind,
       });
     }
-    this.mode.start();
-    this.mode.seed(this.combat.combatants());
+    this.startSessionMode();
+    this.seedSessionMode();
     this.ai.setFrozen(true);
   }
 
@@ -218,7 +251,13 @@ export class Game {
     this.paused = false;
     this.errors.install();
     this.network.startOfflineSession();
-    this.mode.start(Boolean(this.scenario));
+    if (this.deathmatch) {
+      this.deathmatch.start(Boolean(this.scenario));
+    } else {
+      this.round?.start(Boolean(this.scenario));
+      this.lastRoundPhase = this.round?.phase ?? null;
+      this.syncRoundRules();
+    }
     this.simulation.start(this.simulate);
     this.simulationStarts += 1;
     this.renderLoop.start(this.rendererHandle.renderer, this.frame);
@@ -259,6 +298,7 @@ export class Game {
     this.errors.uninstall();
     window.removeEventListener("resize", this.onResize);
     window.removeEventListener("keydown", this.onGlobalKey);
+    this.canvas.removeEventListener("webglcontextlost", this.onContextLost);
     this.input.detach();
     this.unsubscribeFootsteps?.();
     this.player?.dispose();
@@ -276,7 +316,8 @@ export class Game {
     this.assets.clear();
     this.audio.dispose();
     this.network.dispose();
-    this.mode.dispose();
+    this.deathmatch?.dispose();
+    this.round?.dispose();
   }
 
   async collectBenchmarkSample(seconds: number): Promise<BenchmarkSample> {
@@ -366,11 +407,22 @@ export class Game {
     this.fallbackReason = handle.fallbackReason;
     this.capabilities = handle.capabilities;
     this.gpuTimer = detectGpuTimer(handle.renderer);
+    this.canvas.addEventListener("webglcontextlost", this.onContextLost);
 
-    const wantMap = this.scenario ? this.scenario.mapId : this.matchConfig.mapId;
+    const wantMap = this.scenario ? this.scenario.mapId : sessionMapId(this.session);
     const wantPlayer = this.scenario ? this.scenario.player : true;
     const wantViewmodel = this.scenario ? this.scenario.viewmodel : true;
-    const botCount = this.scenario ? this.scenario.bots : this.matchConfig.botCount;
+    const botCount = this.scenario ? this.scenario.bots : sessionBotCount(this.session);
+    const botDifficulty = sessionBotDifficulty(this.session);
+
+    if (this.session.type === "round" && this.roundConfig && this.builtMap) {
+      this.shop = await this.assets.loadJson<ShopCatalog>("/weapons/shop.json");
+      this.round = new RoundMode(
+        this.roundConfig,
+        this.builtMap.document?.sites ?? [],
+        this.shop,
+      );
+    }
 
     let lighting:
       | {
@@ -441,7 +493,8 @@ export class Game {
       this.combat.setFreeForAll(this.matchConfig.kind === "ffa");
       this.combat.setCombatEnabled(false);
       this.combat.onKillEvent((event) => {
-        this.mode.recordKill(event);
+        this.deathmatch?.recordKill(event);
+        this.round?.recordKill(event);
       });
       this.combat.onDamageEvent((event) => {
         if (event.victimId === "local" && event.healthDamage > 0) {
@@ -489,12 +542,12 @@ export class Game {
           navmesh: this.builtMap.navmesh,
           spawns: this.builtMap.spawns,
           weapons: definitions,
-          difficulty: this.matchConfig.botDifficulty,
+          difficulty: botDifficulty,
           count: botCount,
           kind: this.matchConfig.kind,
         });
       }
-      this.mode.seed(this.combat?.combatants() ?? []);
+      this.seedSessionMode();
       this.ai.setFrozen(!this.scenario);
       this.weapons.onSound((kind) => {
         this.audio.playWeapon(kind);
@@ -542,6 +595,12 @@ export class Game {
         graphicsPreset(this.settings.quality),
         Boolean(this.capabilities?.softwareRenderer),
       );
+      if (this.capabilities?.softwareRenderer) {
+        await this.rendererHandle.renderer.compileAsync(this.scenes.scene, this.fpCamera.camera);
+        if (this.viewmodel) {
+          await this.rendererHandle.renderer.compileAsync(this.viewmodel.scene, this.viewmodel.camera);
+        }
+      }
       if (this.pipeline.enabled) {
         this.pipeline.render();
       } else {
@@ -556,6 +615,15 @@ export class Game {
     this.onResize();
   }
 
+  private readonly onContextLost = (event: Event): void => {
+    event.preventDefault();
+    if (this.deviceLost) {
+      return;
+    }
+    this.deviceLost = true;
+    this.errors.report(new Error("The graphics device was lost. Restart the match."));
+  };
+
   private readonly simulate = (): void => {
     const started = performance.now();
     if (!this.player || !this.physics || !this.fpCamera) {
@@ -564,10 +632,11 @@ export class Game {
       return;
     }
     const locked = this.input.pointerLocked || Boolean(this.scenario);
-    const live = this.mode.live;
+    const live = this.sessionLive();
     const playing = locked && !this.paused && live;
     this.combat?.setCombatEnabled(live);
-    this.ai.setFrozen(!live);
+    const roundFreeze = this.round?.phase === "freeze" || this.round?.phase === "round-ended";
+    this.ai.setFrozen(!live || Boolean(roundFreeze));
     const intent = playing
       ? this.input.consumeMoveIntent()
       : {
@@ -584,7 +653,7 @@ export class Game {
     const weaponIntent = this.input.consumeWeaponIntent();
     const snapshot = this.player.snapshot(this.fpCamera.yaw, this.fpCamera.pitch, 1);
     this.combat?.syncLocalPose(snapshot.position, snapshot.yaw, snapshot.stance);
-    if (live && this.combat && !this.combat.localAlive()) {
+    if (this.deathmatch && live && this.combat && !this.combat.localAlive()) {
       const nextSpawn = this.chooseMatchSpawn();
       this.combat.setLocalSpawn(nextSpawn);
     }
@@ -618,7 +687,23 @@ export class Game {
     this.ai.update(tickDt);
     this.losRaysTotal += this.ai.losRays;
     this.pathfindsTotal += this.ai.pathfinds;
-    this.mode.update(tickDt);
+    if (this.deathmatch) {
+      this.deathmatch.update(tickDt);
+    }
+    if (this.round) {
+      this.round.setInteract(this.input.interactHeld());
+      this.round.update(tickDt);
+      const combatants =
+        this.combat?.combatants().map((entry) => ({
+          id: entry.id,
+          team: entry.team,
+          alive: entry.alive,
+          position: entry.pose.position,
+        })) ?? [];
+      this.round.tickObjective(combatants, tickDt);
+      this.round.checkCombatEnd(combatants);
+      this.syncRoundPhaseTransitions();
+    }
     this.physics.step();
     this.perf.addSimMs(performance.now() - started);
   };
@@ -636,12 +721,12 @@ export class Game {
       this.callbacks.onPointerLock(locked);
     }
 
-    if (this.mode.phase === "ended" && this.input.pointerLocked) {
+    if (this.sessionEnded() && this.input.pointerLocked) {
       this.input.exitLock();
     }
 
     const alive = this.combat?.localAlive() ?? true;
-    if (!this.paused && locked && alive && this.mode.phase !== "ended") {
+    if (!this.paused && locked && alive && !this.sessionEnded()) {
       const look = this.input.consumeLook();
       this.lookDx = look.dx;
       this.lookDy = look.dy;
@@ -709,16 +794,18 @@ export class Game {
     this.perf.beginRender();
     renderer.info.autoReset = false;
     renderer.info.reset();
-    if (this.pipeline?.enabled) {
-      this.pipeline.render();
-    } else {
-      void renderer.render(this.scenes.scene, this.fpCamera.camera);
-    }
-    if (!death && this.viewmodel) {
-      renderer.autoClear = false;
-      renderer.clearDepth();
-      void renderer.render(this.viewmodel.scene, this.viewmodel.camera);
-      renderer.autoClear = true;
+    if (!this.deviceLost) {
+      if (this.pipeline?.enabled) {
+        this.pipeline.render();
+      } else {
+        void renderer.render(this.scenes.scene, this.fpCamera.camera);
+      }
+      if (!death && this.viewmodel) {
+        renderer.autoClear = false;
+        renderer.clearDepth();
+        void renderer.render(this.viewmodel.scene, this.viewmodel.camera);
+        renderer.autoClear = true;
+      }
     }
     const info = renderer.info?.render;
     this.perf.endRender(info?.calls ?? 0, info?.triangles ?? 0);
@@ -759,8 +846,12 @@ export class Game {
                 difficulty: this.matchConfig.botDifficulty,
               }
             : null,
-        match: this.mode.hud(),
-        scoreboard: this.input.wasPressed("Tab") || this.mode.phase === "ended",
+        match: this.deathmatch?.hud() ?? null,
+        round: this.round?.hud() ?? null,
+        scoreboard:
+          this.input.wasPressed("Tab") ||
+          this.deathmatch?.phase === "ended" ||
+          this.round?.phase === "match-ended",
       });
     }
   };
@@ -793,6 +884,81 @@ export class Game {
       this.settings = { ...this.settings, developmentMode: !this.settings.developmentMode };
     }
   };
+
+  private sessionLive(): boolean {
+    return this.deathmatch?.live ?? this.round?.live ?? false;
+  }
+
+  private sessionEnded(): boolean {
+    return this.deathmatch?.phase === "ended" || this.round?.phase === "match-ended";
+  }
+
+  private startSessionMode(): void {
+    if (this.deathmatch) {
+      this.deathmatch.start();
+      return;
+    }
+    this.round?.start();
+    this.lastRoundPhase = this.round?.phase ?? null;
+    this.syncRoundRules();
+    this.prepareRoundCombatants();
+  }
+
+  private seedSessionMode(): void {
+    const combatants = this.combat?.combatants() ?? [];
+    if (this.deathmatch) {
+      this.deathmatch.seed(combatants);
+      return;
+    }
+    this.round?.seed(combatants.map((entry) => ({ id: entry.id, team: entry.team })));
+  }
+
+  private syncRoundRules(): void {
+    const freeze = this.round?.phase === "freeze" || this.round?.phase === "round-ended";
+    this.combat?.setRespawnsEnabled(false);
+    this.ai.setRespawnsEnabled(false);
+    this.combat?.setCombatEnabled(!freeze && (this.round?.live ?? false));
+  }
+
+  private syncRoundPhaseTransitions(): void {
+    if (!this.round) {
+      return;
+    }
+    const phase = this.round.phase;
+    if (phase === this.lastRoundPhase) {
+      return;
+    }
+    if (phase === "live" || phase === "freeze") {
+      this.prepareRoundCombatants();
+    }
+    if (phase === "round-ended") {
+      this.combat?.setCombatEnabled(false);
+    }
+    this.lastRoundPhase = phase;
+    this.syncRoundRules();
+  }
+
+  private prepareRoundCombatants(): void {
+    if (!this.round || !this.combat || !this.player || !this.fpCamera || !this.builtMap) {
+      return;
+    }
+    this.combat.resetLocal();
+    this.combat.setCombatEnabled(this.round.phase === "live");
+    const spawn = this.chooseMatchSpawn();
+    this.spawnPose = spawn;
+    this.combat.setLocalSpawn(spawn);
+    this.player.respawn(spawn.position);
+    this.fpCamera.yaw = spawn.yaw;
+    this.fpCamera.pitch = 0;
+    const owned = this.round.loadoutFor("local");
+    const defs = this.weaponDefinitions.filter((definition) => owned.includes(definition.id));
+    if (defs.length > 0) {
+      this.weapons.load(defs);
+      this.combat.setWeapons(defs);
+    }
+    this.weapons.refill();
+    this.ai.respawnAll();
+  }
 
   private syncViewmodelWeapon(): void {
     const view = this.weapons.viewState();

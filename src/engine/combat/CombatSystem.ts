@@ -39,6 +39,7 @@ export class CombatSystem {
   friendlyFire = false;
   freeForAll = false;
   combatEnabled = true;
+  respawnsEnabled = true;
   readonly mode: CombatMode;
   private spawnProtectionSeconds = SPAWN_PROTECTION_SECONDS;
   private local: CombatantState;
@@ -84,6 +85,10 @@ export class CombatSystem {
 
   setCombatEnabled(enabled: boolean): void {
     this.combatEnabled = enabled;
+  }
+
+  setRespawnsEnabled(enabled: boolean): void {
+    this.respawnsEnabled = enabled;
   }
 
   setLocalSpawn(spawn: { position: Vec3; yaw: number }): void {
@@ -283,7 +288,7 @@ export class CombatSystem {
     }
 
     if (!this.local.alive) {
-      if (!this.combatEnabled) {
+      if (!this.combatEnabled || !this.respawnsEnabled) {
         return;
       }
       this.respawnTimer -= dt;

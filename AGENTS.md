@@ -12,12 +12,47 @@ Breachline is an original browser tactical FPS inspired by classic Counter-Strik
 - Do not start the next phase automatically.
 - Preserve working features from earlier phases.
 - Do not rewrite working modules without a clear reason.
+- Do not duplicate systems already delivered in Phases 8.1–8.8 (production assets, rendering pipeline, character LODs, Foundry map, deathmatch mode, graphics presets, asset verification, or visual acceptance workflow).
 
-Current completed phase: **Phase 8 — Deathmatch Game Mode**. Latest completed work: **Phase 8.7 — Production Rendering Pipeline**. The development roadmap is **paused**. Do not start Phase 9 or any later gameplay phase until it is explicitly requested. See `DEVELOPMENT.md`, `VISUAL_RECONSTRUCTION.md`, and `PERFORMANCE.md`.
+Current completed work: **Phase 8.8 — Visual Quality Acceptance Testing**. **Phase 9 — Round game** is the active gameplay phase unless the user directs otherwise. See `DEVELOPMENT.md`, `VISUAL_OVERHAUL.md`, `ASSET_LICENSES.md`, and `PERFORMANCE.md`.
+
+## Permanent visual quality standards (Phases 8.1–8.8)
+
+These standards apply to **all** subsequent phases, including gameplay and networking work.
+
+### Identity and reference
+
+- Maintain the established realistic tactical FPS visual identity.
+- **Counter-Strike: Source** is the minimum visual reference; **Counter-Strike: Global Offensive** is the preferred target.
+- Never introduce Roblox-style, cartoon, or block-shaped **production** assets.
+
+### Assets
+
+- All new weapons must use detailed game-ready 3D models (no primitive final meshes).
+- All characters must use realistic rigged models and skeletal animations.
+- All **production** maps must use realistic textured environments.
+- All equipment and surfaces must follow the established PBR material pipeline (albedo, normal, roughness, metalness, AO where authored).
+- Never silently substitute missing assets with primitive geometry or procedural stand-ins.
+- Report asset acquisition blockers (licensing, login walls, HTTP errors) instead of generating low-quality replacements.
+- Preserve `assets/manifest.json`, `ASSET_LICENSES.md`, and `npm run characters` verification.
+
+### Rendering and performance
+
+- Maintain WebGPU and WebGL 2 compatibility with automatic fallback.
+- Maintain the Low / Medium / High / Ultra graphics presets. Low may disable expensive effects; it must **not** swap production art for placeholders.
+- Target **60 FPS** on an AMD Radeon 680M class iGPU at an appropriate preset (typically Medium). Record measurements in `PERFORMANCE.md` when benchmarking.
+
+### Regression discipline
+
+- Preserve all previously implemented and verified functionality unless a phase explicitly replaces it.
+- Capture **actual browser screenshots** after significant visual changes (see `VISUAL_OVERHAUL.md`).
+- Run `npm run typecheck`, `npm test`, and `npm run build` after every development phase.
+
+Primitive geometry remains acceptable only for invisible physics colliders, debug overlays, and non-production development maps (Relay, Movement Range brush shells).
 
 ## Production visual rules
 
-These rules are mandatory for any production-facing view. Primitive geometry remains acceptable for invisible physics colliders, debugging, and development maps.
+These rules are mandatory for any production-facing view.
 
 1. No visible primitive-based characters.
 2. No visible box-shaped player hands.
@@ -26,17 +61,17 @@ These rules are mandatory for any production-facing view. Primitive geometry rem
 5. No silent fallback to placeholder assets.
 6. Use actual game-ready 3D assets.
 7. Use realistic architectural proportions.
-8. Preserve existing movement, physics, weapons, combat, AI bots, and deathmatch functionality.
+8. Preserve existing movement, physics, weapons, combat, AI bots, deathmatch, and round functionality.
 
-Do not attempt to meet the visual target by adding bevels, extra boxes, or procedural decorations. The minimum visual target is Counter-Strike: Source quality. The preferred target is Counter-Strike: Global Offensive quality. Do not use Counter-Strike or other commercial assets.
+Do not attempt to meet the visual target by adding bevels, extra boxes, or procedural decorations.
 
-Production characters, first-person arms, the heavy pistol, props, architectural pieces, environmental textures, and the HDRI live under `assets/` and are recorded in `assets/manifest.json`. Development maps may still use simplified collision brushes. If a production asset fails to load, boot fails closed. See `VISUAL_RECONSTRUCTION.md`.
+Production characters, first-person arms, the service pistol, props, architectural pieces, environmental textures, and the HDRI live under `assets/` and are recorded in `assets/manifest.json`. Development maps may still use simplified collision brushes. If a production asset fails to load, boot fails closed.
 
 ## Architecture rules
 
 - Keep the game modular. Do not collapse the runtime into one file.
 - React is for UI. Simulation, physics, and rendering stay in `src/engine`.
-- Shared constants, movement math, combat math, animation state, bot decision math, and deathmatch scoring must remain usable by a future authoritative server.
+- Shared constants, movement math, combat math, animation state, bot decision math, deathmatch scoring, and round rules must remain usable by a future authoritative server.
 - Prefer original game-ready or properly licensed assets. Procedural placeholders are development content only.
 - Avoid new dependencies unless they are required by the requested phase.
 - Keep weapon stats in external definitions under `public/weapons`. Do not hardcode a single gun into the renderer.
@@ -54,7 +89,6 @@ Production characters, first-person arms, the heavy pistol, props, architectural
 ## Quality bar
 
 - Core mechanics must be real implementations, not stubs.
-- Target 60 FPS on reasonably capable hardware, including integrated AMD and Intel GPUs.
 - After changes, run `npm run typecheck`, `npm test`, and `npm run build`, and fix failures before stopping.
 - Update `ARCHITECTURE.md`, `README.md`, and `DEVELOPMENT.md` when behavior or phase status changes.
 

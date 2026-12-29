@@ -1,5 +1,6 @@
 import type { Vec3 } from "./math";
 import type { MatchHudState } from "./match";
+import type { RoundHudState } from "./round";
 
 export type QualityLevel = "low" | "medium" | "high" | "ultra";
 export type BotDifficulty = "easy" | "normal" | "hard" | "expert";
@@ -98,6 +99,7 @@ export interface HudState {
   combat: CombatHudState | null;
   bots: BotHudState | null;
   match: MatchHudState | null;
+  round: RoundHudState | null;
   scoreboard: boolean;
 }
 
@@ -110,7 +112,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   rendererBackend: "auto",
   forceWebGL: false,
   shadows: true,
-  showPerf: true,
+  showPerf: false,
   headBob: true,
   friendlyFire: false,
   developmentMode: false,

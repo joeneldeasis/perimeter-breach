@@ -7,7 +7,12 @@ import {
   type BenchmarkSample,
 } from "../shared/benchmark";
 import { DEFAULT_MATCH_CONFIG, type MatchConfig } from "../shared/match";
+import type { RoundConfig } from "../shared/round";
+import type { GameSession } from "../shared/session";
 import type { GameSettings, HudState, QualityLevel, RendererPreference } from "../shared/types";
+import { BuyMenu } from "./BuyMenu";
+import { RoundResults } from "./RoundResults";
+import { RoundSetup } from "./RoundSetup";
 import { isQualityLevel } from "../engine/render/GraphicsPresets";
 import { Hud } from "./Hud";
 import { MainMenu } from "./MainMenu";
@@ -16,7 +21,7 @@ import { MatchSetup } from "./MatchSetup";
 import { PauseMenu } from "./PauseMenu";
 import { SettingsPanel } from "./SettingsPanel";
 
-type Screen = "menu" | "setup" | "playing" | "paused";
+type Screen = "menu" | "setup" | "round-setup" | "playing" | "paused";
 
 declare global {
   interface Window {
@@ -63,6 +68,8 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [hud, setHud] = useState<HudState | null>(null);
   const [locked, setLocked] = useState(false);
+  const [showBuyMenu, setShowBuyMenu] = useState(false);
+  const shopPrices = { kestrel: 0, needle: 450 };
   const benchmark = readBenchmarkRequest();
   const benchmarkStarted = useRef(false);
 
@@ -79,7 +86,7 @@ export function App() {
     setLocked(false);
   }, []);
 
-  const startGame = useCallback(async (config: MatchConfig) => {
+  const startGame = useCallback(async (session: GameSession) => {
     const canvas = canvasRef.current;
     if (!canvas || loading) {
       return;
@@ -87,8 +94,11 @@ export function App() {
 
     setLoading(true);
     setError(null);
-    setMatchConfig(config);
+    if (session.type === "deathmatch") {
+      setMatchConfig(session.config);
+    }
     stopGame();
+    setShowBuyMenu(session.type === "round");
 
     const bench = readBenchmarkRequest();
     const sessionSettings: GameSettings = {
@@ -113,7 +123,7 @@ export function App() {
             setError(message);
           },
         },
-        config,
+        session,
         bench
           ? {
               benchmark: BENCHMARK_SCENARIO_DEFS[bench.scenario],
@@ -155,10 +165,13 @@ export function App() {
     benchmarkStarted.current = true;
     const scenario = BENCHMARK_SCENARIO_DEFS[benchmark.scenario];
     void startGame({
-      ...DEFAULT_MATCH_CONFIG,
-      mapId: scenario.mapId ?? "movement-range",
-      botCount: scenario.bots,
-      durationSeconds: 120,
+      type: "deathmatch",
+      config: {
+        ...DEFAULT_MATCH_CONFIG,
+        mapId: scenario.mapId ?? "movement-range",
+        botCount: scenario.bots,
+        durationSeconds: 120,
+      },
     });
   }, [benchmark, startGame]);
 
@@ -179,6 +192,17 @@ export function App() {
   };
 
   const matchEnded = hud?.match?.phase === "ended";
+  const roundEnded = hud?.round?.phase === "match-ended";
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.code === "KeyB" && hud?.round?.phase === "freeze") {
+        setShowBuyMenu((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [hud?.round?.phase]);
 
   return (
     <div className="relative h-full w-full bg-black">
@@ -190,10 +214,21 @@ export function App() {
 
       {screen === "menu" && !benchmark ? (
         <MainMenu
-          onPlay={() => setScreen("setup")}
+          onDeathmatch={() => setScreen("setup")}
+          onRounds={() => setScreen("round-setup")}
           onSettings={() => setShowSettings(true)}
           loading={loading}
           error={error}
+        />
+      ) : null}
+
+      {screen === "round-setup" ? (
+        <RoundSetup
+          loading={loading}
+          onBack={() => setScreen("menu")}
+          onStart={(config: RoundConfig) => {
+            void startGame({ type: "round", config });
+          }}
         />
       ) : null}
 
@@ -202,8 +237,8 @@ export function App() {
           initial={matchConfig}
           loading={loading}
           error={error}
-          onStart={(config) => {
-            void startGame(config);
+          onStart={(config: MatchConfig) => {
+            void startGame({ type: "deathmatch", config });
           }}
           onBack={() => setScreen("menu")}
         />
@@ -218,8 +253,29 @@ export function App() {
         />
       ) : null}
 
+      {error && (screen === "playing" || screen === "paused") ? (
+        <div className="absolute left-1/2 top-20 z-20 -translate-x-1/2 rounded bg-black/70 px-4 py-2 text-sm text-red-200">
+          {error}
+        </div>
+      ) : null}
+
       {matchEnded && (screen === "playing" || screen === "paused") && hud?.match && !showSettings ? (
         <MatchResults match={hud.match} onRestart={restart} onMenu={quit} />
+      ) : null}
+
+      {roundEnded && (screen === "playing" || screen === "paused") && hud?.round && !showSettings ? (
+        <RoundResults round={hud.round} onRestart={restart} onMenu={quit} />
+      ) : null}
+
+      {showBuyMenu && hud?.round && (screen === "playing" || screen === "paused") ? (
+        <BuyMenu
+          round={hud.round}
+          prices={shopPrices}
+          onBuy={(weaponId) => {
+            gameRef.current?.purchaseRoundWeapon(weaponId);
+          }}
+          onClose={() => setShowBuyMenu(false)}
+        />
       ) : null}
 
       {showSettings ? (

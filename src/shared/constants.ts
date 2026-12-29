@@ -59,6 +59,8 @@ export const CAMERA = {
 
 export const RENDER = {
   maxPixelRatio: 1.5,
+  softwareMaxWidth: 960,
+  softwareMaxHeight: 540,
   shadowMapSize: {
     low: 512,
     medium: 1024,

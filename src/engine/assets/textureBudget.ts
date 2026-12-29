@@ -4,7 +4,7 @@ let maxTextureSize = 2048;
 let runtimeAnisotropy = 4;
 
 export function setRuntimeTextureLimit(softwareRenderer: boolean): void {
-  maxTextureSize = softwareRenderer ? 512 : 2048;
+  maxTextureSize = softwareRenderer ? 256 : 2048;
 }
 
 export function setRuntimeAnisotropy(value: number): void {

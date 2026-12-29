@@ -1,6 +1,8 @@
 # Architecture
 
-Breachline is a client-first TypeScript game with a modular runtime. React owns menus and HUD. The engine owns simulation, physics, and rendering. Later phases will add an authoritative Colyseus server that reuses shared movement, map, combat, and animation data.
+Breachline is a client-first TypeScript game with a modular runtime. React owns menus and HUD. The engine owns simulation, physics, and rendering. Later phases will add an authoritative Colyseus server that reuses shared movement, map, combat, animation, and round data.
+
+Phases 8.1–8.8 established permanent visual quality standards (realistic tactical FPS identity, licensed production assets, PBR rendering, graphics presets, fail-closed asset loading, and browser acceptance testing). Every later phase must preserve those standards. See `AGENTS.md` and `VISUAL_OVERHAUL.md`.
 
 ## Runtime split
 
@@ -25,7 +27,8 @@ src/
     net/                   Offline session boundary
     ai/                    Bot runtime, line of sight, navigation following
     maps/                  Map registry, document maps, GLB loading, navmesh and A* paths
-    modes/                 Deathmatch rules, countdown, scoring, and results
+    modes/                 Deathmatch and round rules, economy hooks, results
+    objective/             Relay charge plant/defuse progress (round mode)
     world/                 Brush data and map builder
     assets/                glTF, texture, JSON, and production asset catalog
     settings/              Persistent client settings
@@ -35,8 +38,10 @@ src/
   shared/animation/        Locomotion and upper-body animation state machine
   shared/ai/               Difficulty profiles, targeting, and modular bot behaviors
   shared/match/            Deathmatch config, spawn selection, scoring, and winners
+  shared/round/            Round config, economy, relay charge objective, win rules
+  shared/session/          Session kind (deathmatch vs round) for boot
 public/
-  weapons/                 External weapon definitions and the default loadout
+  weapons/                 External weapon definitions, shop prices, default loadout
 assets/
   characters/              Rigged Vesper and Aegis production models
   viewmodels/              First-person tactical arms
@@ -82,7 +87,7 @@ Simulation is intentionally separate from rendering so the same movement, hitsca
 - Sirocco and Dev Yard are authored as map documents, compiled from boxes to GLB, and loaded at runtime. They are textured blockouts, not production environment kits.
 - Foundry is the production deathmatch map. The runtime instances modular GLB architecture and props, builds separate box collision, and generates the bot navmesh from that collision.
 - Materials are physically based: albedo, normal maps, metalness, roughness, and ambient occlusion. Runtime map surfaces use photographed ambientCG sets from `assets/textures`. Foundry also places dirt and stain decals.
-- Production visual rules require game-ready assets. See `VISUAL_RECONSTRUCTION.md`. The roadmap is paused. Foundry is the production deathmatch map; Sirocco and Dev Yard remain textured blockouts.
+- Production visual rules require game-ready assets. See `AGENTS.md` and `VISUAL_OVERHAUL.md`. Foundry is the production deathmatch map. Sirocco is the round objective map (sites A and B). Dev Yard and Relay remain development blockouts.
 - Each frame, sector portals hide occluded rooms and Three.js frustum culling drops meshes outside the camera frustum.
 - Map lighting sets sky, fog, sun direction, and a shadow camera fitted to the map bounds.
 - The first-person weapon uses a separate scene and camera so world FOV and depth do not clip the gun.
@@ -134,7 +139,21 @@ Vesper and Aegis are rigged Rocketbox operators under `assets/characters`, with 
 
 ## Deathmatch
 
-`DeathmatchMode` owns the offline match lifecycle: countdown, live play, kill or time limit, winner, and restart. Free-for-all treats every operator as hostile. Team deathmatch keeps Vesper and Aegis sides and scores team kills. Spawns are chosen from valid map points, preferring positions farther from living opponents. The scoreboard, results screen, pause restart, and return to menu all run without reloading the page.
+`DeathmatchMode` owns the offline deathmatch lifecycle: countdown, live play, kill or time limit, winner, and restart. Free-for-all treats every operator as hostile. Team deathmatch keeps Vesper and Aegis sides and scores team kills. Spawns are chosen from valid map points, preferring positions farther from living opponents. The scoreboard, results screen, pause restart, and return to menu all run without reloading the page.
+
+## Round game (Phase 9)
+
+`RoundMode` owns offline attack/defend rounds on maps with bomb sites in their document data (currently Sirocco). Each match is a series of rounds; the first side to reach the configured round win count takes the match.
+
+Round flow:
+
+1. **Freeze** — buy weapons with round economy; combat and respawns are off.
+2. **Live** — round timer runs; operators do not respawn until the round ends.
+3. **Objective** — attackers plant an original **Relay charge** on site A or B (hold interact on site). Defenders can hold interact to disarm. A planted charge detonates after a fuse timer unless disarmed.
+4. **Round end** — win by elimination, charge detonation, successful disarm, or time expiring for attackers.
+5. **Match end** — results screen when one team reaches the round win target.
+
+Economy, shop prices, plant/defuse timing, and win checks live in `src/shared/round` so a future server can import them. Weapon prices are listed in `public/weapons/shop.json`. The buy UI runs during freeze only. Round mode reuses the same combat, weapon, character, and rendering systems as deathmatch; it does not replace them.
 
 ## UI
 
@@ -142,4 +161,4 @@ React does not run the game loop. `App` creates and disposes a `Game` instance, 
 
 ## Future server boundary
 
-Shared constants, movement math, combat math, animation state, bot decision math, and deathmatch scoring live under `src/shared` so a Colyseus room can import them without pulling Three.js or React. Objective rounds and multiplayer remain later-phase work.
+Shared constants, movement math, combat math, animation state, bot decision math, deathmatch scoring, and round rules live under `src/shared` so a Colyseus room can import them without pulling Three.js or React. Authoritative multiplayer remains Phase 10.

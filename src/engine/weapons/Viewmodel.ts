@@ -11,6 +11,9 @@ interface Shell {
   life: number;
 }
 
+const GRIP_POSITION = new THREE.Vector3(0.012, 0.028, 0.046);
+const GRIP_ROTATION = new THREE.Euler(1.42, 1.62, -0.18);
+
 export class Viewmodel {
   readonly scene = new THREE.Scene();
   readonly camera: THREE.PerspectiveCamera;
@@ -22,21 +25,24 @@ export class Viewmodel {
   private active: WeaponModel | null = null;
   private readonly slideRest = new THREE.Vector3();
   private readonly magazineRest = new THREE.Vector3();
-  private readonly handsBase = new THREE.Vector3(0.16, -1.28, -0.28);
-  private readonly pistolBase = new THREE.Vector3(0.14, -0.14, -0.4);
+  private readonly handsBase = new THREE.Vector3(0.22, -1.78, -0.4);
+  private readonly gripTarget = new THREE.Vector3(0.18, -0.2, -0.5);
   private swayX = 0;
   private swayY = 0;
   private idleTime = 0;
   private fireKick = 0;
   private flashLife = 0;
+  private seenReloadSerial = 0;
+  private reloadHold = 0;
+  private reloadHoldFrames = 0;
 
   constructor(aspect: number) {
     this.camera = new THREE.PerspectiveCamera(58, aspect, 0.01, 4);
-    const key = new THREE.DirectionalLight(0xfff4e4, 2.2);
+    const key = new THREE.DirectionalLight(0xfff1dc, 2.05);
     key.position.set(0.35, 0.9, 0.7);
-    const rim = new THREE.DirectionalLight(0xb9d4ff, 0.7);
+    const rim = new THREE.DirectionalLight(0xe4d2b4, 0.32);
     rim.position.set(-0.6, 0.3, 0.2);
-    const fill = new THREE.HemisphereLight(0xe8eef6, 0x4a4036, 0.55);
+    const fill = new THREE.HemisphereLight(0xf2e8dc, 0x3f342c, 0.62);
     this.flash = new THREE.Mesh(
       new THREE.SphereGeometry(0.028, 8, 8),
       new THREE.MeshBasicMaterial({
@@ -52,9 +58,10 @@ export class Viewmodel {
 
   attachHands(gltf: GLTF): void {
     this.hands.attach(gltf);
-    this.hands.root.rotation.set(0.05, Math.PI, 0);
-    this.hands.root.scale.setScalar(1);
-    this.alignHandsToPistol();
+    this.hands.root.rotation.set(0.08, Math.PI, 0);
+    this.hands.root.scale.setScalar(0.86);
+    this.hands.root.position.copy(this.handsBase);
+    this.attachActiveToHand();
   }
 
   attachPistol(model: WeaponModel): void {
@@ -69,7 +76,7 @@ export class Viewmodel {
 
   show(definition: WeaponDefinition): void {
     if (this.active) {
-      this.scene.remove(this.active.root);
+      this.active.root.parent?.remove(this.active.root);
     }
     const model = this.models.get(definition.id) ?? this.models.get("kestrel");
     if (!model) {
@@ -80,9 +87,8 @@ export class Viewmodel {
     this.magazineRest.copy(model.magazine.position);
     this.camera.fov = definition.viewmodel.fov;
     this.camera.updateProjectionMatrix();
-    model.root.scale.setScalar(definition.viewmodel.scale);
-    this.scene.add(model.root);
-    this.alignHandsToPistol();
+    model.root.scale.setScalar(definition.viewmodel.scale * 1.28);
+    this.attachActiveToHand();
   }
 
   notifyFire(): void {
@@ -98,6 +104,7 @@ export class Viewmodel {
     state: {
       equip: number;
       reload: number;
+      reloadSerial?: number;
       definition: WeaponDefinition | null;
       recoilPitch: number;
       recoilYaw: number;
@@ -119,31 +126,30 @@ export class Viewmodel {
     this.swayY += (-lookDy * sway.amount * 0.015 - this.swayY) * Math.min(1, sway.recovery * dt);
 
     const equipDrop = (1 - state.equip) * 0.12;
-    const equipTilt = (1 - state.equip) * 0.35;
-    const reloadTilt = state.reload > 0 ? Math.sin(state.reload * Math.PI) : 0;
+    const reloadAmount = this.reloadAmount(state.reload, state.reloadSerial ?? 0);
+    const reloadTilt = reloadAmount > 0 ? Math.sin(Math.min(1, reloadAmount) * Math.PI) : 0;
     const idle = Math.sin(this.idleTime * 1.7) * 0.004;
     const idleYaw = Math.sin(this.idleTime * 1.1) * 0.01;
-    this.active.root.position.set(
-      this.pistolBase.x + this.swayX + state.recoilYaw * 0.4,
-      this.pistolBase.y - equipDrop + idle + this.swayY - state.recoilPitch * 0.35,
-      this.pistolBase.z + this.fireKick * 0.03,
+    this.hands.root.position.set(
+      this.handsBase.x + this.swayX,
+      this.handsBase.y - equipDrop + idle + this.swayY,
+      this.handsBase.z + this.fireKick * 0.02,
     );
+    this.hands.root.rotation.set(0.08, Math.PI + idleYaw + this.swayX * 0.8, 0);
+    this.hands.update(dt, { fire: this.fireKick, reload: reloadAmount });
+    this.stabilizeGrip(reloadTilt);
+    this.attachActiveToHand();
     this.active.root.rotation.set(
-      0.02 + this.fireKick * 0.12 + reloadTilt * 0.45 + equipTilt + state.recoilPitch * 1.4,
-      Math.PI / 2 + this.swayX * 1.4 + idleYaw + state.recoilYaw,
-      reloadTilt * -0.35,
+      GRIP_ROTATION.x + reloadTilt * 0.22,
+      GRIP_ROTATION.y - reloadTilt * 0.08,
+      GRIP_ROTATION.z + reloadTilt * 0.28,
     );
     this.active.slide.position.copy(this.slideRest);
     this.active.slide.position.x += this.fireKick * 0.028;
     this.active.magazine.position.copy(this.magazineRest);
-    this.active.magazine.position.y -= reloadTilt * 0.09;
-    this.hands.root.position.set(
-      this.handsBase.x + this.swayX,
-      this.handsBase.y - equipDrop + idle + this.swayY,
-      this.handsBase.z + this.fireKick * 0.03,
-    );
-    this.hands.root.rotation.set(0.05 + this.fireKick * 0.08, Math.PI + idleYaw, 0);
-    this.hands.update(dt, { fire: this.fireKick, reload: state.reload });
+    this.active.magazine.position.y -= reloadTilt * 0.22;
+    this.active.magazine.position.x += reloadTilt * 0.04;
+    this.active.magazine.position.z += reloadTilt * 0.05;
 
     this.active.root.updateMatrixWorld(true);
     const muzzle = this.active.muzzle;
@@ -158,30 +164,6 @@ export class Viewmodel {
     this.flashLight.intensity = flashing ? 3.5 : 0;
   }
 
-  private alignHandsToPistol(): void {
-    if (!this.active) {
-      this.hands.root.position.copy(this.handsBase);
-      return;
-    }
-    this.active.root.position.copy(this.pistolBase);
-    this.active.root.rotation.set(0.02, Math.PI / 2, 0);
-    this.hands.root.position.set(0, 0, 0);
-    this.hands.root.rotation.set(0.05, Math.PI, 0);
-    this.hands.update(0.05, { fire: 0, reload: 0 });
-    this.scene.updateMatrixWorld(true);
-    const hand = this.hands.bone("Bip01_R_Hand") ?? this.hands.bone("Bip01 R Hand");
-    if (!hand) {
-      this.hands.root.position.copy(this.handsBase);
-      return;
-    }
-    const handPos = new THREE.Vector3();
-    const gripPos = new THREE.Vector3();
-    hand.getWorldPosition(handPos);
-    this.active.magazine.getWorldPosition(gripPos);
-    this.hands.root.position.copy(gripPos).sub(handPos);
-    this.handsBase.copy(this.hands.root.position);
-  }
-
   dispose(): void {
     for (const shell of this.shells) {
       this.scene.remove(shell.mesh);
@@ -193,6 +175,56 @@ export class Viewmodel {
         disposeMesh(object);
       }
     });
+  }
+
+  private reloadAmount(reload: number, serial: number): number {
+    if (serial > this.seenReloadSerial) {
+      this.seenReloadSerial = serial;
+      this.reloadHold = 0.5;
+      this.reloadHoldFrames = 2;
+    }
+    if (reload > 0) {
+      this.reloadHold = Math.max(this.reloadHold, reload);
+      this.reloadHoldFrames = Math.max(this.reloadHoldFrames, 2);
+      return reload;
+    }
+    if (this.reloadHoldFrames > 0) {
+      this.reloadHoldFrames -= 1;
+      return Math.max(this.reloadHold, 0.5);
+    }
+    this.reloadHold = 0;
+    return 0;
+  }
+
+  private stabilizeGrip(reloadTilt: number): void {
+    const hand = this.hands.bone("Bip01 R Hand") ?? this.hands.bone("Bip01_R_Hand");
+    if (!hand) {
+      return;
+    }
+    this.hands.root.updateMatrixWorld(true);
+    const current = new THREE.Vector3();
+    hand.getWorldPosition(current);
+    this.hands.root.position.x += this.gripTarget.x - current.x;
+    this.hands.root.position.y += this.gripTarget.y - current.y - reloadTilt * 0.02 - this.fireKick * 0.008;
+    this.hands.root.position.z += this.gripTarget.z - current.z;
+  }
+
+  private attachActiveToHand(): void {
+    if (!this.active) {
+      return;
+    }
+    const hand = this.hands.bone("Bip01 R Hand") ?? this.hands.bone("Bip01_R_Hand");
+    if (!hand) {
+      if (this.active.root.parent !== this.scene) {
+        this.scene.add(this.active.root);
+      }
+      return;
+    }
+    if (this.active.root.parent !== hand) {
+      hand.add(this.active.root);
+    }
+    this.active.root.position.copy(GRIP_POSITION);
+    this.active.root.rotation.copy(GRIP_ROTATION);
   }
 
   private ejectShell(): void {

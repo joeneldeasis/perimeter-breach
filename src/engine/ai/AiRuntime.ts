@@ -42,6 +42,7 @@ export class AiRuntime {
   private firing = new Set<string>();
   private reloading = new Set<string>();
   private frozen = false;
+  private respawnsEnabled = true;
   private pathBudget = PATH_BUDGET;
   private freeForAll = false;
   private matchKind: MatchKind = "tdm";
@@ -160,6 +161,17 @@ export class AiRuntime {
     this.frozen = frozen;
   }
 
+  setRespawnsEnabled(enabled: boolean): void {
+    this.respawnsEnabled = enabled;
+  }
+
+  respawnAll(): void {
+    for (const bot of this.bots) {
+      bot.respawnTimer = 0;
+      this.respawn(bot);
+    }
+  }
+
   update(dt: number): void {
     this.lastThinkCount = 0;
     this.losRays = 0;
@@ -183,7 +195,7 @@ export class AiRuntime {
         bot.reactionTimer = Math.max(0, bot.reactionTimer - dt);
       }
       if (!bot.alive) {
-        if (!this.frozen) {
+        if (!this.frozen && this.respawnsEnabled) {
           bot.respawnTimer -= dt;
           if (bot.respawnTimer <= 0) {
             this.respawn(bot);

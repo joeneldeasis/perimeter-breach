@@ -14,6 +14,12 @@ describe("settings", () => {
     expect(settings.botDifficulty).toBe("normal");
     expect(settings.rendererBackend).toBe("auto");
     expect(settings.shadows).toBe(true);
+    expect(settings.showPerf).toBe(false);
+  });
+
+  it("keeps the performance overlay off unless the player enables it", () => {
+    expect(sanitizeSettings({}).showPerf).toBe(false);
+    expect(sanitizeSettings({ showPerf: true }).showPerf).toBe(true);
   });
 
   it("accepts the four bot difficulty levels", () => {

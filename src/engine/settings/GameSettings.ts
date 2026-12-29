@@ -28,7 +28,7 @@ export function sanitizeSettings(input: Partial<GameSettings> | null | undefined
     rendererBackend,
     forceWebGL: rendererBackend === "webgl2",
     shadows: merged.shadows !== false,
-    showPerf: merged.showPerf !== false,
+    showPerf: merged.showPerf === true,
     headBob: merged.headBob !== false,
     friendlyFire: Boolean(merged.friendlyFire),
     developmentMode: Boolean(merged.developmentMode),

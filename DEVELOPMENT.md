@@ -2,13 +2,34 @@
 
 ## Current phase
 
-**Phase 8.7 — Production Rendering Pipeline** is the latest completed work. Phase 8 remains the latest gameplay phase. The development roadmap is **paused**. Do not start Phase 9 or any later gameplay phase until it is explicitly requested.
+**Phase 9 — Round game** is in progress. **Phase 8.8 — Visual Quality Acceptance Testing** completed the visual overhaul (Phases 8.1–8.8). Deathmatch on Foundry remains the default casual mode; round play uses Sirocco sites.
 
-See `PERFORMANCE.md` for the recorded benchmark results. The 60 FPS / 1080p target was not met on the Cloud Agent VM, which has no GPU and ran Chrome on SwiftShader.
+Permanent visual quality standards for all later work are documented in `AGENTS.md` and summarized under [Visual quality standards](#visual-quality-standards) below.
+
+See `PERFORMANCE.md` for benchmark results. The 60 FPS target is measured on hardware with a discrete or capable iGPU (Radeon 680M class). The Cloud Agent VM uses SwiftShader and is not a FPS reference.
 
 Phase 8.6 replaced the remaining placeholder bot visuals with licensed Rocketbox operators. Vesper wears ACU, a helmet, and a tactical vest. Aegis wears a black tactical uniform and a red beret. Both teams use the shared combat animation library, hand-attached service pistols, stride-matched locomotion, character LODs, and distance-based mixer throttling. See `VISUAL_RECONSTRUCTION.md` and `assets/manifest.json`.
 
 Phase 8.7 upgrades the Three.js renderer with linear/sRGB color management, HDR image-based lighting, AgX tone mapping, exposure, material AO and roughness maps, contact occlusion, SMAA, atmospheric fog, Foundry decals, and Low/Medium/High/Ultra presets. Low keeps the production textures and models and drops expensive shadows and post effects.
+
+Phase 8.8 reviewed Foundry deathmatch as a playable tactical FPS. The performance overlay is off by default. Software rendering uses a smaller drawing buffer and texture budget, and a lost graphics device asks the player to restart the match. Acceptance shots, rejection checks, and the SwiftShader measurements are in `VISUAL_OVERHAUL.md`. Licenses are in `ASSET_LICENSES.md`.
+
+## Visual quality standards
+
+Established during Phases 8.1–8.8 and binding on every subsequent phase:
+
+| Area | Requirement |
+| --- | --- |
+| Identity | Realistic tactical FPS; CS: Source minimum, CS:GO preferred; no Roblox/cartoon/block production art |
+| Weapons | Game-ready 3D models only |
+| Characters | Rigged humans with skeletal animation |
+| Production maps | Textured PBR environments (Foundry deathmatch, Sirocco rounds) |
+| Missing assets | Fail closed; report blockers — no silent primitive substitutes |
+| Licensing | Keep `assets/manifest.json`, `ASSET_LICENSES.md`, `npm run characters` |
+| Rendering | WebGPU + WebGL 2, Low–Ultra presets, AgX/PBR pipeline from Phase 8.7 |
+| Performance | Target 60 FPS on Radeon 680M at an appropriate preset |
+| Regression | `npm run typecheck`, `npm test`, `npm run build`; browser screenshots after major visual changes |
+| Scope | Do not rebuild Phase 8 rendering, characters, Foundry, or deathmatch systems in later phases |
 
 Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-person movement and adds a dedicated Movement Range. Phase 3 adds the data-driven map pipeline and the Sirocco desert compound. Phase 4 adds a modular hitscan weapon framework and two original pistols. Phase 5 adds health, armor, hitboxes, death, and practice targets. Phase 6 adds the Vesper and Aegis character models and animation. Phase 7 adds offline AI opponents. Phase 8 adds offline free-for-all and team deathmatch.
 
@@ -150,17 +171,33 @@ Phase 1 delivered the engine foundation and Relay range. Phase 2 hardens first-p
 - Dirt and stain decals on Foundry floors and walls
 - Low, Medium, High, and Ultra graphics presets. Low keeps production textures and models.
 
-Objective rounds, multiplayer, and the Howler mix are still inactive.
+## Completed in Phase 8.8
+
+- Browser acceptance review on Foundry with ten bots
+- Eight canonical screenshot scenarios plus gameplay recording (`VISUAL_OVERHAUL.md`)
+- Rejection checks for block hands, primitive weapons, placeholder environments, and silent asset fallback
+- Performance overlay off by default; software-renderer stability and texture budget guards
+
+Multiplayer and the Howler mix are still inactive.
+
+## Completed in Phase 9
+
+- Offline round game on Sirocco with Vesper attack vs Aegis defend bots
+- Buy phase economy (`public/weapons/shop.json`) and loadout selection UI
+- Original **Relay charge** plant/defuse objective on sites A and B
+- Per-round timer, freeze time, no mid-round respawns, and first-to-N round wins
+- Shared round rules under `src/shared/round` for future authoritative server reuse
+- Deathmatch on Foundry preserved as a separate session type
 
 ## Known issues
 
-- The roadmap is paused pending a requested visual reconstruction.
+- Sirocco remains a textured architectural blockout for layout and sites; props dress the space but it is not Foundry-tier modular art.
 - Movement Range remains a development and physics testing map. It is not offered as a deathmatch map.
 - Relay and the Movement Range still use brush collision. Movement Range now receives photographed textures and production dressing.
 - Foundry is the default deathmatch map. Its visible architecture is modular production assets, with separate simplified collision and a navmesh built from that collision.
 - Dev Yard remains a textured development yard for collision and material checks.
 - Sirocco is a playable architectural blockout compiled from boxes, dressed with production props, and not a final art pass.
-- Bombsites are marked in map data. Round rules and planting are not in this phase.
+- Round mode uses site markers in map data. Legacy docs may still call them bombsites; the in-game objective is the **Relay charge**.
 - Vesper, Aegis, first-person arms, and the service pistol are licensed production GLBs under `assets/`.
 - Bot locomotion uses Rocketbox walk, run, strafe, crouch, jump, and death clips. Aim, shoot, and reload come from retargeted Quaternius pistol clips.
 - The runtime sky is the abandoned hopper terminal panorama. Image-based lighting uses the matching HDR map through PMREM, with the equirectangular HDR as a fallback if PMREM fails.
@@ -168,7 +205,7 @@ Objective rounds, multiplayer, and the Howler mix are still inactive.
 - Software renderers skip PMREM and keep direct lighting plus the sky panorama. Hardware presets build HDR image-based lighting with PMREM.
 - Mixamo clips were not acquired because Mixamo requires Adobe login: https://www.mixamo.com/
 - Sketchfab downloads were blocked by HTTP 401 without an authenticated session: https://sketchfab.com/
-- The HUD still includes a development performance overlay, on by default.
+- The HUD includes a performance overlay. It is off by default and can be enabled in Settings.
 - Capability detection can report WebGPU while the active backend is WebGL 2.
 - Weapon and hit audio is synthesized in the browser. The later audio phase will replace it with a Howler mix.
 - Quality and renderer backend changes apply on the next session start.
@@ -180,14 +217,20 @@ Objective rounds, multiplayer, and the Howler mix are still inactive.
 
 ## Remaining phases
 
-The roadmap is paused. These phases are planned and not started. Do not begin them automatically.
+Visual overhaul Phases 8.1–8.8 are complete. Reconcile the original gameplay roadmap as follows:
 
-1. **Phase 9 — Round game:** buy/loadout, original objective rules, round timer, win conditions.
-2. **Phase 10 — Authoritative multiplayer:** Colyseus rooms, client prediction, interpolation, lag compensation.
-3. **Phase 11 — Audio and presentation:** Howler mix, footsteps audio, original weapon sounds, improved lighting and glTF art.
-4. **Phase 12 — Content and performance:** additional original maps, settings polish, GPU budget on AMD/Intel iGPUs.
+| Phase | Status | Notes |
+| --- | --- | --- |
+| 1–7 | Done | Engine, movement, maps pipeline, weapons, combat, characters, AI |
+| 8 | Done | Deathmatch, Foundry, rendering, characters, visual acceptance |
+| **9** | **Active** | Round game: buy/loadout, Relay charge objective, round timer, win conditions on Sirocco |
+| 10 | Planned | Authoritative multiplayer: Colyseus, prediction, interpolation, lag compensation |
+| 11 | Planned | Audio and presentation: Howler mix, footsteps, original weapon sounds; **do not** regress Phase 8 PBR art |
+| 12 | Planned | Content and performance: more production maps, settings polish, iGPU budgets |
 
-A visual reconstruction, when requested, follows `VISUAL_RECONSTRUCTION.md` and the production rules in `AGENTS.md`. It is not Phase 9.
+Phase 11 no longer implies a separate “visual reconstruction” pass — presentation upgrades must respect `AGENTS.md`. `VISUAL_RECONSTRUCTION.md` is historical context for what shipped in Phase 8.
+
+Do not start Phase 10 automatically.
 
 ## Verification
 

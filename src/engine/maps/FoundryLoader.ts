@@ -170,7 +170,7 @@ function instanceBatch(source: THREE.Object3D, placements: ModulePlacement[]): T
     instanced.name = batch.name;
     instanced.castShadow = true;
     instanced.receiveShadow = true;
-    instanced.frustumCulled = false;
+    instanced.frustumCulled = true;
     localMatrix.multiplyMatrices(rootInverse, mesh.matrixWorld);
     placements.forEach((placement, index) => {
       position.set(...placement.position);

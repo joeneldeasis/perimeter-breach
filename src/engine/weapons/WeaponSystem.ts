@@ -40,6 +40,7 @@ export class WeaponSystem {
   private activeIndex = 0;
   private cooldown = 0;
   private reloadTimer = 0;
+  private reloadSerial = 0;
   private equipTimer = 0;
   private recoilPitch = 0;
   private recoilYaw = 0;
@@ -106,6 +107,7 @@ export class WeaponSystem {
     definition: WeaponDefinition | null;
     equip: number;
     reload: number;
+    reloadSerial: number;
     fire: number;
     recoilPitch: number;
     recoilYaw: number;
@@ -115,6 +117,7 @@ export class WeaponSystem {
       definition: active?.definition ?? null,
       equip: active ? 1 - Math.min(1, this.equipTimer / active.definition.equipSeconds) : 1,
       reload: active && this.reloadTimer > 0 ? 1 - this.reloadTimer / active.definition.reloadSeconds : 0,
+      reloadSerial: this.reloadSerial,
       fire: this.cooldown,
       recoilPitch: this.recoilPitch,
       recoilYaw: this.recoilYaw,
@@ -231,6 +234,7 @@ export class WeaponSystem {
       return;
     }
     this.reloadTimer = weapon.definition.reloadSeconds;
+    this.reloadSerial += 1;
     this.soundListener?.("reload");
   }
 

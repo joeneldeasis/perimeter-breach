@@ -26,7 +26,11 @@ export async function applyHdriEnvironment(
   sky.mapping = THREE.EquirectangularReflectionMapping;
   capTextureResolution(sky);
   sky.needsUpdate = true;
-  scene.backgroundNode = texture(sky, equirectUV());
+  if (softwareRenderer) {
+    scene.background = sky;
+  } else {
+    scene.backgroundNode = texture(sky, equirectUV());
+  }
 
   const hdrUrl = preset.hdri === "2k" ? PRODUCTION.hdri2k : PRODUCTION.hdri;
   const hdr = await new HDRLoader().loadAsync(hdrUrl);

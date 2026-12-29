@@ -91,7 +91,12 @@ async function initRenderer(
   await renderer.init();
 
   renderer.setPixelRatio(pixelRatioFor(preset.pixelRatio, softwareRenderer));
-  renderer.setSize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight, false);
+  const initial = drawingBufferSize(
+    canvas.clientWidth || window.innerWidth,
+    canvas.clientHeight || window.innerHeight,
+    softwareRenderer,
+  );
+  renderer.setSize(initial.width, initial.height, false);
   renderer.shadowMap.enabled = shadows && preset.shadows;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.AgXToneMapping;
@@ -126,7 +131,8 @@ export function resizeRenderer(
   const safeWidth = Math.max(1, width);
   const safeHeight = Math.max(1, height);
   renderer.setPixelRatio(pixelRatioFor(graphicsPreset(quality).pixelRatio, softwareRenderer));
-  renderer.setSize(safeWidth, safeHeight, false);
+  const buffer = drawingBufferSize(safeWidth, safeHeight, softwareRenderer);
+  renderer.setSize(buffer.width, buffer.height, false);
   camera.aspect = safeWidth / safeHeight;
   camera.updateProjectionMatrix();
 }
@@ -136,4 +142,19 @@ function pixelRatioFor(presetRatio: number, softwareRenderer: boolean): number {
     return 1;
   }
   return Math.min(window.devicePixelRatio, presetRatio, RENDER.maxPixelRatio);
+}
+
+function drawingBufferSize(
+  width: number,
+  height: number,
+  softwareRenderer: boolean,
+): { width: number; height: number } {
+  if (!softwareRenderer) {
+    return { width, height };
+  }
+  const scale = Math.min(1, RENDER.softwareMaxWidth / width, RENDER.softwareMaxHeight / height);
+  return {
+    width: Math.max(1, Math.round(width * scale)),
+    height: Math.max(1, Math.round(height * scale)),
+  };
 }

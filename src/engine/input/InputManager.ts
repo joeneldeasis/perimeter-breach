@@ -17,6 +17,8 @@ const GAME_CODES = new Set([
   "Escape",
   "F3",
   "Tab",
+  "KeyE",
+  "KeyB",
 ]);
 
 export class InputManager {
@@ -103,6 +105,10 @@ export class InputManager {
 
   wasPressed(code: string): boolean {
     return this.keys.has(code);
+  }
+
+  interactHeld(): boolean {
+    return this.keys.has("KeyE");
   }
 
   consumeWeaponIntent(): {

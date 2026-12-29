@@ -54,6 +54,7 @@ export class CharacterSystem {
       this.teams.set(team.id, { lods });
     }
     this.hands = await assets.loadGltf(PRODUCTION.arms);
+    this.hands.animations = mergeArmClips(this.hands.animations, animations.animations);
     prepareProductionObject(this.hands.scene);
     assertProductionArms(this.hands);
     const pistolGltf = await assets.loadGltf(PRODUCTION.pistol);
@@ -244,6 +245,19 @@ function assertProductionCharacter(gltf: GLTF, team: string): void {
   }
 }
 
+function mergeArmClips(armClips: THREE.AnimationClip[], combatClips: THREE.AnimationClip[]): THREE.AnimationClip[] {
+  const merged = new Map<string, THREE.AnimationClip>();
+  for (const clip of armClips) {
+    merged.set(clip.name, clip);
+  }
+  for (const clip of combatClips) {
+    if (clip.name === "hold" || clip.name === "aim") {
+      merged.set(clip.name, clip);
+    }
+  }
+  return [...merged.values()];
+}
+
 function assertProductionArms(gltf: GLTF): void {
   let vertices = 0;
   gltf.scene.traverse((object) => {
@@ -252,7 +266,7 @@ function assertProductionArms(gltf: GLTF): void {
     }
   });
   const clips = new Set(gltf.animations.map((clip) => clip.name));
-  if (vertices < 200 || !clips.has("idle") || !clips.has("shoot") || !clips.has("reload")) {
+  if (vertices < 200 || !clips.has("hold") || !clips.has("shoot") || !clips.has("reload")) {
     throw new EngineError("asset_load", "Production first-person arms failed validation.");
   }
 }
