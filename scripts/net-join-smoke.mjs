@@ -21,9 +21,12 @@ async function main() {
     GameState,
   );
   let playerCount = 0;
+  roomA.onMessage("welcome", () => {});
   roomA.onMessage("players", (payload) => {
     playerCount = payload.players?.length ?? 0;
   });
+  roomB.onMessage("welcome", () => {});
+  roomB.onMessage("players", () => {});
 
   const roomB = await clientB.joinOrCreate(
     "deathmatch",

@@ -1,6 +1,6 @@
 # Breachline
 
-Breachline is an original browser-based tactical first-person shooter. The long-term target is Counter-Strike-like round play: precise movement, readable maps, authoritative multiplayer, and responsive gunplay. This repository currently contains **Phase 8: Deathmatch Game Mode**, **Phase 8.4: Production Deathmatch Map**, **Phase 8.6: Production Character Models**, and **Phase 8.7: Production Rendering Pipeline**. The development roadmap is paused. See [VISUAL_RECONSTRUCTION.md](VISUAL_RECONSTRUCTION.md) and [PERFORMANCE.md](PERFORMANCE.md).
+Breachline is an original browser-based tactical first-person shooter. The long-term target is Counter-Strike-like round play: precise movement, readable maps, authoritative multiplayer, and responsive gunplay. The repo includes offline and online modes through **Phase 20** (see [AGENTS.md](AGENTS.md), [DEVELOPMENT.md](DEVELOPMENT.md), [QA_REPORT.md](QA_REPORT.md)). Visual and performance notes: [VISUAL_RECONSTRUCTION.md](VISUAL_RECONSTRUCTION.md), [PERFORMANCE.md](PERFORMANCE.md). Production hosting: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 No Counter-Strike or other commercial game assets are used. Production models, textures, and the HDRI are licensed third-party assets listed in `assets/manifest.json`. Gameplay code, maps, UI, and weapon definitions remain original.
 
@@ -28,7 +28,7 @@ No Counter-Strike or other commercial game assets are used. Production models, t
 - Modular engine systems for scene, input, physics, assets, audio, combat, characters, AI, and configuration
 - Graphics capability detection and boot error handling
 
-Objective rounds, Colyseus multiplayer, and the Howler mix are **not** in this phase.
+Competitive attack/defend rounds, Colyseus multiplayer (deathmatch + competitive), spatial audio, and production deployment packaging are included. Run `npm run qa` for the automated quality gate; see [QA_REPORT.md](QA_REPORT.md) for what is verified vs not.
 
 ## Requirements
 
@@ -53,6 +53,9 @@ Open `http://127.0.0.1:5173`.
 | `npm test` | Run unit tests |
 | `npm run build` | Typecheck and production build |
 | `npm run preview` | Preview the production build |
+| `npm run qa` | Tests, typecheck, production build, bundle secret scan, server typecheck |
+| `npm run test:net-smoke` | Join two Colyseus clients (server must be running) |
+| `npm run dev:mp` | Vite + authoritative server |
 | `npm run characters` | Verify production character, weapon, and environment assets |
 
 ## Controls

@@ -379,7 +379,23 @@ export class DeathmatchRoom extends Room {
 
     const intent = moveIntentFromFrame(frame);
     const speedScale = player.weapons.movementMultiplier();
+    const authorizedPos = {
+      x: player.wire.x,
+      y: player.wire.y,
+      z: player.wire.z,
+    };
     tickMoveAuthority(player.move, intent, frame.yaw, frame.pitch, dt, speedScale);
+
+    if (
+      !this.security.validateMovement(player.wire.sessionId, player.move.position, dt)
+    ) {
+      player.move.position.x = authorizedPos.x;
+      player.move.position.y = authorizedPos.y;
+      player.move.position.z = authorizedPos.z;
+      player.move.move.velocity.x = player.wire.vx;
+      player.move.move.velocity.y = player.wire.vy;
+      player.move.move.velocity.z = player.wire.vz;
+    }
 
     const stance = player.move.move.stance;
     const speed = length2(player.move.move.velocity.x, player.move.move.velocity.z);
@@ -417,11 +433,6 @@ export class DeathmatchRoom extends Room {
     player.combatant.pose.position = { ...player.move.position };
     player.combatant.pose.yaw = frame.yaw;
     player.combatant.pose.stance = stance;
-    if (!this.security.validateMovement(player.wire.sessionId, player.move.position, dt)) {
-      player.move.position.x = player.wire.x;
-      player.move.position.y = player.wire.y;
-      player.move.position.z = player.wire.z;
-    }
 
     const now = this.serverElapsed;
     player.history.record(now, player.move.position, frame.yaw);

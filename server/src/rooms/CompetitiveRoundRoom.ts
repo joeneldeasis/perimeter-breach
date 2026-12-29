@@ -437,12 +437,20 @@ export class CompetitiveRoundRoom extends Room {
     });
   }
 
-  onLeave(client: Client): void {
+  async onLeave(client: Client, consented: boolean): Promise<void> {
     const auth = client.auth as { ip?: string } | undefined;
     if (auth?.ip) {
       releaseConnection(auth.ip, this.roomId);
     }
     this.security.remove(client.sessionId);
+    if (!consented) {
+      try {
+        await this.allowReconnection(client, 30);
+        return;
+      } catch {
+        // fall through to removal
+      }
+    }
     this.lobbyHost?.leave(client.sessionId);
     this.players.delete(client.sessionId);
     this.sim?.teams.delete(client.sessionId);
@@ -516,7 +524,20 @@ export class CompetitiveRoundRoom extends Room {
       return;
     }
     const intent = moveIntentFromFrame(frame);
+    const authorizedPos = {
+      x: player.wire.x,
+      y: player.wire.y,
+      z: player.wire.z,
+    };
     tickMoveAuthority(player.move, intent, frame.yaw, frame.pitch, dt, player.weapons.movementMultiplier());
+    if (!this.security.validateMovement(player.wire.sessionId, player.move.position, dt)) {
+      player.move.position.x = authorizedPos.x;
+      player.move.position.y = authorizedPos.y;
+      player.move.position.z = authorizedPos.z;
+      player.move.move.velocity.x = player.wire.vx;
+      player.move.move.velocity.y = player.wire.vy;
+      player.move.move.velocity.z = player.wire.vz;
+    }
     const stance = player.move.move.stance;
     const snapshot = {
       position: player.move.position,
@@ -557,12 +578,6 @@ export class CompetitiveRoundRoom extends Room {
     player.wire.serverTimeMs = Date.now();
     player.combatant.pose.position = { ...player.move.position };
     player.combatant.pose.yaw = frame.yaw;
-    if (!this.security.validateMovement(player.wire.sessionId, player.move.position, dt)) {
-      player.move.position.x = player.wire.x;
-      player.move.position.y = player.wire.y;
-      player.move.position.z = player.wire.z;
-      player.combatant.pose.position = { ...player.move.position };
-    }
     player.wire.health = player.combatant.health;
     player.wire.alive = player.combatant.alive;
     const hud = player.weapons.hud();

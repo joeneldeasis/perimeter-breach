@@ -4,6 +4,8 @@
 
 **Phase 17 — Performance** adds brush mesh batching, AI spatial culling, optional pathfind worker, effect pooling, extended benchmark metrics, and the **Performance overlay** (Settings → Development). See `PERFORMANCE.md` and `npm run bench:compare`.
 
+**Phase 20 — Quality assurance** consolidated automated checks (137 vitest tests, production build, bundle secret scan, server typecheck, Colyseus join smoke, movement/reconnect fixes). See **`QA_REPORT.md`** for verified vs unverified areas.
+
 **Phase 19 — Production deployment** adds `Dockerfile`, `server/Dockerfile`, `docker-compose.yml`, Nginx configs under `deploy/nginx/`, `.env.example` templates, `/health` and `/ready`, JSON logging and graceful shutdown on the game server, GitHub Actions CI (`.github/workflows/ci.yml`), and `DEPLOYMENT.md` (VPS/EC2, S3/CloudFront static split). Frontend default game URL: `VITE_DEFAULT_COLYSEUS_URL` at build time only — no secrets in the Vite bundle.
 
 **Phase 18 — Multiplayer security** adds strict client message schemas (`src/shared/net/messages.ts`), `ClientSecurityGate` (rate limits, replay rejection, movement/fire checks), per-IP connection limits, session expiry, structured security logging, admin ban/kick HTTP API (`BREACHLINE_ADMIN_TOKEN`), and per-client player snapshots that hide other players’ ammo. See `SECURITY.md`.
@@ -205,7 +207,7 @@ Multiplayer and the Howler mix are still inactive.
 
 ## Completed in Phase 9 (interface)
 
-- Tactical main menu: Play, Offline match, Multiplayer (stub), Settings, Controls, Credits
+- Tactical main menu: Play, Offline match, Multiplayer (lobby + online rooms), Settings, Controls, Credits
 - Competitive HUD: vitals, ammo, weapon slot, crosshair, match timer, team score, kill feed, radar, damage direction, FPS and offline latency strip
 - Tab scoreboard, pause menu, match results, and tabbed settings (graphics, audio, mouse, key bindings, gameplay)
 - Settings persisted in `localStorage` (`breachline.settings.v1`); HUD still driven by the 10 Hz engine snapshot (React does not run the sim loop)

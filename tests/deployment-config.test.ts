@@ -20,6 +20,7 @@ describe("deployment artifacts", () => {
       "deploy/nginx/frontend.conf",
       "deploy/nginx/game-edge.conf",
       "DEPLOYMENT.md",
+      "QA_REPORT.md",
     ]) {
       expect(existsSync(file), file).toBe(true);
     }

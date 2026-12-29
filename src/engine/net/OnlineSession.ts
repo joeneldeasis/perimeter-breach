@@ -49,6 +49,7 @@ export class OnlineSession {
   private savedServerUrl = "";
   private savedConfig: OnlineMatchConfig | null = null;
   private reconnectionToken: string | null = null;
+  private readonly pendingInputTimers = new Set<number>();
   private killHandlers = new Set<(event: ServerKillWire) => void>();
   private disconnectHandlers = new Set<() => void>();
   private worldEffectHandlers = new Set<(effects: ActiveWorldEffect[]) => void>();
@@ -281,6 +282,10 @@ export class OnlineSession {
 
   async disconnect(): Promise<void> {
     this.stopLobbyPing();
+    for (const id of this.pendingInputTimers) {
+      window.clearTimeout(id);
+    }
+    this.pendingInputTimers.clear();
     this.lobbyState = null;
     this.remoteBuffers.clear();
     this.playerWire.clear();
@@ -315,7 +320,11 @@ export class OnlineSession {
       this.debug.latencyMs +
       (this.debug.jitterMs > 0 ? (Math.random() * 2 - 1) * this.debug.jitterMs : 0);
     if (delay > 0) {
-      window.setTimeout(send, Math.max(0, delay));
+      const timerId = window.setTimeout(() => {
+        this.pendingInputTimers.delete(timerId);
+        send();
+      }, Math.max(0, delay));
+      this.pendingInputTimers.add(timerId);
     } else {
       send();
     }

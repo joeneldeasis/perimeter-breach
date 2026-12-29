@@ -17,7 +17,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check:bundle-secrets": "node scripts/check-frontend-bundle.mjs"
+    "check:bundle-secrets": "node scripts/check-frontend-bundle.mjs",
+    "test:net-smoke": "node scripts/net-join-smoke.mjs",
+    "qa": "npm test && npm run typecheck && npm run build && npm run check:bundle-secrets && npm run typecheck --prefix server"
   },
   "dependencies": {
     "@colyseus/schema": "^3.0.0",
