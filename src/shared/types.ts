@@ -26,7 +26,13 @@ export interface GameSettings {
   developmentMode: boolean;
   botDifficulty: BotDifficulty;
   masterVolume: number;
+  /** @deprecated Maps to weapons bus when `volumeWeapons` is unset. */
   effectsVolume: number;
+  volumeWeapons: number;
+  volumeFootsteps: number;
+  volumeEnvironment: number;
+  volumeUi: number;
+  volumeAnnouncements: number;
   hudShowFps: boolean;
   hudShowLatency: boolean;
   /** 0 disables flash grenade whiteout; 1 is full effect. */
@@ -163,6 +169,11 @@ export const DEFAULT_SETTINGS: GameSettings = {
   botDifficulty: "normal",
   masterVolume: 0.85,
   effectsVolume: 0.9,
+  volumeWeapons: 0.9,
+  volumeFootsteps: 0.75,
+  volumeEnvironment: 0.55,
+  volumeUi: 0.7,
+  volumeAnnouncements: 0.8,
   hudShowFps: true,
   hudShowLatency: true,
   flashIntensity: 0.85,

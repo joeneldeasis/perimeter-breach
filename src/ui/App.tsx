@@ -318,6 +318,7 @@ export function App() {
           prices={shopPrices}
           tactical={hud.tactical}
           onBuy={(weaponId) => {
+            gameRef.current?.playUiSound("confirm");
             gameRef.current?.purchaseRoundWeapon(weaponId);
           }}
           onBuyEquipment={(item) => {

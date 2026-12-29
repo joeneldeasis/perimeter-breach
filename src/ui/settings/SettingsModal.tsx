@@ -175,6 +175,30 @@ function GraphicsTab({
   );
 }
 
+function VolumeSlider({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+}) {
+  return (
+    <Field label={`${label} · ${Math.round(value * 100)}%`}>
+      <input
+        className="w-full"
+        type="range"
+        min={0}
+        max={1}
+        step={0.05}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+      />
+    </Field>
+  );
+}
+
 function AudioTab({
   settings,
   onChange,
@@ -197,18 +221,34 @@ function AudioTab({
           onChange={(e) => onChange({ ...settings, masterVolume: Number(e.target.value) })}
         />
       </Field>
-      <Field label={`Effects volume · ${Math.round(settings.effectsVolume * 100)}%`}>
-        <input
-          className="w-full"
-          type="range"
-          min={0}
-          max={1}
-          step={0.05}
-          value={settings.effectsVolume}
-          onChange={(e) => onChange({ ...settings, effectsVolume: Number(e.target.value) })}
-        />
-      </Field>
-      <p className="text-xs text-slate-500">Howler mix replaces synthesized audio in a later phase.</p>
+      <VolumeSlider
+        label="Weapons & impacts"
+        value={settings.volumeWeapons}
+        onChange={(volumeWeapons) => onChange({ ...settings, volumeWeapons, effectsVolume: volumeWeapons })}
+      />
+      <VolumeSlider
+        label="Footsteps"
+        value={settings.volumeFootsteps}
+        onChange={(volumeFootsteps) => onChange({ ...settings, volumeFootsteps })}
+      />
+      <VolumeSlider
+        label="Environment"
+        value={settings.volumeEnvironment}
+        onChange={(volumeEnvironment) => onChange({ ...settings, volumeEnvironment })}
+      />
+      <VolumeSlider
+        label="UI"
+        value={settings.volumeUi}
+        onChange={(volumeUi) => onChange({ ...settings, volumeUi })}
+      />
+      <VolumeSlider
+        label="Round announcements"
+        value={settings.volumeAnnouncements}
+        onChange={(volumeAnnouncements) => onChange({ ...settings, volumeAnnouncements })}
+      />
+      <p className="text-xs text-slate-500">
+        Spatial 3D audio unlocks after you click to play. All sounds are procedural (original) synthesis.
+      </p>
     </span>
   );
 }

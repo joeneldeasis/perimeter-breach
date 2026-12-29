@@ -2,6 +2,8 @@
 
 ## Current phase
 
+**Phase 15 — Immersive spatial audio** adds `SpatialAudioEngine`: HRTF panners, distance attenuation, occlusion filtering, indoor/outdoor ambience beds, surface-aware footsteps, weapon/reload/impact/tactical/UI/announcement buses, and autoplay unlock. Tune volumes under Settings → Audio. Sounds are procedural (see `public/audio/README.md`).
+
 **Phase 14 — Graphics quality and visual polish** extends the production renderer: per-tier **Low / Medium / High / Ultra** presets (`GraphicsPresets.ts`) with render distance, baked AO intensity on materials, GTAO + SMAA + restrained bloom on Ultra, AgX tone mapping + exposure, and color grading. **Dynamic resolution** and **render distance** sliders live under Settings → Graphics. Combat feedback uses surface-aware impact decals, sparks, and dust (`WeaponEffects.ts`). Re-benchmark with `node scripts/run-benchmarks.mjs` after graphics changes; see `PERFORMANCE.md`.
 
 **Phase 13 — Tactical equipment** is complete: configurable `public/equipment/tactical.json`, five grenade types, armor/defuse kit via round buys, physics projectiles with bounce, smoke particles (quality-capped), flash overlay with intensity settings, decoy gunfire audio, authoritative `tactical_throw` / `world_effects` / `tactical_projectiles` on deathmatch and competitive Colyseus rooms. Select with **4–8**, throw with **V**. Buy grenades in the round buy menu during freeze.

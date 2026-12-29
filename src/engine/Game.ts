@@ -20,6 +20,8 @@ import type { FootstepEvent, GameSettings, HudState, PlayerSnapshot, RendererBac
 import { AiRuntime } from "./ai/AiRuntime";
 import { AssetManager } from "./assets/AssetManager";
 import { AudioEngine } from "./audio/AudioEngine";
+import { sampleFootstepSurface } from "./audio/FootstepSurfaces";
+import { listenerIndoor } from "./audio/AcousticEnvironment";
 import { ENGINE_CONFIG } from "./config/EngineConfig";
 import { ErrorHandler } from "./core/ErrorHandler";
 import { RenderLoop } from "./core/RenderLoop";
@@ -136,6 +138,7 @@ export class Game {
   private roundConfig: RoundConfig | null = null;
   private shop: ShopCatalog | null = null;
   private lastRoundPhase: string | null = null;
+  private botFiringPrev = new Set<string>();
   private weaponDefinitions: Awaited<ReturnType<typeof loadWeapons>> = [];
   private unsubscribeFootsteps: (() => void) | null = null;
   private readonly errors: ErrorHandler;
@@ -309,10 +312,14 @@ export class Game {
     return this.fallbackReason;
   }
 
+  playUiSound(kind: "click" | "confirm" = "click"): void {
+    this.audio.playUi(kind);
+  }
+
   applySettings(settings: GameSettings): void {
     this.settings = settings;
     setActiveBindings(settings.keybindings);
-    this.audio.setVolume(settings.masterVolume, settings.effectsVolume);
+    this.applyAudioVolumes();
     this.fpCamera?.setFov(settings.fov);
     if (this.rendererHandle) {
       this.rendererHandle.renderer.toneMappingExposure = settings.exposure;
@@ -323,6 +330,17 @@ export class Game {
     this.dynamicResolution?.setQuality(settings.quality);
     this.dynamicResolution?.setEnabled(settings.dynamicResolution);
     this.syncRenderDistance();
+  }
+
+  private applyAudioVolumes(): void {
+    this.audio.setBusVolumes({
+      master: this.settings.masterVolume,
+      weapons: this.settings.volumeWeapons,
+      footsteps: this.settings.volumeFootsteps,
+      environment: this.settings.volumeEnvironment,
+      ui: this.settings.volumeUi,
+      announcements: this.settings.volumeAnnouncements,
+    });
   }
 
   private syncRenderDistance(): void {
@@ -579,6 +597,7 @@ export class Game {
       }
       this.scenes.add(this.builtMap.group);
     }
+    this.audio.setMapContext(this.builtMap?.id ?? null, this.builtMap?.document ?? null);
     this.effects = await WeaponEffects.create(this.scenes.scene, this.assets, preset);
 
     if (wantPlayer || botCount > 0) {
@@ -619,6 +638,12 @@ export class Game {
       this.player = new PlayerController(this.physics, spawn.position);
       this.player.setHeadBobEnabled(this.settings.headBob);
       this.unsubscribeFootsteps = this.player.onFootstep((event) => {
+        const surface = sampleFootstepSurface(
+          this.builtMap?.id ?? null,
+          this.builtMap?.document ?? null,
+          event.position,
+        );
+        this.audio.playFootstep(event, surface, true);
         this.callbacks.onFootstep?.(event);
       });
     }
@@ -642,7 +667,7 @@ export class Game {
       this.viewmodel.scene.environmentIntensity = this.scenes.scene.environmentIntensity;
     }
 
-    this.audio.setVolume(this.settings.masterVolume, this.settings.effectsVolume);
+    this.applyAudioVolumes();
     const tacticalCatalog = await this.assets.loadJson<unknown>("/equipment/tactical.json");
     this.tactical.loadCatalog(tacticalCatalog);
     this.tactical.setAuthoritative(!(sessionIsOnline(this.session) && this.network.mode === "online"));
@@ -704,7 +729,14 @@ export class Game {
       this.seedSessionMode();
       this.ai.setFrozen(!this.scenario);
       this.weapons.onSound((kind, audio) => {
-        this.audio.playWeaponSound(audio, kind);
+        if (kind === "fire" || kind === "melee") {
+          return;
+        }
+        const camera = this.fpCamera?.camera;
+        const pos = camera
+          ? { x: camera.position.x, y: camera.position.y, z: camera.position.z }
+          : undefined;
+        this.audio.playWeaponSound(audio, kind, pos, true);
       });
       this.weapons.onShot((event) => {
         this.viewmodel?.notifyFire(event.melee);
@@ -716,7 +748,12 @@ export class Game {
         const onlineShot = sessionIsOnline(this.session) && this.network.mode === "online";
         const combatHit = onlineShot ? null : this.combat?.resolvePlayerShot(event);
         const direction = lookDirection(this.fpCamera?.yaw ?? 0, this.fpCamera?.pitch ?? 0);
-        this.effects.onShot(
+        const muzzle = {
+          x: camera.position.x + direction.x * 0.42,
+          y: camera.position.y + direction.y * 0.42 - 0.08,
+          z: camera.position.z + direction.z * 0.42,
+        };
+        const shotEvent =
           combatHit?.hitPoint
             ? {
                 ...event,
@@ -731,14 +768,14 @@ export class Game {
                   collider: null,
                 },
               }
-            : event,
-          {
-            x: camera.position.x + direction.x * 0.42,
-            y: camera.position.y + direction.y * 0.42 - 0.08,
-            z: camera.position.z + direction.z * 0.42,
-          },
-          direction,
-        );
+            : event;
+        this.effects.onShot(shotEvent, muzzle, direction);
+        const weaponView = this.weapons.viewState();
+        this.audio.playWeaponSound(weaponView.definition?.audio ?? null, event.melee ? "melee" : "fire", muzzle, true);
+        if (shotEvent.hit) {
+          const impactSurface = impactAudioSurface(shotEvent.hit.normal);
+          this.audio.playImpact(shotEvent.hit.point, impactSurface);
+        }
       });
       this.syncViewmodelWeapon();
     }
@@ -1050,6 +1087,32 @@ export class Game {
     this.tacticalFx?.update(dt);
     this.builtMap?.culling?.update(this.fpCamera.camera, snapshot.position);
 
+    const listenPos = {
+      x: snapshot.position.x,
+      y: snapshot.position.y + snapshot.eyeHeight,
+      z: snapshot.position.z,
+    };
+    const forward = lookDirection(this.fpCamera.yaw, this.fpCamera.pitch);
+    this.audio.updateListener({
+      position: listenPos,
+      forward,
+      up: { x: 0, y: 1, z: 0 },
+      indoor: listenerIndoor(this.builtMap?.document ?? null, this.builtMap?.id ?? null, listenPos),
+    });
+    const firing = this.ai.firingIds();
+    for (const id of firing) {
+      if (this.botFiringPrev.has(id)) {
+        continue;
+      }
+      const combatant = this.combat?.combatants().find((entry) => entry.id === id);
+      if (!combatant || combatant.id === "local") {
+        continue;
+      }
+      const pos = combatant.pose.position;
+      this.audio.playWeaponSound(null, "fire", { x: pos.x, y: pos.y + 1.45, z: pos.z }, false);
+    }
+    this.botFiringPrev = new Set(firing);
+
     const renderer = this.rendererHandle.renderer;
     this.gpuTimer.begin();
     this.perf.beginRender();
@@ -1264,6 +1327,9 @@ export class Game {
     if (phase === this.lastRoundPhase) {
       return;
     }
+    if (phase === "freeze" || phase === "live" || phase === "round-ended" || phase === "match-ended") {
+      this.audio.announceRound(phase === "match-ended" ? "round-ended" : phase);
+    }
     if (phase === "live" || phase === "freeze") {
       this.prepareRoundCombatants();
     }
@@ -1309,6 +1375,16 @@ export class Game {
       this.viewmodel.show(view.definition);
     }
   }
+}
+
+function impactAudioSurface(normal: { x: number; y: number; z: number }): "metal" | "masonry" | "dirt" {
+  if (normal.y > 0.65) {
+    return "dirt";
+  }
+  if (Math.abs(normal.y) < 0.28) {
+    return "metal";
+  }
+  return "masonry";
 }
 
 function wait(ms: number): Promise<void> {

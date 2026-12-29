@@ -36,6 +36,33 @@ export function sanitizeSettings(input: Partial<GameSettings> | null | undefined
     botDifficulty: parseDifficulty(merged.botDifficulty),
     masterVolume: clamp(Number(merged.masterVolume) || DEFAULT_SETTINGS.masterVolume, 0, 1),
     effectsVolume: clamp(Number(merged.effectsVolume) || DEFAULT_SETTINGS.effectsVolume, 0, 1),
+    volumeWeapons: clamp(
+      Number.isFinite(Number(merged.volumeWeapons))
+        ? Number(merged.volumeWeapons)
+        : Number(merged.effectsVolume) || DEFAULT_SETTINGS.volumeWeapons,
+      0,
+      1,
+    ),
+    volumeFootsteps: clamp(
+      Number.isFinite(Number(merged.volumeFootsteps)) ? Number(merged.volumeFootsteps) : DEFAULT_SETTINGS.volumeFootsteps,
+      0,
+      1,
+    ),
+    volumeEnvironment: clamp(
+      Number.isFinite(Number(merged.volumeEnvironment))
+        ? Number(merged.volumeEnvironment)
+        : DEFAULT_SETTINGS.volumeEnvironment,
+      0,
+      1,
+    ),
+    volumeUi: clamp(Number.isFinite(Number(merged.volumeUi)) ? Number(merged.volumeUi) : DEFAULT_SETTINGS.volumeUi, 0, 1),
+    volumeAnnouncements: clamp(
+      Number.isFinite(Number(merged.volumeAnnouncements))
+        ? Number(merged.volumeAnnouncements)
+        : DEFAULT_SETTINGS.volumeAnnouncements,
+      0,
+      1,
+    ),
     hudShowFps: merged.hudShowFps !== false,
     hudShowLatency: merged.hudShowLatency !== false,
     flashIntensity: clamp(
