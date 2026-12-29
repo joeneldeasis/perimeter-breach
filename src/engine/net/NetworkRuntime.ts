@@ -1,5 +1,7 @@
+import type { ActiveWorldEffect, ThrowRequest } from "../../shared/equipment";
 import type { OnlineMatchConfig } from "../../shared/net/config";
 import type { PlayerInputFrame } from "../../shared/net/input";
+import type { TacticalIntent } from "../equipment/TacticalEquipmentSystem";
 import { OnlineSession, type NetworkDebugSim } from "./OnlineSession";
 
 export type NetworkMode = "offline" | "online";
@@ -39,6 +41,22 @@ export class NetworkRuntime {
 
   sendInput(frame: Omit<PlayerInputFrame, "seq" | "clientTimeMs">): void {
     this.online?.queueInput(frame);
+  }
+
+  sendTacticalIntent(intent: TacticalIntent): void {
+    this.online?.sendTacticalIntent(intent);
+  }
+
+  sendTacticalThrow(request: ThrowRequest): void {
+    this.online?.sendTacticalThrow(request);
+  }
+
+  onWorldEffects(listener: (effects: ActiveWorldEffect[]) => void): void {
+    this.online?.onWorldEffects(listener);
+  }
+
+  onTacticalProjectiles(listener: (list: Array<{ id: number; x: number; y: number; z: number }>) => void): void {
+    this.online?.onTacticalProjectiles(listener);
   }
 
   dispose(): void {

@@ -111,6 +111,10 @@ export class Viewmodel {
     this.attachActiveToHand();
   }
 
+  notifyThrow(): void {
+    this.fireKick = 0.35;
+  }
+
   notifyFire(melee = false): void {
     this.fireKick = melee ? 0.55 : 1;
     this.flashLife = melee ? 0 : 0.05;

@@ -17,6 +17,11 @@ import { GameState } from "../schema/BreachlineState.js";
 import { createMoveAuthority, eyeHeight, tickMoveAuthority } from "../sim/moveAuthority.js";
 import { loadWeaponCatalog } from "../sim/loadWeapons.js";
 import { ServerWeaponAuthority } from "../sim/ServerWeaponAuthority.js";
+import { TacticalEquipmentSystem } from "../../../src/engine/equipment/TacticalEquipmentSystem.js";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import type { ThrowRequest } from "../../../src/shared/equipment/index.js";
 
 interface RoomOptions {
   roomName?: string;
@@ -53,6 +58,7 @@ export class DeathmatchRoom extends Room {
   private timeLeft = 0;
   private kills = new Map<string, number>();
   private deaths = new Map<string, number>();
+  private readonly tactical = new TacticalEquipmentSystem();
 
   async onCreate(options: RoomOptions = {}) {
     this.setState(new GameState());
@@ -68,6 +74,12 @@ export class DeathmatchRoom extends Room {
     this.timeLeft = this.durationSeconds;
 
     this.physics = await PhysicsWorld.create();
+    const equipmentRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
+    const tacticalCatalog = JSON.parse(
+      readFileSync(join(equipmentRoot, "public/equipment/tactical.json"), "utf8"),
+    );
+    this.tactical.loadCatalog(tacticalCatalog);
+    this.tactical.setAuthoritative(true);
     this.setSimulationInterval((dt) => this.tickSimulation(dt / 1000), 1000 / NET_TICK_RATE);
 
     this.onMessage("input", (client, payload: unknown) => {
@@ -87,6 +99,21 @@ export class DeathmatchRoom extends Room {
       if (typeof (payload as { clientTimeMs?: number }).clientTimeMs === "number") {
         const now = Date.now();
         player.rttMs = Math.max(0, now - (payload as { clientTimeMs: number }).clientTimeMs);
+      }
+    });
+
+    this.onMessage("tactical_throw", (client, payload: ThrowRequest) => {
+      if (!payload || payload.ownerId !== client.sessionId) {
+        return;
+      }
+      const combatants = [...this.players.values()].map((player) => player.combatant);
+      this.tactical.applyServerThrow(payload, combatants);
+      for (const player of this.players.values()) {
+        if (player.combatant.id === payload.ownerId) {
+          continue;
+        }
+        player.wire.health = player.combatant.health;
+        player.wire.alive = player.combatant.alive;
       }
     });
 
@@ -212,8 +239,25 @@ export class DeathmatchRoom extends Room {
     for (const player of this.players.values()) {
       this.simulatePlayer(player, dt);
     }
+    const combatants = [...this.players.values()].map((player) => player.combatant);
+    this.tactical.tick(
+      dt,
+      this.physics,
+      "server",
+      { x: 0, y: 0, z: 0 },
+      0,
+      0,
+      { select: null, throwPressed: false },
+      combatants,
+    );
+    for (const player of this.players.values()) {
+      player.wire.health = player.combatant.health;
+      player.wire.alive = player.combatant.alive;
+    }
     this.physics.step();
     this.broadcastPlayerSnapshots();
+    this.broadcast("world_effects", { effects: this.tactical.worldEffectList() });
+    this.broadcast("tactical_projectiles", { list: this.tactical.projectilePositions() });
   }
 
   private broadcastPlayerSnapshots(): void {

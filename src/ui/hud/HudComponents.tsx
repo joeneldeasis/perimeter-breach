@@ -60,6 +60,36 @@ export function VitalsPanel({ combat }: { combat: NonNullable<HudState["combat"]
   );
 }
 
+export function TacticalPanel({ tactical }: { tactical: NonNullable<HudState["tactical"]> }) {
+  const rows = [
+    { id: "frag", label: "F4" },
+    { id: "flash", label: "F5" },
+    { id: "smoke", label: "F6" },
+    { id: "decoy", label: "F7" },
+    { id: "incendiary", label: "F8" },
+  ] as const;
+  return (
+    <div className="absolute bottom-24 right-6 font-mono text-[10px] uppercase tracking-wider text-slate-300">
+      <p className="text-[9px] text-slate-500">Tactical · V throw</p>
+      <ul className="mt-1 space-y-0.5">
+        {rows.map((row) => {
+          const count = tactical.counts[row.id] ?? 0;
+          const active = tactical.selected === row.id;
+          return (
+            <li
+              key={row.id}
+              className={active ? "text-amber-300" : count <= 0 ? "text-slate-600" : "text-slate-400"}
+            >
+              {row.label} {row.id} ×{count}
+              {tactical.throwing && active ? ` · ${Math.round(tactical.throwProgress * 100)}%` : ""}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 export function AmmoPanel({ weapon }: { weapon: NonNullable<HudState["weapon"]> }) {
   return (
     <div

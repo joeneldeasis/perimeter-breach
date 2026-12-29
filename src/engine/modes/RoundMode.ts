@@ -121,6 +121,16 @@ export class RoundMode implements GameMode {
     return simHud(this.sim, "local", { spectator: this.sim.phase === "live" && !localAlive });
   }
 
+  hudState(playerId: string): RoundHudState {
+    const alive = playerId === "local";
+    return simHud(this.sim, playerId, { spectator: this.sim.phase === "live" && !alive });
+  }
+
+  setMoneyLocal(playerId: string, money: number): boolean {
+    this.sim.money.set(playerId, money);
+    return true;
+  }
+
   dispose(): void {
     this.sim.money.clear();
     this.sim.inventory.clear();

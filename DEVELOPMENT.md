@@ -2,6 +2,8 @@
 
 ## Current phase
 
+**Phase 13 — Tactical equipment** is complete: configurable `public/equipment/tactical.json`, five grenade types, armor/defuse kit via round buys, physics projectiles with bounce, smoke particles (quality-capped), flash overlay with intensity settings, decoy gunfire audio, authoritative `tactical_throw` / `world_effects` / `tactical_projectiles` on deathmatch and competitive Colyseus rooms. Select with **4–8**, throw with **V**. Buy grenades in the round buy menu during freeze.
+
 **Phase 12 — Competitive tactical mode** is complete: shared `CompetitiveRoundSim`, offline Sirocco rounds with bots, bomb carrier/drop/pickup, equipment buys, loss bonus, halftime swap, spectators. Authoritative **`competitive`** Colyseus room validates buys, plant/defuse, and round wins. Deathmatch multiplayer and shooting range unchanged. **Phase 9** covers the production game interface. **Phase 8.8** completed the visual overhaul (Phases 8.1–8.8). Deathmatch on Foundry remains the default offline casual mode; round play uses Sirocco sites.
 
 Permanent visual quality standards for all later work are documented in `AGENTS.md` and summarized under [Visual quality standards](#visual-quality-standards) below.

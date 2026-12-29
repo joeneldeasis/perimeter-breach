@@ -38,6 +38,12 @@ export function sanitizeSettings(input: Partial<GameSettings> | null | undefined
     effectsVolume: clamp(Number(merged.effectsVolume) || DEFAULT_SETTINGS.effectsVolume, 0, 1),
     hudShowFps: merged.hudShowFps !== false,
     hudShowLatency: merged.hudShowLatency !== false,
+    flashIntensity: clamp(
+      Number.isFinite(Number(merged.flashIntensity)) ? Number(merged.flashIntensity) : DEFAULT_SETTINGS.flashIntensity,
+      0,
+      1,
+    ),
+    screenEffects: merged.screenEffects !== false,
     keybindings: sanitizeKeyBindings(merged.keybindings),
   };
 }

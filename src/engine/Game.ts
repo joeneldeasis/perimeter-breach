@@ -54,6 +54,9 @@ import { WeaponEffects } from "./weapons/WeaponEffects";
 import { WeaponPickupWorld } from "./weapons/WeaponPickups";
 import { aimFov } from "./weapons/WeaponDefinition";
 import { WeaponSystem } from "./weapons/WeaponSystem";
+import { TacticalEquipmentSystem } from "./equipment/TacticalEquipmentSystem";
+import { purchaseGrenade } from "../shared/equipment";
+import { TacticalVisualEffects } from "./equipment/TacticalVisualEffects";
 
 export interface GameCallbacks {
   onHud: (state: HudState) => void;
@@ -116,6 +119,8 @@ export class Game {
   private readonly perf = new FrameProfiler();
   private gpuTimer = new GpuTimer();
   private readonly weapons = new WeaponSystem();
+  private readonly tactical = new TacticalEquipmentSystem();
+  private tacticalFx: TacticalVisualEffects | null = null;
   private readonly weaponPickups = new WeaponPickupWorld();
   private readonly audio = new AudioEngine();
   private readonly network = new NetworkRuntime();
@@ -239,6 +244,24 @@ export class Game {
 
   switchRoundTeam(): boolean {
     return this.round?.switchTeamLocal() !== null;
+  }
+
+  purchaseTacticalGrenade(type: import("../shared/equipment").GrenadeEquipmentId): boolean {
+    const round = this.round;
+    if (!round || round.phase !== "freeze") {
+      return false;
+    }
+    const catalog = this.tactical.equipmentCatalog();
+    if (!catalog) {
+      return false;
+    }
+    const hud = round.hudState("local");
+    const result = purchaseGrenade(hud.money, this.tactical.inventoryState(), catalog, type);
+    if (!result.ok) {
+      return false;
+    }
+    this.tactical.setInventory(result.inventory);
+    return round.setMoneyLocal("local", result.money);
   }
 
   restartMatch(): void {
@@ -594,6 +617,23 @@ export class Game {
     }
 
     this.audio.setVolume(this.settings.masterVolume, this.settings.effectsVolume);
+    const tacticalCatalog = await this.assets.loadJson<unknown>("/equipment/tactical.json");
+    this.tactical.loadCatalog(tacticalCatalog);
+    this.tactical.setAuthoritative(!(sessionIsOnline(this.session) && this.network.mode === "online"));
+    this.tacticalFx = new TacticalVisualEffects(this.settings.quality);
+    this.tacticalFx.attach(this.scenes.scene);
+    this.tactical.onSound((kind) => {
+      this.audio.playTactical(kind);
+    });
+    this.tactical.onThrowRequest((request) => {
+      this.network.sendTacticalThrow(request);
+    });
+    this.network.onWorldEffects((effects) => {
+      this.tactical.syncWorldEffects(effects);
+    });
+    this.network.onTacticalProjectiles((list) => {
+      this.tactical.syncProjectilePositions(list);
+    });
 
     if (wantPlayer) {
       const arsenal = await loadArsenal(this.assets);
@@ -742,6 +782,7 @@ export class Game {
     this.player.tick(alive && live ? intent : { ...intent, forward: 0, strafe: 0, jump: false }, this.fpCamera.yaw);
     const tickDt = 1 / ENGINE_CONFIG.tickRate;
     const weaponIntent = this.input.consumeWeaponIntent();
+    const tacticalIntent = this.input.consumeTacticalIntent();
     const snapshot = this.player.snapshot(this.fpCamera.yaw, this.fpCamera.pitch, 1);
     if (online && playing && this.network.onlineSession) {
       const session = this.network.onlineSession;
@@ -808,6 +849,33 @@ export class Game {
       this.player.collider,
       this.walking,
     );
+    if (this.physics && playing) {
+      const eye = eyeFromPose(snapshot.position, snapshot.eyeHeight);
+      const tacticalOwner =
+        online && this.network.onlineSession
+          ? (this.network.onlineSession.hudSync().sessionId ?? "local")
+          : "local";
+      this.tactical.setLocalViewerId(tacticalOwner);
+      const windupBefore = this.tactical.hud()?.throwing ?? false;
+      this.tactical.tick(
+        tickDt,
+        this.physics,
+        tacticalOwner,
+        eye,
+        this.fpCamera.yaw,
+        this.fpCamera.pitch,
+        tacticalIntent,
+        this.combat?.combatants() ?? [],
+        this.player.collider,
+      );
+      const windupAfter = this.tactical.hud()?.throwing ?? false;
+      if (windupBefore && !windupAfter) {
+        this.viewmodel?.notifyThrow();
+      }
+      if (online && (tacticalIntent.throwPressed || tacticalIntent.select)) {
+        this.network.sendTacticalIntent(tacticalIntent);
+      }
+    }
     if (!online && playing && activeWeaponIntent.dropPressed) {
       const dropped = this.weapons.dropActiveWeapon();
       if (dropped) {
@@ -949,6 +1017,9 @@ export class Game {
     }
     this.hitboxes?.sync(synced, this.settings.developmentMode);
     this.effects?.update(dt);
+    this.tacticalFx?.syncProjectiles(this.tactical.projectilePositions());
+    this.tacticalFx?.syncWorldEffects(this.tactical.worldEffectList());
+    this.tacticalFx?.update(dt);
     this.builtMap?.culling?.update(this.fpCamera.camera, snapshot.position);
 
     const renderer = this.rendererHandle.renderer;
@@ -1018,6 +1089,11 @@ export class Game {
             this.network.onlineSession?.matchPhase() === "ended"),
         radar: this.buildRadar(snapshot),
         pingMs: this.network.onlineSession?.hudSync().pingMs ?? 0,
+        tactical: this.tactical.hud(),
+        flashOverlay:
+          this.settings.screenEffects && this.settings.flashIntensity > 0
+            ? this.tactical.flashOverlayStrength() * this.settings.flashIntensity
+            : 0,
       });
     }
   };

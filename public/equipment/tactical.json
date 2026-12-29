@@ -1,0 +1,78 @@
+{
+  "throwWindupSeconds": 0.38,
+  "projectileRadius": 0.045,
+  "gravity": 18.5,
+  "grenades": {
+    "frag": {
+      "id": "frag",
+      "name": "Shard-9 frag",
+      "fuseSeconds": 2.2,
+      "throwSpeed": 19,
+      "throwArc": 0.18,
+      "bounceRestitution": 0.42,
+      "maxBounces": 4,
+      "radius": 4.2,
+      "damage": 96,
+      "buyPrice": 300,
+      "maxCarry": 2,
+      "defaultCarry": 1
+    },
+    "flash": {
+      "id": "flash",
+      "name": "Glare-3 flash",
+      "fuseSeconds": 1.6,
+      "throwSpeed": 20,
+      "throwArc": 0.16,
+      "bounceRestitution": 0.5,
+      "maxBounces": 5,
+      "radius": 8,
+      "flashDuration": 2.4,
+      "flashCone": 1.1,
+      "buyPrice": 250,
+      "maxCarry": 2,
+      "defaultCarry": 1
+    },
+    "smoke": {
+      "id": "smoke",
+      "name": "Veil-6 smoke",
+      "fuseSeconds": 1.8,
+      "throwSpeed": 17,
+      "throwArc": 0.22,
+      "bounceRestitution": 0.35,
+      "maxBounces": 3,
+      "radius": 5.5,
+      "smokeDuration": 16,
+      "buyPrice": 300,
+      "maxCarry": 1,
+      "defaultCarry": 1
+    },
+    "decoy": {
+      "id": "decoy",
+      "name": "Echo-2 decoy",
+      "fuseSeconds": 2.5,
+      "throwSpeed": 18,
+      "throwArc": 0.14,
+      "bounceRestitution": 0.48,
+      "maxBounces": 4,
+      "radius": 3,
+      "buyPrice": 50,
+      "maxCarry": 1,
+      "defaultCarry": 0
+    },
+    "incendiary": {
+      "id": "incendiary",
+      "name": "Ember-1 incendiary",
+      "fuseSeconds": 2,
+      "throwSpeed": 16,
+      "throwArc": 0.2,
+      "bounceRestitution": 0.3,
+      "maxBounces": 2,
+      "radius": 3.8,
+      "burnDps": 28,
+      "burnDuration": 7,
+      "buyPrice": 400,
+      "maxCarry": 1,
+      "defaultCarry": 0
+    }
+  }
+}

@@ -278,6 +278,26 @@ function GameplayTab({
         checked={settings.developmentMode}
         onChange={(checked) => onChange({ ...settings, developmentMode: checked })}
       />
+      <Field label="Flashbang intensity">
+        <input
+          className="field-input w-full"
+          type="range"
+          min={0}
+          max={100}
+          value={Math.round(settings.flashIntensity * 100)}
+          onChange={(e) =>
+            onChange({ ...settings, flashIntensity: Number(e.target.value) / 100, screenEffects: true })
+          }
+        />
+        <p className="mt-1 text-[10px] text-slate-500">
+          {Math.round(settings.flashIntensity * 100)}% — set to 0 to disable whiteout
+        </p>
+      </Field>
+      <Toggle
+        label="Screen effects (flash, smoke vignette)"
+        checked={settings.screenEffects}
+        onChange={(checked) => onChange({ ...settings, screenEffects: checked })}
+      />
     </div>
   );
 }

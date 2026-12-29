@@ -40,6 +40,26 @@ export class AudioEngine {
     return this.context?.state === "running";
   }
 
+  playTactical(kind: "throw" | "bounce" | "detonate" | "decoy"): void {
+    if (!this.context || !this.master || this.context.state !== "running") {
+      return;
+    }
+    if (kind === "throw") {
+      this.noiseBurst(0.06, 0.22 * this.effectsScale, 420);
+      return;
+    }
+    if (kind === "bounce") {
+      this.tone(240, 0.03, 0.08 * this.effectsScale);
+      return;
+    }
+    if (kind === "detonate") {
+      this.noiseBurst(0.14, 0.55 * this.effectsScale, 280);
+      this.tone(120, 0.12, 0.2 * this.effectsScale);
+      return;
+    }
+    this.playWeapon("fire");
+  }
+
   playCombat(kind: "hit" | "headshot" | "kill" | "hurt"): void {
     if (!this.context || !this.master || this.context.state !== "running") {
       return;

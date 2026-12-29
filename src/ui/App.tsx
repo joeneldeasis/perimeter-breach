@@ -23,6 +23,7 @@ import { MatchResults } from "./MatchResults";
 import { MatchSetup } from "./MatchSetup";
 import { PauseMenu } from "./PauseMenu";
 import { SettingsModal } from "./settings/SettingsModal";
+import { FlashOverlay } from "./FlashOverlay";
 import type { MainMenuView } from "./MainMenu";
 
 type Screen = "menu" | "setup" | "round-setup" | "multiplayer" | "playing" | "paused";
@@ -230,6 +231,14 @@ export function App() {
         <Hud hud={hud} settings={settings} locked={locked || Boolean(benchmark)} paused={screen === "paused"} />
       ) : null}
 
+      {screen !== "menu" &&
+      screen !== "setup" &&
+      settings.screenEffects &&
+      hud &&
+      hud.flashOverlay > 0.02 ? (
+        <FlashOverlay strength={hud.flashOverlay} />
+      ) : null}
+
       {screen === "menu" && !benchmark ? (
         <MainMenu
           view={menuView}
@@ -307,11 +316,15 @@ export function App() {
         <BuyMenu
           round={hud.round}
           prices={shopPrices}
+          tactical={hud.tactical}
           onBuy={(weaponId) => {
             gameRef.current?.purchaseRoundWeapon(weaponId);
           }}
           onBuyEquipment={(item) => {
             gameRef.current?.purchaseRoundEquipment(item);
+          }}
+          onBuyGrenade={(id) => {
+            gameRef.current?.purchaseTacticalGrenade(id);
           }}
           onSwitchTeam={() => {
             gameRef.current?.switchRoundTeam();

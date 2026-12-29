@@ -15,6 +15,8 @@ export class InputManager {
   private dropPressed = false;
   private aimHeld = false;
   private slotPressed: number | null = null;
+  private throwTacticalPressed = false;
+  private tacticalSelect: import("../../shared/equipment/types").GrenadeEquipmentId | null = null;
   private canvas: HTMLCanvasElement | null = null;
   private locked = false;
   pointerLocked = false;
@@ -105,6 +107,19 @@ export class InputManager {
     return this.isActionHeld("scoreboard");
   }
 
+  consumeTacticalIntent(): {
+    select: import("../../shared/equipment/types").GrenadeEquipmentId | null;
+    throwPressed: boolean;
+  } {
+    const intent = {
+      select: this.tacticalSelect,
+      throwPressed: this.throwTacticalPressed,
+    };
+    this.throwTacticalPressed = false;
+    this.tacticalSelect = null;
+    return intent;
+  }
+
   consumeWeaponIntent(): {
     fireHeld: boolean;
     firePressed: boolean;
@@ -157,6 +172,21 @@ export class InputManager {
     }
     if (event.code === b.drop && !event.repeat) {
       this.dropPressed = true;
+    }
+    if (event.code === b.throwTactical && !event.repeat) {
+      this.throwTacticalPressed = true;
+    }
+    const tacticalMap: Array<[string, import("../../shared/equipment/types").GrenadeEquipmentId]> = [
+      [b.tacticalFrag, "frag"],
+      [b.tacticalFlash, "flash"],
+      [b.tacticalSmoke, "smoke"],
+      [b.tacticalDecoy, "decoy"],
+      [b.tacticalIncendiary, "incendiary"],
+    ];
+    for (const [code, id] of tacticalMap) {
+      if (event.code === code && !event.repeat) {
+        this.tacticalSelect = id;
+      }
     }
     this.keys.add(event.code);
   };

@@ -8,6 +8,7 @@ import {
   MatchBanner,
   PerfStrip,
   RadarPanel,
+  TacticalPanel,
   VitalsPanel,
 } from "./hud/HudComponents";
 
@@ -47,6 +48,7 @@ export function Hud({ hud, settings, locked, paused }: HudProps) {
       {hud.combat ? <VitalsPanel combat={hud.combat} /> : null}
       {hud.radar ? <RadarPanel radar={hud.radar} /> : null}
       {hud.weapon ? <AmmoPanel weapon={hud.weapon} /> : null}
+      {hud.tactical ? <TacticalPanel tactical={hud.tactical} /> : null}
       {hud.combat?.killFeed.length ? <KillFeedPanel entries={hud.combat.killFeed} /> : null}
 
       {!hud.combat?.alive && hud.combat ? (

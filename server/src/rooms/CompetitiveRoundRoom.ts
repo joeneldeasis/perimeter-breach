@@ -34,6 +34,11 @@ import { loadWeaponCatalog } from "../sim/loadWeapons.js";
 import { ServerWeaponAuthority } from "../sim/ServerWeaponAuthority.js";
 import { loadRoundSites } from "../sim/loadRoundMap.js";
 import { loadShopCatalog } from "../sim/loadShop.js";
+import { TacticalEquipmentSystem } from "../../../src/engine/equipment/TacticalEquipmentSystem.js";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import type { ThrowRequest } from "../../../src/shared/equipment/index.js";
 
 interface RoomOptions extends Partial<RoundConfig> {
   roomName?: string;
@@ -59,6 +64,7 @@ export class CompetitiveRoundRoom extends Room {
   private sim: CompetitiveSimState | null = null;
   private roundConfig: RoundConfig = sanitizeRoundConfig(null);
   private weaponIds = ["kestrel", "needle"];
+  private readonly tactical = new TacticalEquipmentSystem();
 
   async onCreate(options: RoomOptions = {}) {
     this.roundConfig = sanitizeRoundConfig(options);
@@ -75,6 +81,12 @@ export class CompetitiveRoundRoom extends Room {
     this.state.killLimit = this.roundConfig.roundsToWin;
 
     this.physics = await PhysicsWorld.create();
+    const equipmentRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
+    const tacticalCatalog = JSON.parse(
+      readFileSync(join(equipmentRoot, "public/equipment/tactical.json"), "utf8"),
+    );
+    this.tactical.loadCatalog(tacticalCatalog);
+    this.tactical.setAuthoritative(true);
     this.setSimulationInterval((dt) => this.tickSimulation(dt / 1000), 1000 / NET_TICK_RATE);
 
     this.onMessage("input", (client, payload: unknown) => {
@@ -111,6 +123,18 @@ export class CompetitiveRoundRoom extends Room {
         simPurchaseEquipment(this.sim, client.sessionId, payload.equipmentId);
       }
       this.broadcastRoundState();
+    });
+
+    this.onMessage("tactical_throw", (client, payload: ThrowRequest) => {
+      if (!payload || payload.ownerId !== client.sessionId) {
+        return;
+      }
+      const combatants = [...this.players.values()].map((player) => player.combatant);
+      this.tactical.applyServerThrow(payload, combatants);
+      for (const player of this.players.values()) {
+        player.wire.health = player.combatant.health;
+        player.wire.alive = player.combatant.alive;
+      }
     });
 
     this.onMessage("switch_team", (client) => {
@@ -232,10 +256,27 @@ export class CompetitiveRoundRoom extends Room {
     } else {
       simTick(this.sim, dt, combatants);
     }
+    const combatantsState = [...this.players.values()].map((player) => player.combatant);
+    this.tactical.tick(
+      dt,
+      this.physics,
+      "server",
+      { x: 0, y: 0, z: 0 },
+      0,
+      0,
+      { select: null, throwPressed: false },
+      combatantsState,
+    );
+    for (const player of this.players.values()) {
+      player.wire.health = player.combatant.health;
+      player.wire.alive = player.combatant.alive;
+    }
     this.physics.step();
     this.syncSchemaPhase();
     this.broadcastSnapshots();
     this.broadcastRoundState();
+    this.broadcast("world_effects", { effects: this.tactical.worldEffectList() });
+    this.broadcast("tactical_projectiles", { list: this.tactical.projectilePositions() });
   }
 
   private simulatePlayer(player: ConnectedPlayer, dt: number): void {

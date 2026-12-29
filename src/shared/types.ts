@@ -2,6 +2,7 @@ import type { KeyBindings } from "./keybindings";
 import type { Vec3 } from "./math";
 import type { MatchHudState } from "./match";
 import type { RoundHudState } from "./round";
+import type { TacticalHudState } from "./equipment/types";
 import type { CombatTeam } from "./combat";
 
 export type QualityLevel = "low" | "medium" | "high" | "ultra";
@@ -28,6 +29,10 @@ export interface GameSettings {
   effectsVolume: number;
   hudShowFps: boolean;
   hudShowLatency: boolean;
+  /** 0 disables flash grenade whiteout; 1 is full effect. */
+  flashIntensity: number;
+  /** Master toggle for screen-space grenade FX (flash/smoke vignette). */
+  screenEffects: boolean;
   keybindings: KeyBindings;
 }
 
@@ -132,6 +137,8 @@ export interface HudState {
   scoreboard: boolean;
   radar: RadarState | null;
   pingMs: number;
+  tactical: TacticalHudState | null;
+  flashOverlay: number;
 }
 
 export const DEFAULT_SETTINGS: GameSettings = {
@@ -152,6 +159,8 @@ export const DEFAULT_SETTINGS: GameSettings = {
   effectsVolume: 0.9,
   hudShowFps: true,
   hudShowLatency: true,
+  flashIntensity: 0.85,
+  screenEffects: true,
   keybindings: {
     forward: "KeyW",
     back: "KeyS",
@@ -169,6 +178,12 @@ export const DEFAULT_SETTINGS: GameSettings = {
     scoreboard: "Tab",
     pause: "Escape",
     buy: "KeyB",
+    throwTactical: "KeyV",
+    tacticalFrag: "Digit4",
+    tacticalFlash: "Digit5",
+    tacticalSmoke: "Digit6",
+    tacticalDecoy: "Digit7",
+    tacticalIncendiary: "Digit8",
   },
 };
 

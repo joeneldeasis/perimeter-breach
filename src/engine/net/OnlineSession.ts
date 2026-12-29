@@ -11,6 +11,8 @@ import {
   type PredictedPose,
 } from "../../shared/net/reconciliation";
 import type { PlayerSnapshotMessage, PlayerSnapshotWire } from "../../shared/net/wire";
+import type { ActiveWorldEffect, ThrowRequest } from "../../shared/equipment";
+import type { TacticalIntent } from "../equipment/TacticalEquipmentSystem";
 
 export interface NetworkDebugSim {
   latencyMs: number;
@@ -48,6 +50,8 @@ export class OnlineSession {
   private reconnectionToken: string | null = null;
   private killHandlers = new Set<(event: ServerKillWire) => void>();
   private disconnectHandlers = new Set<() => void>();
+  private worldEffectHandlers = new Set<(effects: ActiveWorldEffect[]) => void>();
+  private projectileHandlers = new Set<(list: Array<{ id: number; x: number; y: number; z: number }>) => void>();
 
   readonly mode = "online" as const;
 
@@ -71,6 +75,32 @@ export class OnlineSession {
   onServerKill(handler: (event: ServerKillWire) => void): () => void {
     this.killHandlers.add(handler);
     return () => this.killHandlers.delete(handler);
+  }
+
+  onWorldEffects(handler: (effects: ActiveWorldEffect[]) => void): () => void {
+    this.worldEffectHandlers.add(handler);
+    return () => this.worldEffectHandlers.delete(handler);
+  }
+
+  onTacticalProjectiles(
+    handler: (list: Array<{ id: number; x: number; y: number; z: number }>) => void,
+  ): () => void {
+    this.projectileHandlers.add(handler);
+    return () => this.projectileHandlers.delete(handler);
+  }
+
+  sendTacticalIntent(intent: TacticalIntent): void {
+    if (!this.room) {
+      return;
+    }
+    this.room.send("tactical", intent);
+  }
+
+  sendTacticalThrow(request: ThrowRequest): void {
+    if (!this.room) {
+      return;
+    }
+    this.room.send("tactical_throw", request);
   }
 
   onDisconnect(handler: () => void): () => void {
@@ -114,6 +144,16 @@ export class OnlineSession {
       };
       for (const handler of this.killHandlers) {
         handler(enriched);
+      }
+    });
+    this.room.onMessage("world_effects", (payload: { effects: ActiveWorldEffect[] }) => {
+      for (const handler of this.worldEffectHandlers) {
+        handler(payload.effects ?? []);
+      }
+    });
+    this.room.onMessage("tactical_projectiles", (payload: { list: Array<{ id: number; x: number; y: number; z: number }> }) => {
+      for (const handler of this.projectileHandlers) {
+        handler(payload.list ?? []);
       }
     });
     this.room.onMessage("players", (payload: PlayerSnapshotMessage) => {

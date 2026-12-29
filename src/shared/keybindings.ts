@@ -14,7 +14,13 @@ export type BindingAction =
   | "drop"
   | "scoreboard"
   | "pause"
-  | "buy";
+  | "buy"
+  | "throwTactical"
+  | "tacticalFrag"
+  | "tacticalFlash"
+  | "tacticalSmoke"
+  | "tacticalDecoy"
+  | "tacticalIncendiary";
 
 export type KeyBindings = Record<BindingAction, string>;
 
@@ -35,6 +41,12 @@ export const DEFAULT_KEY_BINDINGS: KeyBindings = {
   scoreboard: "Tab",
   pause: "Escape",
   buy: "KeyB",
+  throwTactical: "KeyV",
+  tacticalFrag: "Digit4",
+  tacticalFlash: "Digit5",
+  tacticalSmoke: "Digit6",
+  tacticalDecoy: "Digit7",
+  tacticalIncendiary: "Digit8",
 };
 
 export const BINDING_LABELS: Record<BindingAction, string> = {
@@ -54,6 +66,12 @@ export const BINDING_LABELS: Record<BindingAction, string> = {
   scoreboard: "Scoreboard",
   pause: "Pause menu",
   buy: "Buy menu",
+  throwTactical: "Throw tactical",
+  tacticalFrag: "Select frag",
+  tacticalFlash: "Select flash",
+  tacticalSmoke: "Select smoke",
+  tacticalDecoy: "Select decoy",
+  tacticalIncendiary: "Select incendiary",
 };
 
 export function sanitizeKeyBindings(input: Partial<KeyBindings> | null | undefined): KeyBindings {
